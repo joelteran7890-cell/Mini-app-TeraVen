@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Recargas Venezuela — Tienda Rápida</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0A111A;
+      --card: #131E2B;
+      --card-2: #192738;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #00C875;
+      --accent-soft: rgba(0, 200, 117, 0.14);
+      --warn: #F5B727;
+      --warn-soft: rgba(245, 183, 39, 0.14);
+      --copper: #D97736;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #122133 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 104px;
+      overflow-x: hidden;
+    }
+
+    .app { max-width: 480px; margin: 0 auto; padding: 14px 14px 20px; }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #0891B2);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px; color: #05110C;
+      box-shadow: 0 6px 18px rgba(0, 200, 117, 0.25);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .rate-pill {
+      background: rgba(19, 30, 43, 0.9);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warn);
+      white-space: nowrap;
+    }
+
+    /* Screens */
+    .screen { display: none; animation: fadeIn 0.22s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Welcome / Hero Card */
+    .hero {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #16263A 0%, #0D1724 65%, #0A111A 100%);
+      border: 1px solid var(--border);
+      padding: 28px 20px 22px;
+      text-align: center;
+      margin-top: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(0, 200, 117, 0.3);
+      font-size: 11px; font-weight: 700; padding: 5px 12px;
+      border-radius: 999px; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 10px; }
+    .hero p { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 20px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 6px;
+    }
+    .stat-box b { display: block; font-size: 15px; color: var(--text); }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      width: 100%; border: none; border-radius: 999px;
+      padding: 14px 18px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #00E087);
+      color: #04150E;
+      box-shadow: 0 8px 24px rgba(0, 200, 117, 0.28);
+    }
+    .btn-secondary {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); border-radius: 999px;
+      padding: 7px 13px; font-size: 12px; font-weight: 600;
+      cursor: pointer; margin-bottom: 12px;
+    }
+
+    /* Search */
+    .search-box {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); border-radius: 14px; padding: 11px 14px;
+      font-size: 14px; outline: none; margin-bottom: 12px;
+    }
+    .search-box::placeholder { color: #64748B; }
+    .search-box:focus { border-color: rgba(0, 200, 117, 0.5); }
+
+    /* Section title */
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-head h2 { font-size: 17px; font-weight: 700; }
+    .section-head span { font-size: 12px; color: var(--muted); }
+
+    /* Product cards */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .prod-card {
+      background: linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 12px;
+      cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 122px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .prod-card:active { transform: scale(0.97); }
+    .prod-card:hover { border-color: rgba(0, 200, 117, 0.45); }
+    .prod-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .prod-icon {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .badge-fast { background: var(--accent-soft); color: var(--accent); }
+    .badge-manual { background: var(--warn-soft); color: var(--warn); }
+    .prod-name { font-size: 13px; font-weight: 700; line-height: 1.25; margin-bottom: 6px; }
+    .prod-price { font-size: 12px; color: var(--muted); }
+    .prod-price b { color: var(--text); font-size: 13px; }
+
+    /* Detail / Variant selection */
+    .detail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .detail-header .prod-icon { width: 46px; height: 46px; font-size: 23px; border-radius: 14px; }
+    .detail-title { font-size: 18px; font-weight: 800; line-height: 1.2; }
+    .detail-cat { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .warn-box {
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 183, 39, 0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #FDE68A;
+      line-height: 1.4;
+      margin-top: 10px;
+    }
+    .warn-box ul { padding-left: 16px; margin-top: 4px; }
+
+    .variant-list { display: flex; flex-direction: column; gap: 8px; }
+    .variant-row {
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .variant-row.selected {
+      border-color: var(--accent);
+      background: rgba(0, 200, 117, 0.09);
+    }
+    .variant-label { font-size: 14px; font-weight: 700; }
+    .variant-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .variant-price { text-align: right; }
+    .variant-bs { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .variant-usd { font-size: 11px; color: var(--muted); }
+
+    /* Form inputs */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .field input[type="text"], .field input[type="tel"] {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 14px; padding: 12px 14px; font-size: 15px; outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 13px; cursor: pointer; font-size: 13px;
+    }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    /* Payment method pills */
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .pay-pill {
+      background: var(--card-2); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 11px 10px; text-align: center; cursor: pointer;
+    }
+    .pay-pill.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .pay-pill b { display: block; font-size: 13px; }
+    .pay-pill span { font-size: 11px; color: var(--muted); }
+
+    /* Summary box */
+    .summary-row {
+      display: flex; justify-content: space-between; font-size: 13px;
+      padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .summary-row:last-child { border-bottom: none; padding-top: 10px; font-size: 15px; font-weight: 800; }
+    .summary-row .label { color: var(--muted); }
+
+    /* Confirmation */
+    .confirm-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 26px 18px; text-align: center; margin-top: 8px;
+    }
+    .check-circle {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: var(--accent-soft); border: 2px solid var(--accent);
+      display: grid; place-items: center; font-size: 32px; color: var(--accent);
+      margin: 0 auto 14px;
+    }
+    .confirm-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .confirm-card p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 16px; }
+    .ticket-box {
+      background: var(--bg); border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 16px; padding: 13px; text-align: left; font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    /* Bottom Dock (inspired by the video) */
+    .dock-wrap {
+      position: fixed; left: 0; right: 0; bottom: 12px;
+      display: flex; justify-content: center; padding: 0 10px; z-index: 50;
+      pointer-events: none;
+    }
+    .dock {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(15, 25, 37, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 8px;
+      max-width: 460px; width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+    }
+    .dock::-webkit-scrollbar { display: none; }
+    .dock-item {
+      flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 8px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dock-item .ico { font-size: 15px; }
+    .dock-item.active {
+      background: var(--text); color: #09111A; font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">R</div>
+        <div>
+          <div class="brand-title">Recargas Venezuela</div>
+          <div class="brand-sub" id="updated-text">Cargando catálogo...</div>
+        </div>
+      </div>
+      <div class="rate-pill" id="rate-pill">Bs. -- / USD</div>
+    </div>
+
+    <!-- SCREEN 1: Welcome -->
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <div class="hero-badge">⚡ Entrega rápida • Sin complicaciones</div>
+        <h1>Tu tienda de recargas en un toque</h1>
+        <p>Elige tu operadora, juego, streaming o gift card. Precios en Bs. y USD actualizados automáticamente.</p>
+        <div class="hero-stats">
+          <div class="stat-box"><b id="stat-prods">39</b><span>Servicios</span></div>
+          <div class="stat-box"><b id="stat-skus">309</b><span>Opciones</span></div>
+          <div class="stat-box"><b>15 min</b><span>Tasa fija</span></div>
+        </div>
+        <button class="btn btn-primary" onclick="openCatalog('ALL')">Entrar a la tienda →</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Catalog -->
+    <section id="screen-catalog" class="screen">
+      <input id="search-input" class="search-box" type="text" placeholder="Buscar Digitel, Free Fire, Netflix, USDT..." oninput="renderProducts()" />
+      <div class="section-head">
+        <h2 id="catalog-title">Todos los servicios</h2>
+        <span id="catalog-count">0 productos</span>
+      </div>
+      <div id="product-grid" class="grid"></div>
+    </section>
+
+    <!-- SCREEN 3: Product Detail & Variants -->
+    <section id="screen-detail" class="screen">
+      <button class="back-btn" onclick="showScreen('catalog')">← Volver</button>
+      <div class="detail-card" id="detail-info"></div>
+      <div class="section-head">
+        <h2>Elige el monto o plan</h2>
+        <span id="variant-count">0 opciones</span>
+      </div>
+      <div class="variant-list" id="variant-list"></div>
+      <div style="margin-top: 14px;">
+        <button class="btn btn-primary" id="btn-to-checkout" disabled onclick="openCheckout()">Continuar →</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Checkout & Data -->
+    <section id="screen-checkout" class="screen">
+      <button class="back-btn" onclick="showScreen('detail')">← Cambiar monto</button>
+      <div class="detail-card">
+        <div class="section-head" style="margin-bottom: 12px;">
+          <h2>Datos de tu recarga</h2>
+          <span id="chk-delivery" class="badge badge-fast">Inmediata</span>
+        </div>
+        <div id="dynamic-fields"></div>
+
+        <div class="field" style="margin-top: 12px;">
+          <label>Método de pago</label>
+          <div class="pay-grid">
+            <div class="pay-pill selected" id="pay-pm" onclick="setPayMethod('PAGO_MOVIL')">
+              <b>Pago Móvil</b>
+              <span>Bolívares (Bs.)</span>
+            </div>
+            <div class="pay-pill" id="pay-usdt" onclick="setPayMethod('USDT')">
+              <b>USDT</b>
+              <span>BSC / Base</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="summary-box" style="margin-top: 6px;"></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="confirmOrder()">Confirmar orden ✓</button>
+    </section>
+
+    <!-- SCREEN 5: Confirmation -->
+    <section id="screen-confirm" class="screen">
+      <div class="confirm-card">
+        <div class="check-circle">✓</div>
+        <h2>¡Orden lista!</h2>
+        <p id="confirm-sub">Tu solicitud fue enviada al bot de Telegram con el monto exacto y los datos de pago.</p>
+        <div class="ticket-box" id="ticket-box"></div>
+        <button class="btn btn-primary" id="confirm-action-btn" onclick="closeOrReturn()">Volver a la tienda</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Bottom Dock -->
+  <div class="dock-wrap">
+    <nav class="dock" id="bottom-dock"></nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#0A111A');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#0A111A');
+    }
+
+    const CAT_META = {
+      'ALL': { label: 'Todo', icon: '⚡' },
+      'Operadores Nacionales': { label: 'Operadores', icon: '📱' },
+      'Exchange': { label: 'USDT', icon: '💱' },
+      'Recargas a Videojuegos': { label: 'Juegos', icon: '🎮' },
+      'Streaming': { label: 'Streaming', icon: '🎬' },
+      'Gift Cards y Videojuegos': { label: 'Gift Cards', icon: '🎁' },
+      'Tiendas Online y Software': { label: 'Software', icon: '💻' }
+    };
+
+    const FIELD_LABELS = {
+      'numero_telefono': { label: 'Número de teléfono', placeholder: 'Ej: 04121234567', type: 'tel' },
+      'numero_contrato': { label: 'Número de contrato Inter', placeholder: 'Ej: 12345678', type: 'text' },
+      'email_o_binance_id': { label: 'Correo o Binance ID', placeholder: 'usuario@correo.com o ID', type: 'text' },
+      'id_usuario': { label: 'ID / UID del jugador', placeholder: 'Ingresa tu ID exacto', type: 'text' },
+      'nombre_cliente': { label: 'Nombre del cliente', placeholder: 'Ej: Carlos Pérez', type: 'text' },
+      'es_renovacion': { label: 'Es una renovación de cuenta existente', type: 'checkbox' }
+    };
+
+    let catalog = null;
+    let activeCategory = 'ALL';
+    let selectedProduct = null;
+    let selectedVariant = null;
+    let payMethod = 'PAGO_MOVIL';
+
+    function fmtBs(val) {
+      return Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtUsd(val) {
+      return Number(val || 0).toFixed(2);
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildDock() {
+      const dock = document.getElementById('bottom-dock');
+      const cats = ['ALL', ...Object.keys(catalog.markup_pct_by_category || {})];
+      dock.innerHTML = '';
+
+      const homeBtn = document.createElement('button');
+      homeBtn.className = 'dock-item';
+      homeBtn.innerHTML = '<span class="ico">🏠</span>';
+      homeBtn.onclick = () => showScreen('home');
+      dock.appendChild(homeBtn);
+
+      cats.forEach(cat => {
+        const meta = CAT_META[cat] || { label: cat, icon: '•' };
+        const btn = document.createElement('button');
+        btn.className = 'dock-item' + (cat === activeCategory ? ' active' : '');
+        btn.dataset.cat = cat;
+        btn.innerHTML = `<span class="ico">${meta.icon}</span><span>${meta.label}</span>`;
+        btn.onclick = () => openCatalog(cat);
+        dock.appendChild(btn);
+      });
+    }
+
+    function openCatalog(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.dock-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.cat === cat);
+      });
+      document.getElementById('catalog-title').textContent =
+        cat === 'ALL' ? 'Todos los servicios' : cat;
+      renderProducts();
+      showScreen('catalog');
+    }
+
+    function getProductIcon(item) {
+      const n = item.product.toLowerCase();
+      if (n.includes('digitel') || n.includes('movistar') || n.includes('movilnet')) return '📱';
+      if (n.includes('inter')) return '📡';
+      if (n.includes('binance') || n.includes('usdt')) return '💰';
+      if (n.includes('free fire')) return '🔥';
+      if (n.includes('netflix')) return '🎬';
+      if (n.includes('roblox') || n.includes('robux')) return '🧱';
+      if (n.includes('playstation') || n.includes('psn')) return '🎮';
+      if (n.includes('xbox') || n.includes('grand theft')) return '🟩';
+      if (n.includes('steam')) return '🎯';
+      if (n.includes('amazon')) return '📦';
+      if (n.includes('chatgpt') || n.includes('openai')) return '🤖';
+      if (n.includes('windows') || n.includes('office')) return '💻';
+      return (CAT_META[item.category] || { icon: '⚡' }).icon;
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const grid = document.getElementById('product-grid');
+      const items = (catalog.categories || []).filter(item => {
+        const matchCat = activeCategory === 'ALL' || item.category === activeCategory;
+        const matchQ = !q || item.product.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('catalog-count').textContent = `${items.length} productos`;
+      grid.innerHTML = '';
+
+      items.forEach(item => {
+        const minBs = Math.min(...item.variants.map(v => v.ref_total_with_iva_bs));
+        const isFast = item.delivery_type === 'inmediata';
+        const card = document.createElement('div');
+        card.className = 'prod-card';
+        card.innerHTML = `
+          <div>
+            <div class="prod-top">
+              <div class="prod-icon">${getProductIcon(item)}</div>
+              <span class="badge ${isFast ? 'badge-fast' : 'badge-manual'}">${isFast ? 'Rápida' : 'Manual'}</span>
+            </div>
+            <div class="prod-name">${item.product}</div>
+          </div>
+          <div class="prod-price">Desde <b>Bs. ${fmtBs(minBs)}</b></div>
+        `;
+        card.onclick = () => openProduct(item);
+        grid.appendChild(card);
+      });
+    }
+
+    function openProduct(item) {
+      selectedProduct = item;
+      selectedVariant = null;
+      document.getElementById('btn-to-checkout').disabled = true;
+
+      const isFast = item.delivery_type === 'inmediata';
+      const warnHtml = (item.warnings && item.warnings.length)
+        ? `<div class="warn-box"><b>⚠️ Importante</b><ul>${item.warnings.map(w => `<li>${w}</li>`).join('')}</ul></div>`
+        : '';
+
+      document.getElementById('detail-info').innerHTML = `
+        <div class="detail-header">
+          <div class="prod-icon">${getProductIcon(item)}</div>
+          <div>
+            <div class="detail-title">${item.product}</div>
+            <div class="detail-cat">${item.category} • <span class="badge ${isFast ? 'badge-fast' : 'badge-manual'}">${isFast ? 'Inmediata' : item.delivery_type}</span></div>
+          </div>
+        </div>
+        ${warnHtml}
+      `;
+
+      const list = document.getElementById('variant-list');
+      document.getElementById('variant-count').textContent = `${item.variants.length} opciones`;
+      list.innerHTML = '';
+
+      item.variants.forEach((v, idx) => {
+        const totalUsd = Number(v.base_price_usd) + Number(v.iva_16_usd);
+        const row = document.createElement('div');
+        row.className = 'variant-row';
+        row.innerHTML = `
+          <div>
+            <div class="variant-label">${v.label}</div>
+            <div class="variant-sub">Incluye IVA 16%</div>
+          </div>
+          <div class="variant-price">
+            <div class="variant-bs">Bs. ${fmtBs(v.ref_total_with_iva_bs)}</div>
+            <div class="variant-usd">$${fmtUsd(totalUsd)} USD</div>
+          </div>
+        `;
+        row.onclick = () => {
+          document.querySelectorAll('.variant-row').forEach(r => r.classList.remove('selected'));
+          row.classList.add('selected');
+          selectedVariant = v;
+          document.getElementById('btn-to-checkout').disabled = false;
+        };
+        list.appendChild(row);
+      });
+
+      showScreen('detail');
+    }
+
+    function openCheckout() {
+      if (!selectedProduct || !selectedVariant) return;
+      const isFast = selectedProduct.delivery_type === 'inmediata';
+      const badge = document.getElementById('chk-delivery');
+      badge.textContent = isFast ? 'Inmediata' : selectedProduct.delivery_type;
+      badge.className = 'badge ' + (isFast ? 'badge-fast' : 'badge-manual');
+
+      const container = document.getElementById('dynamic-fields');
+      const fields = selectedProduct.fields_required || [];
+      if (!fields.length) {
+        container.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:6px 0;">Este producto entrega un código/PIN digital. No requiere datos adicionales.</div>`;
+      } else {
+        container.innerHTML = fields.map(f => {
+          const meta = FIELD_LABELS[f] || { label: f, placeholder: f, type: 'text' };
+          if (meta.type === 'checkbox') {
+            return `<label class="checkbox-row"><input type="checkbox" id="fld-${f}"><span>${meta.label}</span></label>`;
+          }
+          return `
+            <div class="field">
+              <label for="fld-${f}">${meta.label}</label>
+              <input id="fld-${f}" type="${meta.type}" placeholder="${meta.placeholder}" />
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderSummary();
+      showScreen('checkout');
+    }
+
+    function setPayMethod(method) {
+      payMethod = method;
+      document.getElementById('pay-pm').classList.toggle('selected', method === 'PAGO_MOVIL');
+      document.getElementById('pay-usdt').classList.toggle('selected', method === 'USDT');
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const v = selectedVariant;
+      const base = Number(v.base_price_usd);
+      const iva = Number(v.iva_16_usd);
+      const igtf = payMethod === 'USDT' ? Number(v.igtf_if_usd) : 0;
+      const totalUsd = base + iva + igtf;
+      const effRate = catalog.effective_rate_bs_per_usd;
+
+      document.getElementById('summary-box').innerHTML = `
+        <div class="summary-row"><span class="label">Producto</span><span>${selectedProduct.product}</span></div>
+        <div class="summary-row"><span class="label">Opción</span><span>${v.label}</span></div>
+        <div class="summary-row"><span class="label">Base + IVA (16%)</span><span>$${fmtUsd(base + iva)} USD</span></div>
+        ${payMethod === 'USDT' ? `<div class="summary-row"><span class="label">IGTF (3%)</span><span>$${fmtUsd(igtf)} USD</span></div>` : ''}
+        <div class="summary-row"><span class="label">Tasa efectiva</span><span>Bs. ${fmtBs(effRate)}</span></div>
+        <div class="summary-row">
+          <span class="label">Total a pagar</span>
+          <span style="color:var(--accent)">${payMethod === 'PAGO_MOVIL' ? 'Bs. ' + fmtBs(v.ref_total_with_iva_bs) : '$' + fmtUsd(totalUsd) + ' USDT'}</span>
+        </div>
+      `;
+    }
+
+    function confirmOrder() {
+      const fieldsData = {};
+      const required = selectedProduct.fields_required || [];
+      for (const f of required) {
+        const el = document.getElementById('fld-' + f);
+        if (!el) continue;
+        if (el.type === 'checkbox') {
+          fieldsData[f] = el.checked;
+        } else {
+          const val = el.value.trim();
+          if (!val) {
+            el.focus();
+            el.style.borderColor = '#EF4444';
+            return;
+          }
+          el.style.borderColor = '';
+          fieldsData[f] = val;
+        }
+      }
+
+      const payload = {
+        product: selectedProduct.product,
+        variant: selectedVariant.label,
+        payment_method: payMethod,
+        fields: fieldsData
+      };
+
+      const v = selectedVariant;
+      const totalUsd = (Number(v.base_price_usd) + Number(v.iva_16_usd) + (payMethod === 'USDT' ? Number(v.igtf_if_usd) : 0)).toFixed(2);
+      const totalText = payMethod === 'PAGO_MOVIL'
+        ? `Bs. ${fmtBs(v.ref_total_with_iva_bs)}`
+        : `$${totalUsd} USDT`;
+
+      document.getElementById('ticket-box').innerHTML = `
+        <div><b>Producto:</b> ${selectedProduct.product}</div>
+        <div><b>Opción:</b> ${selectedVariant.label}</div>
+        <div><b>Método:</b> ${payMethod === 'PAGO_MOVIL' ? 'Pago Móvil' : 'USDT'}</div>
+        <div><b>Total:</b> ${totalText}</div>
+        ${Object.keys(fieldsData).length ? `<div style="margin-top:6px;"><b>Datos:</b> ${Object.entries(fieldsData).map(([k,val]) => `${val}`).join(' • ')}</div>` : ''}
+      `;
+
+      if (tg && tg.initData) {
+        tg.sendData(JSON.stringify(payload));
+        document.getElementById('confirm-sub').textContent =
+          '¡Enviado al bot! Revisa el chat para ver los datos de pago y reportar tu referencia.';
+        document.getElementById('confirm-action-btn').textContent = 'Cerrar tienda';
+      } else {
+        document.getElementById('confirm-sub').textContent =
+          'Vista previa local lista. Al abrirla desde tu bot de Telegram enviará la orden automáticamente.';
+        document.getElementById('confirm-action-btn').textContent = 'Volver a la tienda';
+      }
+
+      showScreen('confirm');
+    }
+
+    function closeOrReturn() {
+      if (tg && tg.initData) {
+        tg.close();
+      } else {
+        showScreen('catalog');
+      }
+    }
+
+    async function init() {
+      const candidates = ['catalogo_recarven-v4.json', '../data/catalogo_recarven-v4.json'];
+      for (const path of candidates) {
+        try {
+          const res = await fetch(path, { cache: 'no-store' });
+          if (res.ok) {
+            catalog = await res.json();
+            break;
+          }
+        } catch (e) {}
+      }
+      if (!catalog) {
+        document.getElementById('updated-text').textContent = 'Coloca catalogo_recarven-v4.json en la misma carpeta';
+        return;
+      }
+
+      const eff = catalog.effective_rate_bs_per_usd || catalog.exchange_rate_bs_per_usd;
+      document.getElementById('rate-pill').textContent = `Bs. ${fmtBs(eff)} / USD`;
+      document.getElementById('updated-text').textContent = `Act: ${catalog.updated_at}`;
+
+      const prods = catalog.categories || [];
+      const skus = prods.reduce((acc, p) => acc + (p.variants ? p.variants.length : 0), 0);
+      document.getElementById('stat-prods').textContent = prods.length;
+      document.getElementById('stat-skus').textContent = skus;
+
+      buildDock();
+      renderProducts();
+    }
+
+    init();
+  </script>
+</body>
+</html>

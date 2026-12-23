@@ -1,0 +1,3612 @@
+{
+  "provider": "Recarven C.A. (recarvenca.com)",
+  "currency": "USD_ANCHORED_VES",
+  "updated_at": "2026-12-22",
+  "exchange_rate_bs_per_usd": 1164.66,
+  "fx_buffer_pct": 2.0,
+  "effective_rate_bs_per_usd": 1187.95,
+  "markup_pct_by_category": {
+    "Operadores Nacionales": 8.0,
+    "Exchange": 5.0,
+    "Recargas a Videojuegos": 12.0,
+    "Streaming": 15.0,
+    "Gift Cards y Videojuegos": 10.0,
+    "Tiendas Online y Software": 12.0
+  },
+  "pricing_engine": {
+    "base_currency": "USD",
+    "display_currency": "VES",
+    "exchange_rate_bs_per_usd": 1164.66,
+    "fx_buffer_pct": 2.0,
+    "effective_rate_bs_per_usd": 1187.95,
+    "quote_ttl_minutes": 15,
+    "taxes_and_fees": {
+      "iva_pct": 16.0,
+      "igtf_pct_usd_only": 3.0,
+      "municipal_tax_pct": 2.0,
+      "bank_fee_p2p_pct": 0.3,
+      "bank_fee_c2p_pct": 1.5,
+      "operational_overhead_pct": 2.0,
+      "islr_effective_pct": 22.0,
+      "target_net_margin_on_cost_pct": 5.0
+    },
+    "formula": "base_usd = (cost_usd + (cost_usd * target_net_margin) / (1 - islr)) / (1 - municipal - bank_fee - op); sale_bs = base_usd * exchange_rate * (1 + fx_buffer)",
+    "note": "Los precios en Bs. deben calcularse dinámicamente al momento de mostrar o crear la orden usando cost_usd y exchange_rate_bs_per_usd para evitar estancamiento por inflación."
+  },
+  "general_faq": {
+    "como_funciona": "El usuario recarga saldo en su cuenta desde la sección 'Depositar' (reportando su pago para que sea acreditado) y luego utiliza ese saldo para comprar cualquier servicio.",
+    "tiempos_entrega": {
+      "inmediata": "La mayoría de los pedidos se procesan y entregan en cuestión de minutos.",
+      "diferida_o_manual": "Aplica a productos marcados como manuales o diferidos. Si el pedido se realiza fuera del horario de atención, se procesa en las próximas horas hábiles."
+    },
+    "comprobante": "Cada operación genera un Ticket de pago con compañía/operadora, producto, número de transacción, fecha, monto y datos del pedido."
+  },
+  "categories": [
+    {
+      "category": "Operadores Nacionales",
+      "product": "Recarga Digitel",
+      "input_type": "phone",
+      "fields_required": [
+        "numero_telefono"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 8.0,
+      "warnings": [
+        "Requiere cuenta con saldo disponible.",
+        "Muestra información de Deuda Vencida si aplica."
+      ],
+      "instructions": [
+        "Ingresa el número de teléfono Digitel.",
+        "Selecciona el monto a recargar.",
+        "Confirma la operación para entrega inmediata."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "500 Bs",
+          "cost_usd": 0.43,
+          "base_price_usd": 0.46,
+          "fair_min_base_usd": 0.48,
+          "iva_16_usd": 0.07,
+          "igtf_if_usd": 0.02,
+          "ref_total_with_iva_bs": 629.61
+        },
+        {
+          "label": "1.000 Bs",
+          "cost_usd": 0.86,
+          "base_price_usd": 0.93,
+          "fair_min_base_usd": 0.97,
+          "iva_16_usd": 0.15,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1282.99
+        },
+        {
+          "label": "1.500 Bs",
+          "cost_usd": 1.29,
+          "base_price_usd": 1.39,
+          "fair_min_base_usd": 1.45,
+          "iva_16_usd": 0.22,
+          "igtf_if_usd": 0.05,
+          "ref_total_with_iva_bs": 1912.6
+        },
+        {
+          "label": "2.000 Bs",
+          "cost_usd": 1.72,
+          "base_price_usd": 1.86,
+          "fair_min_base_usd": 1.94,
+          "iva_16_usd": 0.3,
+          "igtf_if_usd": 0.07,
+          "ref_total_with_iva_bs": 2565.97
+        },
+        {
+          "label": "2.500 Bs",
+          "cost_usd": 2.15,
+          "base_price_usd": 2.32,
+          "fair_min_base_usd": 2.42,
+          "iva_16_usd": 0.37,
+          "igtf_if_usd": 0.08,
+          "ref_total_with_iva_bs": 3195.59
+        },
+        {
+          "label": "3.000 Bs",
+          "cost_usd": 2.58,
+          "base_price_usd": 2.79,
+          "fair_min_base_usd": 2.91,
+          "iva_16_usd": 0.45,
+          "igtf_if_usd": 0.1,
+          "ref_total_with_iva_bs": 3848.96
+        },
+        {
+          "label": "3.500 Bs",
+          "cost_usd": 3.01,
+          "base_price_usd": 3.25,
+          "fair_min_base_usd": 3.39,
+          "iva_16_usd": 0.52,
+          "igtf_if_usd": 0.12,
+          "ref_total_with_iva_bs": 4478.57
+        },
+        {
+          "label": "4.000 Bs",
+          "cost_usd": 3.43,
+          "base_price_usd": 3.7,
+          "fair_min_base_usd": 3.86,
+          "iva_16_usd": 0.59,
+          "igtf_if_usd": 0.13,
+          "ref_total_with_iva_bs": 5096.31
+        },
+        {
+          "label": "4.500 Bs",
+          "cost_usd": 3.86,
+          "base_price_usd": 4.17,
+          "fair_min_base_usd": 4.35,
+          "iva_16_usd": 0.67,
+          "igtf_if_usd": 0.15,
+          "ref_total_with_iva_bs": 5749.68
+        },
+        {
+          "label": "5.000 Bs",
+          "cost_usd": 4.29,
+          "base_price_usd": 4.63,
+          "fair_min_base_usd": 4.83,
+          "iva_16_usd": 0.74,
+          "igtf_if_usd": 0.17,
+          "ref_total_with_iva_bs": 6379.29
+        },
+        {
+          "label": "5.500 Bs",
+          "cost_usd": 4.72,
+          "base_price_usd": 5.1,
+          "fair_min_base_usd": 5.31,
+          "iva_16_usd": 0.82,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 7032.66
+        },
+        {
+          "label": "6.000 Bs",
+          "cost_usd": 5.15,
+          "base_price_usd": 5.56,
+          "fair_min_base_usd": 5.8,
+          "iva_16_usd": 0.89,
+          "igtf_if_usd": 0.2,
+          "ref_total_with_iva_bs": 7662.28
+        },
+        {
+          "label": "6.500 Bs",
+          "cost_usd": 5.58,
+          "base_price_usd": 6.03,
+          "fair_min_base_usd": 6.28,
+          "iva_16_usd": 0.96,
+          "igtf_if_usd": 0.22,
+          "ref_total_with_iva_bs": 8303.77
+        },
+        {
+          "label": "7.000 Bs",
+          "cost_usd": 6.01,
+          "base_price_usd": 6.49,
+          "fair_min_base_usd": 6.77,
+          "iva_16_usd": 1.04,
+          "igtf_if_usd": 0.24,
+          "ref_total_with_iva_bs": 8945.26
+        },
+        {
+          "label": "7.500 Bs",
+          "cost_usd": 6.44,
+          "base_price_usd": 6.96,
+          "fair_min_base_usd": 7.25,
+          "iva_16_usd": 1.11,
+          "igtf_if_usd": 0.25,
+          "ref_total_with_iva_bs": 9586.76
+        },
+        {
+          "label": "8.000 Bs",
+          "cost_usd": 6.87,
+          "base_price_usd": 7.42,
+          "fair_min_base_usd": 7.74,
+          "iva_16_usd": 1.19,
+          "igtf_if_usd": 0.27,
+          "ref_total_with_iva_bs": 10228.25
+        },
+        {
+          "label": "8.500 Bs",
+          "cost_usd": 7.3,
+          "base_price_usd": 7.88,
+          "fair_min_base_usd": 8.22,
+          "iva_16_usd": 1.26,
+          "igtf_if_usd": 0.29,
+          "ref_total_with_iva_bs": 10857.86
+        },
+        {
+          "label": "9.000 Bs",
+          "cost_usd": 7.73,
+          "base_price_usd": 8.35,
+          "fair_min_base_usd": 8.7,
+          "iva_16_usd": 1.34,
+          "igtf_if_usd": 0.3,
+          "ref_total_with_iva_bs": 11511.24
+        },
+        {
+          "label": "9.500 Bs",
+          "cost_usd": 8.16,
+          "base_price_usd": 8.81,
+          "fair_min_base_usd": 9.19,
+          "iva_16_usd": 1.41,
+          "igtf_if_usd": 0.32,
+          "ref_total_with_iva_bs": 12140.85
+        },
+        {
+          "label": "10.000 Bs",
+          "cost_usd": 8.59,
+          "base_price_usd": 9.28,
+          "fair_min_base_usd": 9.67,
+          "iva_16_usd": 1.48,
+          "igtf_if_usd": 0.34,
+          "ref_total_with_iva_bs": 12782.34
+        },
+        {
+          "label": "10.500 Bs",
+          "cost_usd": 9.02,
+          "base_price_usd": 9.74,
+          "fair_min_base_usd": 10.16,
+          "iva_16_usd": 1.56,
+          "igtf_if_usd": 0.35,
+          "ref_total_with_iva_bs": 13423.84
+        },
+        {
+          "label": "11.000 Bs",
+          "cost_usd": 9.44,
+          "base_price_usd": 10.2,
+          "fair_min_base_usd": 10.63,
+          "iva_16_usd": 1.63,
+          "igtf_if_usd": 0.37,
+          "ref_total_with_iva_bs": 14053.45
+        },
+        {
+          "label": "11.500 Bs",
+          "cost_usd": 9.87,
+          "base_price_usd": 10.66,
+          "fair_min_base_usd": 11.11,
+          "iva_16_usd": 1.71,
+          "igtf_if_usd": 0.39,
+          "ref_total_with_iva_bs": 14694.94
+        },
+        {
+          "label": "12.000 Bs",
+          "cost_usd": 10.3,
+          "base_price_usd": 11.12,
+          "fair_min_base_usd": 11.6,
+          "iva_16_usd": 1.78,
+          "igtf_if_usd": 0.4,
+          "ref_total_with_iva_bs": 15324.55
+        },
+        {
+          "label": "12.500 Bs",
+          "cost_usd": 10.73,
+          "base_price_usd": 11.59,
+          "fair_min_base_usd": 12.08,
+          "iva_16_usd": 1.85,
+          "igtf_if_usd": 0.42,
+          "ref_total_with_iva_bs": 15966.05
+        },
+        {
+          "label": "13.000 Bs",
+          "cost_usd": 11.16,
+          "base_price_usd": 12.05,
+          "fair_min_base_usd": 12.57,
+          "iva_16_usd": 1.93,
+          "igtf_if_usd": 0.44,
+          "ref_total_with_iva_bs": 16607.54
+        },
+        {
+          "label": "13.500 Bs",
+          "cost_usd": 11.59,
+          "base_price_usd": 12.52,
+          "fair_min_base_usd": 13.05,
+          "iva_16_usd": 2.0,
+          "igtf_if_usd": 0.45,
+          "ref_total_with_iva_bs": 17249.03
+        },
+        {
+          "label": "14.000 Bs",
+          "cost_usd": 12.02,
+          "base_price_usd": 12.98,
+          "fair_min_base_usd": 13.53,
+          "iva_16_usd": 2.08,
+          "igtf_if_usd": 0.47,
+          "ref_total_with_iva_bs": 17890.53
+        },
+        {
+          "label": "14.500 Bs",
+          "cost_usd": 12.45,
+          "base_price_usd": 13.45,
+          "fair_min_base_usd": 14.02,
+          "iva_16_usd": 2.15,
+          "igtf_if_usd": 0.49,
+          "ref_total_with_iva_bs": 18532.02
+        },
+        {
+          "label": "15.000 Bs",
+          "cost_usd": 12.88,
+          "base_price_usd": 13.91,
+          "fair_min_base_usd": 14.5,
+          "iva_16_usd": 2.23,
+          "igtf_if_usd": 0.5,
+          "ref_total_with_iva_bs": 19173.51
+        },
+        {
+          "label": "15.500 Bs",
+          "cost_usd": 13.31,
+          "base_price_usd": 14.37,
+          "fair_min_base_usd": 14.99,
+          "iva_16_usd": 2.3,
+          "igtf_if_usd": 0.52,
+          "ref_total_with_iva_bs": 19803.13
+        },
+        {
+          "label": "16.000 Bs",
+          "cost_usd": 13.74,
+          "base_price_usd": 14.84,
+          "fair_min_base_usd": 15.47,
+          "iva_16_usd": 2.37,
+          "igtf_if_usd": 0.54,
+          "ref_total_with_iva_bs": 20444.62
+        },
+        {
+          "label": "16.500 Bs",
+          "cost_usd": 14.17,
+          "base_price_usd": 15.3,
+          "fair_min_base_usd": 15.96,
+          "iva_16_usd": 2.45,
+          "igtf_if_usd": 0.56,
+          "ref_total_with_iva_bs": 21086.11
+        },
+        {
+          "label": "17.000 Bs",
+          "cost_usd": 14.6,
+          "base_price_usd": 15.77,
+          "fair_min_base_usd": 16.44,
+          "iva_16_usd": 2.52,
+          "igtf_if_usd": 0.57,
+          "ref_total_with_iva_bs": 21727.61
+        },
+        {
+          "label": "17.500 Bs",
+          "cost_usd": 15.03,
+          "base_price_usd": 16.23,
+          "fair_min_base_usd": 16.92,
+          "iva_16_usd": 2.6,
+          "igtf_if_usd": 0.59,
+          "ref_total_with_iva_bs": 22369.1
+        },
+        {
+          "label": "18.000 Bs",
+          "cost_usd": 15.46,
+          "base_price_usd": 16.7,
+          "fair_min_base_usd": 17.41,
+          "iva_16_usd": 2.67,
+          "igtf_if_usd": 0.61,
+          "ref_total_with_iva_bs": 23010.59
+        },
+        {
+          "label": "18.500 Bs",
+          "cost_usd": 15.88,
+          "base_price_usd": 17.15,
+          "fair_min_base_usd": 17.88,
+          "iva_16_usd": 2.74,
+          "igtf_if_usd": 0.62,
+          "ref_total_with_iva_bs": 23628.33
+        },
+        {
+          "label": "19.000 Bs",
+          "cost_usd": 16.31,
+          "base_price_usd": 17.61,
+          "fair_min_base_usd": 18.37,
+          "iva_16_usd": 2.82,
+          "igtf_if_usd": 0.64,
+          "ref_total_with_iva_bs": 24269.82
+        },
+        {
+          "label": "19.500 Bs",
+          "cost_usd": 16.74,
+          "base_price_usd": 18.08,
+          "fair_min_base_usd": 18.85,
+          "iva_16_usd": 2.89,
+          "igtf_if_usd": 0.66,
+          "ref_total_with_iva_bs": 24911.31
+        },
+        {
+          "label": "20.000 Bs",
+          "cost_usd": 17.17,
+          "base_price_usd": 18.54,
+          "fair_min_base_usd": 19.33,
+          "iva_16_usd": 2.97,
+          "igtf_if_usd": 0.67,
+          "ref_total_with_iva_bs": 25552.8
+        }
+      ]
+    },
+    {
+      "category": "Operadores Nacionales",
+      "product": "Recarga Movilnet",
+      "input_type": "phone",
+      "fields_required": [
+        "numero_telefono"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 8.0,
+      "warnings": [
+        "Requiere cuenta con saldo disponible.",
+        "Muestra información de Deuda Vencida si aplica."
+      ],
+      "instructions": [
+        "Ingresa el número de teléfono Movilnet.",
+        "Selecciona el monto a recargar.",
+        "Confirma la operación para entrega inmediata."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "500 Bs",
+          "cost_usd": 0.43,
+          "base_price_usd": 0.46,
+          "fair_min_base_usd": 0.48,
+          "iva_16_usd": 0.07,
+          "igtf_if_usd": 0.02,
+          "ref_total_with_iva_bs": 629.61
+        },
+        {
+          "label": "1.000 Bs",
+          "cost_usd": 0.86,
+          "base_price_usd": 0.93,
+          "fair_min_base_usd": 0.97,
+          "iva_16_usd": 0.15,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1282.99
+        },
+        {
+          "label": "1.500 Bs",
+          "cost_usd": 1.29,
+          "base_price_usd": 1.39,
+          "fair_min_base_usd": 1.45,
+          "iva_16_usd": 0.22,
+          "igtf_if_usd": 0.05,
+          "ref_total_with_iva_bs": 1912.6
+        },
+        {
+          "label": "2.000 Bs",
+          "cost_usd": 1.72,
+          "base_price_usd": 1.86,
+          "fair_min_base_usd": 1.94,
+          "iva_16_usd": 0.3,
+          "igtf_if_usd": 0.07,
+          "ref_total_with_iva_bs": 2565.97
+        },
+        {
+          "label": "2.500 Bs",
+          "cost_usd": 2.15,
+          "base_price_usd": 2.32,
+          "fair_min_base_usd": 2.42,
+          "iva_16_usd": 0.37,
+          "igtf_if_usd": 0.08,
+          "ref_total_with_iva_bs": 3195.59
+        },
+        {
+          "label": "3.000 Bs",
+          "cost_usd": 2.58,
+          "base_price_usd": 2.79,
+          "fair_min_base_usd": 2.91,
+          "iva_16_usd": 0.45,
+          "igtf_if_usd": 0.1,
+          "ref_total_with_iva_bs": 3848.96
+        },
+        {
+          "label": "3.500 Bs",
+          "cost_usd": 3.01,
+          "base_price_usd": 3.25,
+          "fair_min_base_usd": 3.39,
+          "iva_16_usd": 0.52,
+          "igtf_if_usd": 0.12,
+          "ref_total_with_iva_bs": 4478.57
+        },
+        {
+          "label": "4.000 Bs",
+          "cost_usd": 3.43,
+          "base_price_usd": 3.7,
+          "fair_min_base_usd": 3.86,
+          "iva_16_usd": 0.59,
+          "igtf_if_usd": 0.13,
+          "ref_total_with_iva_bs": 5096.31
+        },
+        {
+          "label": "4.500 Bs",
+          "cost_usd": 3.86,
+          "base_price_usd": 4.17,
+          "fair_min_base_usd": 4.35,
+          "iva_16_usd": 0.67,
+          "igtf_if_usd": 0.15,
+          "ref_total_with_iva_bs": 5749.68
+        },
+        {
+          "label": "5.000 Bs",
+          "cost_usd": 4.29,
+          "base_price_usd": 4.63,
+          "fair_min_base_usd": 4.83,
+          "iva_16_usd": 0.74,
+          "igtf_if_usd": 0.17,
+          "ref_total_with_iva_bs": 6379.29
+        },
+        {
+          "label": "5.500 Bs",
+          "cost_usd": 4.72,
+          "base_price_usd": 5.1,
+          "fair_min_base_usd": 5.31,
+          "iva_16_usd": 0.82,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 7032.66
+        },
+        {
+          "label": "6.000 Bs",
+          "cost_usd": 5.15,
+          "base_price_usd": 5.56,
+          "fair_min_base_usd": 5.8,
+          "iva_16_usd": 0.89,
+          "igtf_if_usd": 0.2,
+          "ref_total_with_iva_bs": 7662.28
+        },
+        {
+          "label": "6.500 Bs",
+          "cost_usd": 5.58,
+          "base_price_usd": 6.03,
+          "fair_min_base_usd": 6.28,
+          "iva_16_usd": 0.96,
+          "igtf_if_usd": 0.22,
+          "ref_total_with_iva_bs": 8303.77
+        },
+        {
+          "label": "7.000 Bs",
+          "cost_usd": 6.01,
+          "base_price_usd": 6.49,
+          "fair_min_base_usd": 6.77,
+          "iva_16_usd": 1.04,
+          "igtf_if_usd": 0.24,
+          "ref_total_with_iva_bs": 8945.26
+        },
+        {
+          "label": "7.500 Bs",
+          "cost_usd": 6.44,
+          "base_price_usd": 6.96,
+          "fair_min_base_usd": 7.25,
+          "iva_16_usd": 1.11,
+          "igtf_if_usd": 0.25,
+          "ref_total_with_iva_bs": 9586.76
+        },
+        {
+          "label": "8.000 Bs",
+          "cost_usd": 6.87,
+          "base_price_usd": 7.42,
+          "fair_min_base_usd": 7.74,
+          "iva_16_usd": 1.19,
+          "igtf_if_usd": 0.27,
+          "ref_total_with_iva_bs": 10228.25
+        },
+        {
+          "label": "8.500 Bs",
+          "cost_usd": 7.3,
+          "base_price_usd": 7.88,
+          "fair_min_base_usd": 8.22,
+          "iva_16_usd": 1.26,
+          "igtf_if_usd": 0.29,
+          "ref_total_with_iva_bs": 10857.86
+        },
+        {
+          "label": "9.000 Bs",
+          "cost_usd": 7.73,
+          "base_price_usd": 8.35,
+          "fair_min_base_usd": 8.7,
+          "iva_16_usd": 1.34,
+          "igtf_if_usd": 0.3,
+          "ref_total_with_iva_bs": 11511.24
+        },
+        {
+          "label": "9.500 Bs",
+          "cost_usd": 8.16,
+          "base_price_usd": 8.81,
+          "fair_min_base_usd": 9.19,
+          "iva_16_usd": 1.41,
+          "igtf_if_usd": 0.32,
+          "ref_total_with_iva_bs": 12140.85
+        },
+        {
+          "label": "10.000 Bs",
+          "cost_usd": 8.59,
+          "base_price_usd": 9.28,
+          "fair_min_base_usd": 9.67,
+          "iva_16_usd": 1.48,
+          "igtf_if_usd": 0.34,
+          "ref_total_with_iva_bs": 12782.34
+        },
+        {
+          "label": "10.500 Bs",
+          "cost_usd": 9.02,
+          "base_price_usd": 9.74,
+          "fair_min_base_usd": 10.16,
+          "iva_16_usd": 1.56,
+          "igtf_if_usd": 0.35,
+          "ref_total_with_iva_bs": 13423.84
+        },
+        {
+          "label": "11.000 Bs",
+          "cost_usd": 9.44,
+          "base_price_usd": 10.2,
+          "fair_min_base_usd": 10.63,
+          "iva_16_usd": 1.63,
+          "igtf_if_usd": 0.37,
+          "ref_total_with_iva_bs": 14053.45
+        },
+        {
+          "label": "11.500 Bs",
+          "cost_usd": 9.87,
+          "base_price_usd": 10.66,
+          "fair_min_base_usd": 11.11,
+          "iva_16_usd": 1.71,
+          "igtf_if_usd": 0.39,
+          "ref_total_with_iva_bs": 14694.94
+        },
+        {
+          "label": "12.000 Bs",
+          "cost_usd": 10.3,
+          "base_price_usd": 11.12,
+          "fair_min_base_usd": 11.6,
+          "iva_16_usd": 1.78,
+          "igtf_if_usd": 0.4,
+          "ref_total_with_iva_bs": 15324.55
+        },
+        {
+          "label": "12.500 Bs",
+          "cost_usd": 10.73,
+          "base_price_usd": 11.59,
+          "fair_min_base_usd": 12.08,
+          "iva_16_usd": 1.85,
+          "igtf_if_usd": 0.42,
+          "ref_total_with_iva_bs": 15966.05
+        },
+        {
+          "label": "13.000 Bs",
+          "cost_usd": 11.16,
+          "base_price_usd": 12.05,
+          "fair_min_base_usd": 12.57,
+          "iva_16_usd": 1.93,
+          "igtf_if_usd": 0.44,
+          "ref_total_with_iva_bs": 16607.54
+        },
+        {
+          "label": "13.500 Bs",
+          "cost_usd": 11.59,
+          "base_price_usd": 12.52,
+          "fair_min_base_usd": 13.05,
+          "iva_16_usd": 2.0,
+          "igtf_if_usd": 0.45,
+          "ref_total_with_iva_bs": 17249.03
+        },
+        {
+          "label": "14.000 Bs",
+          "cost_usd": 12.02,
+          "base_price_usd": 12.98,
+          "fair_min_base_usd": 13.53,
+          "iva_16_usd": 2.08,
+          "igtf_if_usd": 0.47,
+          "ref_total_with_iva_bs": 17890.53
+        },
+        {
+          "label": "14.500 Bs",
+          "cost_usd": 12.45,
+          "base_price_usd": 13.45,
+          "fair_min_base_usd": 14.02,
+          "iva_16_usd": 2.15,
+          "igtf_if_usd": 0.49,
+          "ref_total_with_iva_bs": 18532.02
+        },
+        {
+          "label": "15.000 Bs",
+          "cost_usd": 12.88,
+          "base_price_usd": 13.91,
+          "fair_min_base_usd": 14.5,
+          "iva_16_usd": 2.23,
+          "igtf_if_usd": 0.5,
+          "ref_total_with_iva_bs": 19173.51
+        }
+      ]
+    },
+    {
+      "category": "Operadores Nacionales",
+      "product": "Recarga Movistar",
+      "input_type": "phone",
+      "fields_required": [
+        "numero_telefono"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 8.0,
+      "warnings": [
+        "Requiere cuenta con saldo disponible.",
+        "Muestra información de Deuda Vencida si aplica."
+      ],
+      "instructions": [
+        "Ingresa el número de teléfono Movistar.",
+        "Selecciona el monto a recargar.",
+        "Confirma la operación para entrega inmediata."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "400 Bs",
+          "cost_usd": 0.34,
+          "base_price_usd": 0.37,
+          "fair_min_base_usd": 0.38,
+          "iva_16_usd": 0.06,
+          "igtf_if_usd": 0.01,
+          "ref_total_with_iva_bs": 510.82
+        },
+        {
+          "label": "800 Bs",
+          "cost_usd": 0.69,
+          "base_price_usd": 0.75,
+          "fair_min_base_usd": 0.78,
+          "iva_16_usd": 0.12,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1033.52
+        },
+        {
+          "label": "1.200 Bs",
+          "cost_usd": 1.03,
+          "base_price_usd": 1.11,
+          "fair_min_base_usd": 1.16,
+          "iva_16_usd": 0.18,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1532.46
+        },
+        {
+          "label": "1.600 Bs",
+          "cost_usd": 1.37,
+          "base_price_usd": 1.48,
+          "fair_min_base_usd": 1.54,
+          "iva_16_usd": 0.24,
+          "igtf_if_usd": 0.05,
+          "ref_total_with_iva_bs": 2043.27
+        },
+        {
+          "label": "2.000 Bs",
+          "cost_usd": 1.72,
+          "base_price_usd": 1.86,
+          "fair_min_base_usd": 1.94,
+          "iva_16_usd": 0.3,
+          "igtf_if_usd": 0.07,
+          "ref_total_with_iva_bs": 2565.97
+        },
+        {
+          "label": "2.400 Bs",
+          "cost_usd": 2.06,
+          "base_price_usd": 2.22,
+          "fair_min_base_usd": 2.32,
+          "iva_16_usd": 0.36,
+          "igtf_if_usd": 0.08,
+          "ref_total_with_iva_bs": 3064.91
+        },
+        {
+          "label": "2.800 Bs",
+          "cost_usd": 2.4,
+          "base_price_usd": 2.59,
+          "fair_min_base_usd": 2.7,
+          "iva_16_usd": 0.41,
+          "igtf_if_usd": 0.09,
+          "ref_total_with_iva_bs": 3563.85
+        },
+        {
+          "label": "3.200 Bs",
+          "cost_usd": 2.75,
+          "base_price_usd": 2.97,
+          "fair_min_base_usd": 3.1,
+          "iva_16_usd": 0.48,
+          "igtf_if_usd": 0.11,
+          "ref_total_with_iva_bs": 4098.43
+        },
+        {
+          "label": "3.600 Bs",
+          "cost_usd": 3.09,
+          "base_price_usd": 3.34,
+          "fair_min_base_usd": 3.48,
+          "iva_16_usd": 0.53,
+          "igtf_if_usd": 0.12,
+          "ref_total_with_iva_bs": 4597.37
+        },
+        {
+          "label": "4.000 Bs",
+          "cost_usd": 3.43,
+          "base_price_usd": 3.7,
+          "fair_min_base_usd": 3.86,
+          "iva_16_usd": 0.59,
+          "igtf_if_usd": 0.13,
+          "ref_total_with_iva_bs": 5096.31
+        },
+        {
+          "label": "4.400 Bs",
+          "cost_usd": 3.78,
+          "base_price_usd": 4.08,
+          "fair_min_base_usd": 4.26,
+          "iva_16_usd": 0.65,
+          "igtf_if_usd": 0.15,
+          "ref_total_with_iva_bs": 5619.0
+        },
+        {
+          "label": "4.800 Bs",
+          "cost_usd": 4.12,
+          "base_price_usd": 4.45,
+          "fair_min_base_usd": 4.64,
+          "iva_16_usd": 0.71,
+          "igtf_if_usd": 0.16,
+          "ref_total_with_iva_bs": 6129.82
+        },
+        {
+          "label": "5.200 Bs",
+          "cost_usd": 4.46,
+          "base_price_usd": 4.82,
+          "fair_min_base_usd": 5.02,
+          "iva_16_usd": 0.77,
+          "igtf_if_usd": 0.17,
+          "ref_total_with_iva_bs": 6640.64
+        },
+        {
+          "label": "5.600 Bs",
+          "cost_usd": 4.81,
+          "base_price_usd": 5.19,
+          "fair_min_base_usd": 5.42,
+          "iva_16_usd": 0.83,
+          "igtf_if_usd": 0.19,
+          "ref_total_with_iva_bs": 7151.46
+        },
+        {
+          "label": "6.000 Bs",
+          "cost_usd": 5.15,
+          "base_price_usd": 5.56,
+          "fair_min_base_usd": 5.8,
+          "iva_16_usd": 0.89,
+          "igtf_if_usd": 0.2,
+          "ref_total_with_iva_bs": 7662.28
+        },
+        {
+          "label": "6.400 Bs",
+          "cost_usd": 5.5,
+          "base_price_usd": 5.94,
+          "fair_min_base_usd": 6.19,
+          "iva_16_usd": 0.95,
+          "igtf_if_usd": 0.22,
+          "ref_total_with_iva_bs": 8184.98
+        },
+        {
+          "label": "6.800 Bs",
+          "cost_usd": 5.84,
+          "base_price_usd": 6.31,
+          "fair_min_base_usd": 6.58,
+          "iva_16_usd": 1.01,
+          "igtf_if_usd": 0.23,
+          "ref_total_with_iva_bs": 8695.79
+        },
+        {
+          "label": "7.200 Bs",
+          "cost_usd": 6.18,
+          "base_price_usd": 6.67,
+          "fair_min_base_usd": 6.96,
+          "iva_16_usd": 1.07,
+          "igtf_if_usd": 0.24,
+          "ref_total_with_iva_bs": 9194.73
+        },
+        {
+          "label": "7.600 Bs",
+          "cost_usd": 6.53,
+          "base_price_usd": 7.05,
+          "fair_min_base_usd": 7.35,
+          "iva_16_usd": 1.13,
+          "igtf_if_usd": 0.26,
+          "ref_total_with_iva_bs": 9717.43
+        },
+        {
+          "label": "8.000 Bs",
+          "cost_usd": 6.87,
+          "base_price_usd": 7.42,
+          "fair_min_base_usd": 7.74,
+          "iva_16_usd": 1.19,
+          "igtf_if_usd": 0.27,
+          "ref_total_with_iva_bs": 10228.25
+        },
+        {
+          "label": "8.400 Bs",
+          "cost_usd": 7.21,
+          "base_price_usd": 7.79,
+          "fair_min_base_usd": 8.12,
+          "iva_16_usd": 1.25,
+          "igtf_if_usd": 0.28,
+          "ref_total_with_iva_bs": 10739.07
+        },
+        {
+          "label": "8.800 Bs",
+          "cost_usd": 7.56,
+          "base_price_usd": 8.16,
+          "fair_min_base_usd": 8.51,
+          "iva_16_usd": 1.31,
+          "igtf_if_usd": 0.3,
+          "ref_total_with_iva_bs": 11249.89
+        },
+        {
+          "label": "9.200 Bs",
+          "cost_usd": 7.9,
+          "base_price_usd": 8.53,
+          "fair_min_base_usd": 8.9,
+          "iva_16_usd": 1.36,
+          "igtf_if_usd": 0.31,
+          "ref_total_with_iva_bs": 11748.83
+        },
+        {
+          "label": "9.600 Bs",
+          "cost_usd": 8.24,
+          "base_price_usd": 8.9,
+          "fair_min_base_usd": 9.28,
+          "iva_16_usd": 1.42,
+          "igtf_if_usd": 0.32,
+          "ref_total_with_iva_bs": 12259.64
+        },
+        {
+          "label": "10.000 Bs",
+          "cost_usd": 8.59,
+          "base_price_usd": 9.28,
+          "fair_min_base_usd": 9.67,
+          "iva_16_usd": 1.48,
+          "igtf_if_usd": 0.34,
+          "ref_total_with_iva_bs": 12782.34
+        },
+        {
+          "label": "10.400 Bs",
+          "cost_usd": 8.93,
+          "base_price_usd": 9.64,
+          "fair_min_base_usd": 10.06,
+          "iva_16_usd": 1.54,
+          "igtf_if_usd": 0.35,
+          "ref_total_with_iva_bs": 13281.28
+        },
+        {
+          "label": "10.800 Bs",
+          "cost_usd": 9.27,
+          "base_price_usd": 10.01,
+          "fair_min_base_usd": 10.44,
+          "iva_16_usd": 1.6,
+          "igtf_if_usd": 0.36,
+          "ref_total_with_iva_bs": 13792.1
+        },
+        {
+          "label": "11.200 Bs",
+          "cost_usd": 9.62,
+          "base_price_usd": 10.39,
+          "fair_min_base_usd": 10.83,
+          "iva_16_usd": 1.66,
+          "igtf_if_usd": 0.38,
+          "ref_total_with_iva_bs": 14314.8
+        },
+        {
+          "label": "11.600 Bs",
+          "cost_usd": 9.96,
+          "base_price_usd": 10.76,
+          "fair_min_base_usd": 11.22,
+          "iva_16_usd": 1.72,
+          "igtf_if_usd": 0.39,
+          "ref_total_with_iva_bs": 14825.62
+        },
+        {
+          "label": "12.000 Bs",
+          "cost_usd": 10.3,
+          "base_price_usd": 11.12,
+          "fair_min_base_usd": 11.6,
+          "iva_16_usd": 1.78,
+          "igtf_if_usd": 0.4,
+          "ref_total_with_iva_bs": 15324.55
+        },
+        {
+          "label": "12.400 Bs",
+          "cost_usd": 10.65,
+          "base_price_usd": 11.5,
+          "fair_min_base_usd": 11.99,
+          "iva_16_usd": 1.84,
+          "igtf_if_usd": 0.42,
+          "ref_total_with_iva_bs": 15847.25
+        },
+        {
+          "label": "12.800 Bs",
+          "cost_usd": 10.99,
+          "base_price_usd": 11.87,
+          "fair_min_base_usd": 12.38,
+          "iva_16_usd": 1.9,
+          "igtf_if_usd": 0.43,
+          "ref_total_with_iva_bs": 16358.07
+        },
+        {
+          "label": "13.200 Bs",
+          "cost_usd": 11.33,
+          "base_price_usd": 12.24,
+          "fair_min_base_usd": 12.76,
+          "iva_16_usd": 1.96,
+          "igtf_if_usd": 0.44,
+          "ref_total_with_iva_bs": 16868.89
+        },
+        {
+          "label": "13.600 Bs",
+          "cost_usd": 11.68,
+          "base_price_usd": 12.61,
+          "fair_min_base_usd": 13.15,
+          "iva_16_usd": 2.02,
+          "igtf_if_usd": 0.46,
+          "ref_total_with_iva_bs": 17379.71
+        },
+        {
+          "label": "14.000 Bs",
+          "cost_usd": 12.02,
+          "base_price_usd": 12.98,
+          "fair_min_base_usd": 13.53,
+          "iva_16_usd": 2.08,
+          "igtf_if_usd": 0.47,
+          "ref_total_with_iva_bs": 17890.53
+        },
+        {
+          "label": "14.400 Bs",
+          "cost_usd": 12.36,
+          "base_price_usd": 13.35,
+          "fair_min_base_usd": 13.92,
+          "iva_16_usd": 2.14,
+          "igtf_if_usd": 0.48,
+          "ref_total_with_iva_bs": 18401.35
+        },
+        {
+          "label": "14.800 Bs",
+          "cost_usd": 12.71,
+          "base_price_usd": 13.73,
+          "fair_min_base_usd": 14.31,
+          "iva_16_usd": 2.2,
+          "igtf_if_usd": 0.5,
+          "ref_total_with_iva_bs": 18924.04
+        },
+        {
+          "label": "15.200 Bs",
+          "cost_usd": 13.05,
+          "base_price_usd": 14.09,
+          "fair_min_base_usd": 14.69,
+          "iva_16_usd": 2.25,
+          "igtf_if_usd": 0.51,
+          "ref_total_with_iva_bs": 19411.1
+        },
+        {
+          "label": "15.600 Bs",
+          "cost_usd": 13.39,
+          "base_price_usd": 14.46,
+          "fair_min_base_usd": 15.08,
+          "iva_16_usd": 2.31,
+          "igtf_if_usd": 0.52,
+          "ref_total_with_iva_bs": 19921.92
+        },
+        {
+          "label": "16.000 Bs",
+          "cost_usd": 13.74,
+          "base_price_usd": 14.84,
+          "fair_min_base_usd": 15.47,
+          "iva_16_usd": 2.37,
+          "igtf_if_usd": 0.54,
+          "ref_total_with_iva_bs": 20444.62
+        },
+        {
+          "label": "16.400 Bs",
+          "cost_usd": 14.08,
+          "base_price_usd": 15.21,
+          "fair_min_base_usd": 15.85,
+          "iva_16_usd": 2.43,
+          "igtf_if_usd": 0.55,
+          "ref_total_with_iva_bs": 20955.44
+        },
+        {
+          "label": "16.800 Bs",
+          "cost_usd": 14.42,
+          "base_price_usd": 15.57,
+          "fair_min_base_usd": 16.24,
+          "iva_16_usd": 2.49,
+          "igtf_if_usd": 0.57,
+          "ref_total_with_iva_bs": 21454.38
+        },
+        {
+          "label": "17.200 Bs",
+          "cost_usd": 14.77,
+          "base_price_usd": 15.95,
+          "fair_min_base_usd": 16.63,
+          "iva_16_usd": 2.55,
+          "igtf_if_usd": 0.58,
+          "ref_total_with_iva_bs": 21977.08
+        },
+        {
+          "label": "17.600 Bs",
+          "cost_usd": 15.11,
+          "base_price_usd": 16.32,
+          "fair_min_base_usd": 17.01,
+          "iva_16_usd": 2.61,
+          "igtf_if_usd": 0.59,
+          "ref_total_with_iva_bs": 22487.89
+        },
+        {
+          "label": "18.000 Bs",
+          "cost_usd": 15.46,
+          "base_price_usd": 16.7,
+          "fair_min_base_usd": 17.41,
+          "iva_16_usd": 2.67,
+          "igtf_if_usd": 0.61,
+          "ref_total_with_iva_bs": 23010.59
+        },
+        {
+          "label": "18.400 Bs",
+          "cost_usd": 15.8,
+          "base_price_usd": 17.06,
+          "fair_min_base_usd": 17.79,
+          "iva_16_usd": 2.73,
+          "igtf_if_usd": 0.62,
+          "ref_total_with_iva_bs": 23509.53
+        },
+        {
+          "label": "18.800 Bs",
+          "cost_usd": 16.14,
+          "base_price_usd": 17.43,
+          "fair_min_base_usd": 18.17,
+          "iva_16_usd": 2.79,
+          "igtf_if_usd": 0.63,
+          "ref_total_with_iva_bs": 24020.35
+        },
+        {
+          "label": "19.200 Bs",
+          "cost_usd": 16.49,
+          "base_price_usd": 17.81,
+          "fair_min_base_usd": 18.57,
+          "iva_16_usd": 2.85,
+          "igtf_if_usd": 0.65,
+          "ref_total_with_iva_bs": 24543.05
+        },
+        {
+          "label": "19.600 Bs",
+          "cost_usd": 16.83,
+          "base_price_usd": 18.18,
+          "fair_min_base_usd": 18.95,
+          "iva_16_usd": 2.91,
+          "igtf_if_usd": 0.66,
+          "ref_total_with_iva_bs": 25053.87
+        },
+        {
+          "label": "20.000 Bs",
+          "cost_usd": 17.17,
+          "base_price_usd": 18.54,
+          "fair_min_base_usd": 19.33,
+          "iva_16_usd": 2.97,
+          "igtf_if_usd": 0.67,
+          "ref_total_with_iva_bs": 25552.8
+        },
+        {
+          "label": "20.400 Bs",
+          "cost_usd": 17.52,
+          "base_price_usd": 18.92,
+          "fair_min_base_usd": 19.73,
+          "iva_16_usd": 3.03,
+          "igtf_if_usd": 0.69,
+          "ref_total_with_iva_bs": 26075.5
+        },
+        {
+          "label": "20.800 Bs",
+          "cost_usd": 17.86,
+          "base_price_usd": 19.29,
+          "fair_min_base_usd": 20.11,
+          "iva_16_usd": 3.09,
+          "igtf_if_usd": 0.7,
+          "ref_total_with_iva_bs": 26586.32
+        },
+        {
+          "label": "21.200 Bs",
+          "cost_usd": 18.2,
+          "base_price_usd": 19.66,
+          "fair_min_base_usd": 20.49,
+          "iva_16_usd": 3.15,
+          "igtf_if_usd": 0.71,
+          "ref_total_with_iva_bs": 27097.14
+        },
+        {
+          "label": "21.600 Bs",
+          "cost_usd": 18.55,
+          "base_price_usd": 20.03,
+          "fair_min_base_usd": 20.89,
+          "iva_16_usd": 3.2,
+          "igtf_if_usd": 0.73,
+          "ref_total_with_iva_bs": 27596.08
+        },
+        {
+          "label": "22.000 Bs",
+          "cost_usd": 18.89,
+          "base_price_usd": 20.4,
+          "fair_min_base_usd": 21.27,
+          "iva_16_usd": 3.26,
+          "igtf_if_usd": 0.74,
+          "ref_total_with_iva_bs": 28106.9
+        },
+        {
+          "label": "22.400 Bs",
+          "cost_usd": 19.23,
+          "base_price_usd": 20.77,
+          "fair_min_base_usd": 21.65,
+          "iva_16_usd": 3.32,
+          "igtf_if_usd": 0.75,
+          "ref_total_with_iva_bs": 28617.72
+        },
+        {
+          "label": "22.800 Bs",
+          "cost_usd": 19.58,
+          "base_price_usd": 21.15,
+          "fair_min_base_usd": 22.05,
+          "iva_16_usd": 3.38,
+          "igtf_if_usd": 0.77,
+          "ref_total_with_iva_bs": 29140.41
+        },
+        {
+          "label": "23.200 Bs",
+          "cost_usd": 19.92,
+          "base_price_usd": 21.51,
+          "fair_min_base_usd": 22.43,
+          "iva_16_usd": 3.44,
+          "igtf_if_usd": 0.78,
+          "ref_total_with_iva_bs": 29639.35
+        },
+        {
+          "label": "23.600 Bs",
+          "cost_usd": 20.26,
+          "base_price_usd": 21.88,
+          "fair_min_base_usd": 22.81,
+          "iva_16_usd": 3.5,
+          "igtf_if_usd": 0.79,
+          "ref_total_with_iva_bs": 30150.17
+        },
+        {
+          "label": "24.000 Bs",
+          "cost_usd": 20.61,
+          "base_price_usd": 22.26,
+          "fair_min_base_usd": 23.21,
+          "iva_16_usd": 3.56,
+          "igtf_if_usd": 0.81,
+          "ref_total_with_iva_bs": 30672.87
+        },
+        {
+          "label": "24.400 Bs",
+          "cost_usd": 20.95,
+          "base_price_usd": 22.63,
+          "fair_min_base_usd": 23.59,
+          "iva_16_usd": 3.62,
+          "igtf_if_usd": 0.82,
+          "ref_total_with_iva_bs": 31183.69
+        }
+      ]
+    },
+    {
+      "category": "Operadores Nacionales",
+      "product": "Recarga Inter",
+      "input_type": "contract",
+      "fields_required": [
+        "numero_contrato"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 8.0,
+      "warnings": [
+        "Requiere cuenta con saldo disponible.",
+        "Incluye consulta previa de Deuda Vencida antes de recargar."
+      ],
+      "instructions": [
+        "Ingresa el número de contrato Inter.",
+        "Opcional: presiona 'Consultar Saldo' para verificar deuda vencida.",
+        "Selecciona el monto y confirma la recarga."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "150 Bs",
+          "cost_usd": 0.13,
+          "base_price_usd": 0.14,
+          "fair_min_base_usd": 0.15,
+          "iva_16_usd": 0.02,
+          "igtf_if_usd": 0.01,
+          "ref_total_with_iva_bs": 190.07
+        },
+        {
+          "label": "310 Bs",
+          "cost_usd": 0.27,
+          "base_price_usd": 0.29,
+          "fair_min_base_usd": 0.3,
+          "iva_16_usd": 0.05,
+          "igtf_if_usd": 0.01,
+          "ref_total_with_iva_bs": 403.9
+        },
+        {
+          "label": "470 Bs",
+          "cost_usd": 0.4,
+          "base_price_usd": 0.43,
+          "fair_min_base_usd": 0.45,
+          "iva_16_usd": 0.07,
+          "igtf_if_usd": 0.02,
+          "ref_total_with_iva_bs": 593.98
+        },
+        {
+          "label": "630 Bs",
+          "cost_usd": 0.54,
+          "base_price_usd": 0.58,
+          "fair_min_base_usd": 0.61,
+          "iva_16_usd": 0.09,
+          "igtf_if_usd": 0.02,
+          "ref_total_with_iva_bs": 795.93
+        },
+        {
+          "label": "790 Bs",
+          "cost_usd": 0.68,
+          "base_price_usd": 0.73,
+          "fair_min_base_usd": 0.77,
+          "iva_16_usd": 0.12,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1009.76
+        },
+        {
+          "label": "950 Bs",
+          "cost_usd": 0.82,
+          "base_price_usd": 0.89,
+          "fair_min_base_usd": 0.92,
+          "iva_16_usd": 0.14,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1223.59
+        },
+        {
+          "label": "1.110 Bs",
+          "cost_usd": 0.95,
+          "base_price_usd": 1.03,
+          "fair_min_base_usd": 1.07,
+          "iva_16_usd": 0.16,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1413.66
+        },
+        {
+          "label": "1.270 Bs",
+          "cost_usd": 1.09,
+          "base_price_usd": 1.18,
+          "fair_min_base_usd": 1.23,
+          "iva_16_usd": 0.19,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1627.49
+        },
+        {
+          "label": "1.430 Bs",
+          "cost_usd": 1.23,
+          "base_price_usd": 1.33,
+          "fair_min_base_usd": 1.39,
+          "iva_16_usd": 0.21,
+          "igtf_if_usd": 0.05,
+          "ref_total_with_iva_bs": 1829.44
+        },
+        {
+          "label": "1.590 Bs",
+          "cost_usd": 1.37,
+          "base_price_usd": 1.48,
+          "fair_min_base_usd": 1.54,
+          "iva_16_usd": 0.24,
+          "igtf_if_usd": 0.05,
+          "ref_total_with_iva_bs": 2043.27
+        },
+        {
+          "label": "1.750 Bs",
+          "cost_usd": 1.5,
+          "base_price_usd": 1.62,
+          "fair_min_base_usd": 1.69,
+          "iva_16_usd": 0.26,
+          "igtf_if_usd": 0.06,
+          "ref_total_with_iva_bs": 2233.35
+        },
+        {
+          "label": "1.910 Bs",
+          "cost_usd": 1.64,
+          "base_price_usd": 1.77,
+          "fair_min_base_usd": 1.85,
+          "iva_16_usd": 0.28,
+          "igtf_if_usd": 0.06,
+          "ref_total_with_iva_bs": 2435.3
+        },
+        {
+          "label": "2.070 Bs",
+          "cost_usd": 1.78,
+          "base_price_usd": 1.92,
+          "fair_min_base_usd": 2.0,
+          "iva_16_usd": 0.31,
+          "igtf_if_usd": 0.07,
+          "ref_total_with_iva_bs": 2649.13
+        },
+        {
+          "label": "2.230 Bs",
+          "cost_usd": 1.91,
+          "base_price_usd": 2.06,
+          "fair_min_base_usd": 2.15,
+          "iva_16_usd": 0.33,
+          "igtf_if_usd": 0.07,
+          "ref_total_with_iva_bs": 2839.2
+        },
+        {
+          "label": "2.390 Bs",
+          "cost_usd": 2.05,
+          "base_price_usd": 2.21,
+          "fair_min_base_usd": 2.31,
+          "iva_16_usd": 0.35,
+          "igtf_if_usd": 0.08,
+          "ref_total_with_iva_bs": 3041.15
+        },
+        {
+          "label": "2.550 Bs",
+          "cost_usd": 2.19,
+          "base_price_usd": 2.37,
+          "fair_min_base_usd": 2.47,
+          "iva_16_usd": 0.38,
+          "igtf_if_usd": 0.09,
+          "ref_total_with_iva_bs": 3266.86
+        },
+        {
+          "label": "2.710 Bs",
+          "cost_usd": 2.33,
+          "base_price_usd": 2.52,
+          "fair_min_base_usd": 2.62,
+          "iva_16_usd": 0.4,
+          "igtf_if_usd": 0.09,
+          "ref_total_with_iva_bs": 3468.81
+        },
+        {
+          "label": "2.870 Bs",
+          "cost_usd": 2.46,
+          "base_price_usd": 2.66,
+          "fair_min_base_usd": 2.77,
+          "iva_16_usd": 0.43,
+          "igtf_if_usd": 0.1,
+          "ref_total_with_iva_bs": 3670.77
+        },
+        {
+          "label": "3.030 Bs",
+          "cost_usd": 2.6,
+          "base_price_usd": 2.81,
+          "fair_min_base_usd": 2.93,
+          "iva_16_usd": 0.45,
+          "igtf_if_usd": 0.1,
+          "ref_total_with_iva_bs": 3872.72
+        },
+        {
+          "label": "3.190 Bs",
+          "cost_usd": 2.74,
+          "base_price_usd": 2.96,
+          "fair_min_base_usd": 3.09,
+          "iva_16_usd": 0.47,
+          "igtf_if_usd": 0.11,
+          "ref_total_with_iva_bs": 4074.67
+        },
+        {
+          "label": "3.350 Bs",
+          "cost_usd": 2.88,
+          "base_price_usd": 3.11,
+          "fair_min_base_usd": 3.24,
+          "iva_16_usd": 0.5,
+          "igtf_if_usd": 0.11,
+          "ref_total_with_iva_bs": 4288.5
+        },
+        {
+          "label": "3.510 Bs",
+          "cost_usd": 3.01,
+          "base_price_usd": 3.25,
+          "fair_min_base_usd": 3.39,
+          "iva_16_usd": 0.52,
+          "igtf_if_usd": 0.12,
+          "ref_total_with_iva_bs": 4478.57
+        },
+        {
+          "label": "3.670 Bs",
+          "cost_usd": 3.15,
+          "base_price_usd": 3.4,
+          "fair_min_base_usd": 3.55,
+          "iva_16_usd": 0.54,
+          "igtf_if_usd": 0.12,
+          "ref_total_with_iva_bs": 4680.52
+        },
+        {
+          "label": "3.830 Bs",
+          "cost_usd": 3.29,
+          "base_price_usd": 3.55,
+          "fair_min_base_usd": 3.7,
+          "iva_16_usd": 0.57,
+          "igtf_if_usd": 0.13,
+          "ref_total_with_iva_bs": 4894.35
+        },
+        {
+          "label": "3.990 Bs",
+          "cost_usd": 3.43,
+          "base_price_usd": 3.7,
+          "fair_min_base_usd": 3.86,
+          "iva_16_usd": 0.59,
+          "igtf_if_usd": 0.13,
+          "ref_total_with_iva_bs": 5096.31
+        },
+        {
+          "label": "4.150 Bs",
+          "cost_usd": 3.56,
+          "base_price_usd": 3.84,
+          "fair_min_base_usd": 4.01,
+          "iva_16_usd": 0.61,
+          "igtf_if_usd": 0.14,
+          "ref_total_with_iva_bs": 5286.38
+        },
+        {
+          "label": "4.310 Bs",
+          "cost_usd": 3.7,
+          "base_price_usd": 4.0,
+          "fair_min_base_usd": 4.17,
+          "iva_16_usd": 0.64,
+          "igtf_if_usd": 0.14,
+          "ref_total_with_iva_bs": 5512.09
+        },
+        {
+          "label": "4.470 Bs",
+          "cost_usd": 3.84,
+          "base_price_usd": 4.15,
+          "fair_min_base_usd": 4.32,
+          "iva_16_usd": 0.66,
+          "igtf_if_usd": 0.15,
+          "ref_total_with_iva_bs": 5714.04
+        },
+        {
+          "label": "4.630 Bs",
+          "cost_usd": 3.98,
+          "base_price_usd": 4.3,
+          "fair_min_base_usd": 4.48,
+          "iva_16_usd": 0.69,
+          "igtf_if_usd": 0.16,
+          "ref_total_with_iva_bs": 5927.87
+        },
+        {
+          "label": "4.790 Bs",
+          "cost_usd": 4.11,
+          "base_price_usd": 4.44,
+          "fair_min_base_usd": 4.63,
+          "iva_16_usd": 0.71,
+          "igtf_if_usd": 0.16,
+          "ref_total_with_iva_bs": 6117.94
+        },
+        {
+          "label": "4.950 Bs",
+          "cost_usd": 4.25,
+          "base_price_usd": 4.59,
+          "fair_min_base_usd": 4.79,
+          "iva_16_usd": 0.73,
+          "igtf_if_usd": 0.17,
+          "ref_total_with_iva_bs": 6319.89
+        },
+        {
+          "label": "5.110 Bs",
+          "cost_usd": 4.39,
+          "base_price_usd": 4.74,
+          "fair_min_base_usd": 4.94,
+          "iva_16_usd": 0.76,
+          "igtf_if_usd": 0.17,
+          "ref_total_with_iva_bs": 6533.73
+        },
+        {
+          "label": "5.270 Bs",
+          "cost_usd": 4.52,
+          "base_price_usd": 4.88,
+          "fair_min_base_usd": 5.09,
+          "iva_16_usd": 0.78,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 6723.8
+        },
+        {
+          "label": "5.430 Bs",
+          "cost_usd": 4.66,
+          "base_price_usd": 5.03,
+          "fair_min_base_usd": 5.25,
+          "iva_16_usd": 0.8,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 6925.75
+        },
+        {
+          "label": "5.590 Bs",
+          "cost_usd": 4.8,
+          "base_price_usd": 5.18,
+          "fair_min_base_usd": 5.4,
+          "iva_16_usd": 0.83,
+          "igtf_if_usd": 0.19,
+          "ref_total_with_iva_bs": 7139.58
+        },
+        {
+          "label": "5.750 Bs",
+          "cost_usd": 4.94,
+          "base_price_usd": 5.34,
+          "fair_min_base_usd": 5.56,
+          "iva_16_usd": 0.85,
+          "igtf_if_usd": 0.19,
+          "ref_total_with_iva_bs": 7353.41
+        },
+        {
+          "label": "5.910 Bs",
+          "cost_usd": 5.07,
+          "base_price_usd": 5.48,
+          "fair_min_base_usd": 5.71,
+          "iva_16_usd": 0.88,
+          "igtf_if_usd": 0.2,
+          "ref_total_with_iva_bs": 7555.36
+        },
+        {
+          "label": "6.070 Bs",
+          "cost_usd": 5.21,
+          "base_price_usd": 5.63,
+          "fair_min_base_usd": 5.87,
+          "iva_16_usd": 0.9,
+          "igtf_if_usd": 0.2,
+          "ref_total_with_iva_bs": 7757.31
+        },
+        {
+          "label": "6.230 Bs",
+          "cost_usd": 5.35,
+          "base_price_usd": 5.78,
+          "fair_min_base_usd": 6.02,
+          "iva_16_usd": 0.92,
+          "igtf_if_usd": 0.21,
+          "ref_total_with_iva_bs": 7959.27
+        },
+        {
+          "label": "6.390 Bs",
+          "cost_usd": 5.49,
+          "base_price_usd": 5.93,
+          "fair_min_base_usd": 6.18,
+          "iva_16_usd": 0.95,
+          "igtf_if_usd": 0.22,
+          "ref_total_with_iva_bs": 8173.1
+        },
+        {
+          "label": "6.550 Bs",
+          "cost_usd": 5.62,
+          "base_price_usd": 6.07,
+          "fair_min_base_usd": 6.33,
+          "iva_16_usd": 0.97,
+          "igtf_if_usd": 0.22,
+          "ref_total_with_iva_bs": 8363.17
+        }
+      ]
+    },
+    {
+      "category": "Exchange",
+      "product": "Recarga Billetera Binance USDT",
+      "input_type": "binance_account",
+      "fields_required": [
+        "email_o_binance_id"
+      ],
+      "delivery_type": "manual",
+      "markup_pct": 5.0,
+      "warnings": [
+        "Entrega manual: si se solicita fuera del horario de atención, se procesa en las próximas horas hábiles.",
+        "Verifica cuidadosamente tu correo electrónico o Binance ID."
+      ],
+      "instructions": [
+        "Selecciona el monto en USDT.",
+        "Ingresa tu Email o Binance ID.",
+        "Espera la acreditación manual en tu billetera."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "5 USDT",
+          "cost_usd": 5.1,
+          "base_price_usd": 5.35,
+          "fair_min_base_usd": 5.74,
+          "iva_16_usd": 0.86,
+          "igtf_if_usd": 0.2,
+          "ref_total_with_iva_bs": 7377.17
+        },
+        {
+          "label": "10 USDT",
+          "cost_usd": 10.19,
+          "base_price_usd": 10.7,
+          "fair_min_base_usd": 11.47,
+          "iva_16_usd": 1.71,
+          "igtf_if_usd": 0.4,
+          "ref_total_with_iva_bs": 14742.46
+        },
+        {
+          "label": "20 USDT",
+          "cost_usd": 20.0,
+          "base_price_usd": 21.0,
+          "fair_min_base_usd": 22.52,
+          "iva_16_usd": 3.36,
+          "igtf_if_usd": 0.78,
+          "ref_total_with_iva_bs": 28938.46
+        },
+        {
+          "label": "30 USDT",
+          "cost_usd": 30.0,
+          "base_price_usd": 31.5,
+          "fair_min_base_usd": 33.78,
+          "iva_16_usd": 5.04,
+          "igtf_if_usd": 1.18,
+          "ref_total_with_iva_bs": 43407.69
+        },
+        {
+          "label": "50 USDT",
+          "cost_usd": 50.0,
+          "base_price_usd": 52.5,
+          "fair_min_base_usd": 56.3,
+          "iva_16_usd": 8.4,
+          "igtf_if_usd": 1.96,
+          "ref_total_with_iva_bs": 72346.15
+        },
+        {
+          "label": "100 USDT",
+          "cost_usd": 100.0,
+          "base_price_usd": 105.0,
+          "fair_min_base_usd": 112.6,
+          "iva_16_usd": 16.8,
+          "igtf_if_usd": 3.92,
+          "ref_total_with_iva_bs": 144692.31
+        }
+      ]
+    },
+    {
+      "category": "Exchange",
+      "product": "Binance Tarjeta de Regalo USDT",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 5.0,
+      "warnings": [
+        "Verifica el código antes de compartirlo; no es reembolsable una vez canjeado."
+      ],
+      "instructions": [
+        "Recibirás un código de tarjeta de regalo Binance.",
+        "Inicia sesión en Binance, ve a la sección Gift Card y canjea el código."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "5 USDT",
+          "cost_usd": 5.62,
+          "base_price_usd": 5.9,
+          "fair_min_base_usd": 6.33,
+          "iva_16_usd": 0.94,
+          "igtf_if_usd": 0.22,
+          "ref_total_with_iva_bs": 8125.58
+        },
+        {
+          "label": "10 USDT",
+          "cost_usd": 11.06,
+          "base_price_usd": 11.61,
+          "fair_min_base_usd": 12.45,
+          "iva_16_usd": 1.86,
+          "igtf_if_usd": 0.43,
+          "ref_total_with_iva_bs": 16001.69
+        },
+        {
+          "label": "20 USDT",
+          "cost_usd": 21.55,
+          "base_price_usd": 22.63,
+          "fair_min_base_usd": 24.27,
+          "iva_16_usd": 3.62,
+          "igtf_if_usd": 0.84,
+          "ref_total_with_iva_bs": 31183.69
+        },
+        {
+          "label": "50 USDT",
+          "cost_usd": 53.41,
+          "base_price_usd": 56.08,
+          "fair_min_base_usd": 60.14,
+          "iva_16_usd": 8.97,
+          "igtf_if_usd": 2.09,
+          "ref_total_with_iva_bs": 77276.15
+        },
+        {
+          "label": "100 USDT",
+          "cost_usd": 107.76,
+          "base_price_usd": 113.15,
+          "fair_min_base_usd": 121.34,
+          "iva_16_usd": 18.1,
+          "igtf_if_usd": 4.22,
+          "ref_total_with_iva_bs": 155918.44
+        }
+      ]
+    },
+    {
+      "category": "Recargas a Videojuegos",
+      "product": "Free Fire Recarga Directa",
+      "input_type": "player_id",
+      "fields_required": [
+        "id_usuario"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Verifica correctamente tu ID de jugador antes de pagar."
+      ],
+      "instructions": [
+        "Ingresa tu ID de jugador para que los diamantes se acrediten en tu cuenta.",
+        "Selecciona el paquete de diamantes.",
+        "Completa el pago.",
+        "Una vez confirmado, los diamantes se envían directamente a la cuenta."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "100 Diamantes",
+          "cost_usd": 0.74,
+          "base_price_usd": 0.83,
+          "fair_min_base_usd": 0.83,
+          "iva_16_usd": 0.13,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1140.43
+        },
+        {
+          "label": "310 Diamantes",
+          "cost_usd": 2.19,
+          "base_price_usd": 2.45,
+          "fair_min_base_usd": 2.47,
+          "iva_16_usd": 0.39,
+          "igtf_if_usd": 0.09,
+          "ref_total_with_iva_bs": 3373.78
+        },
+        {
+          "label": "520 Diamantes",
+          "cost_usd": 3.64,
+          "base_price_usd": 4.08,
+          "fair_min_base_usd": 4.1,
+          "iva_16_usd": 0.65,
+          "igtf_if_usd": 0.14,
+          "ref_total_with_iva_bs": 5619.0
+        },
+        {
+          "label": "1.060 Diamantes",
+          "cost_usd": 6.8,
+          "base_price_usd": 7.62,
+          "fair_min_base_usd": 7.66,
+          "iva_16_usd": 1.22,
+          "igtf_if_usd": 0.27,
+          "ref_total_with_iva_bs": 10501.48
+        },
+        {
+          "label": "2.180 Diamantes",
+          "cost_usd": 13.66,
+          "base_price_usd": 15.3,
+          "fair_min_base_usd": 15.38,
+          "iva_16_usd": 2.45,
+          "igtf_if_usd": 0.54,
+          "ref_total_with_iva_bs": 21086.11
+        },
+        {
+          "label": "5.600 Diamantes",
+          "cost_usd": 34.5,
+          "base_price_usd": 38.64,
+          "fair_min_base_usd": 38.85,
+          "iva_16_usd": 6.18,
+          "igtf_if_usd": 1.35,
+          "ref_total_with_iva_bs": 53243.92
+        }
+      ]
+    },
+    {
+      "category": "Recargas a Videojuegos",
+      "product": "Tarjetas Free Fire Latam",
+      "input_type": "player_id",
+      "fields_required": [
+        "id_usuario"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Acreditación progresiva diaria.",
+        "Tarjeta Semanal: 340 diamantes en total (60 al instante + 40 diarios por 7 días).",
+        "Tarjeta Mensual: 1.800 diamantes en total (300 al instante + 50 diarios por 30 días)."
+      ],
+      "instructions": [
+        "Ingresa tu ID de usuario en el juego.",
+        "Selecciona Tarjeta Semanal o Mensual.",
+        "Completa el pago para activar la acreditación."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Tarjeta Semanal (340 diamantes total)",
+          "cost_usd": 2.34,
+          "base_price_usd": 2.62,
+          "fair_min_base_usd": 2.63,
+          "iva_16_usd": 0.42,
+          "igtf_if_usd": 0.09,
+          "ref_total_with_iva_bs": 3611.37
+        },
+        {
+          "label": "Tarjeta Mensual (1.800 diamantes total)",
+          "cost_usd": 10.77,
+          "base_price_usd": 12.06,
+          "fair_min_base_usd": 12.13,
+          "iva_16_usd": 1.93,
+          "igtf_if_usd": 0.42,
+          "ref_total_with_iva_bs": 16619.42
+        }
+      ]
+    },
+    {
+      "category": "Recargas a Videojuegos",
+      "product": "Blood Strike Global",
+      "input_type": "player_id",
+      "fields_required": [
+        "id_usuario"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Verifica correctamente tu ID de usuario en el juego."
+      ],
+      "instructions": [
+        "Ingresa tu ID de usuario de Blood Strike.",
+        "Selecciona la cantidad de Gold.",
+        "Completa el pago."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "100 Gold",
+          "cost_usd": 0.75,
+          "base_price_usd": 0.84,
+          "fair_min_base_usd": 0.84,
+          "iva_16_usd": 0.13,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1152.31
+        },
+        {
+          "label": "300 Gold",
+          "cost_usd": 2.24,
+          "base_price_usd": 2.51,
+          "fair_min_base_usd": 2.52,
+          "iva_16_usd": 0.4,
+          "igtf_if_usd": 0.09,
+          "ref_total_with_iva_bs": 3456.93
+        },
+        {
+          "label": "500 Gold",
+          "cost_usd": 3.75,
+          "base_price_usd": 4.2,
+          "fair_min_base_usd": 4.22,
+          "iva_16_usd": 0.67,
+          "igtf_if_usd": 0.15,
+          "ref_total_with_iva_bs": 5785.32
+        },
+        {
+          "label": "1.000 Gold",
+          "cost_usd": 7.51,
+          "base_price_usd": 8.41,
+          "fair_min_base_usd": 8.46,
+          "iva_16_usd": 1.35,
+          "igtf_if_usd": 0.29,
+          "ref_total_with_iva_bs": 11594.39
+        },
+        {
+          "label": "2.000 Gold",
+          "cost_usd": 15.04,
+          "base_price_usd": 16.84,
+          "fair_min_base_usd": 16.94,
+          "iva_16_usd": 2.69,
+          "igtf_if_usd": 0.59,
+          "ref_total_with_iva_bs": 23200.66
+        },
+        {
+          "label": "5.000 Gold",
+          "cost_usd": 37.47,
+          "base_price_usd": 41.97,
+          "fair_min_base_usd": 42.19,
+          "iva_16_usd": 6.72,
+          "igtf_if_usd": 1.47,
+          "ref_total_with_iva_bs": 57841.29
+        }
+      ]
+    },
+    {
+      "category": "Recargas a Videojuegos",
+      "product": "Arena Breakout Recarga Bonds",
+      "input_type": "player_id",
+      "fields_required": [
+        "id_usuario"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "El canje del PIN se realiza a través de Midasbuy."
+      ],
+      "instructions": [
+        "Crea un perfil en midasbuy.com (puedes vincular Facebook para hacerlo rápido).",
+        "En el área de Arena Breakout, coloca tu ID donde dice «Enter your player ID».",
+        "Ve a la sección «Redeem / Canje», ingresa el PIN entregado (disponible en tu área de Pedidos) y confirma."
+      ],
+      "redemption_url": "https://www.midasbuy.com/",
+      "variants": [
+        {
+          "label": "66 Bonds",
+          "cost_usd": 0.9,
+          "base_price_usd": 1.01,
+          "fair_min_base_usd": 1.01,
+          "iva_16_usd": 0.16,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1389.9
+        },
+        {
+          "label": "335 Bonds",
+          "cost_usd": 4.34,
+          "base_price_usd": 4.86,
+          "fair_min_base_usd": 4.89,
+          "iva_16_usd": 0.78,
+          "igtf_if_usd": 0.17,
+          "ref_total_with_iva_bs": 6700.04
+        },
+        {
+          "label": "675 Bonds",
+          "cost_usd": 8.98,
+          "base_price_usd": 10.06,
+          "fair_min_base_usd": 10.11,
+          "iva_16_usd": 1.61,
+          "igtf_if_usd": 0.35,
+          "ref_total_with_iva_bs": 13863.38
+        },
+        {
+          "label": "1.690 Bonds",
+          "cost_usd": 22.06,
+          "base_price_usd": 24.71,
+          "fair_min_base_usd": 24.84,
+          "iva_16_usd": 3.95,
+          "igtf_if_usd": 0.86,
+          "ref_total_with_iva_bs": 34046.65
+        }
+      ]
+    },
+    {
+      "category": "Recargas a Videojuegos",
+      "product": "Garena Delta Force Latam",
+      "input_type": "player_id",
+      "fields_required": [
+        "id_usuario"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Verificar región: no aplica para Brasil."
+      ],
+      "instructions": [
+        "Ingresa tu ID/UID del jugador.",
+        "Selecciona el paquete de Delta Coins.",
+        "Completa el pago."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "18 Delta Coins",
+          "cost_usd": 0.24,
+          "base_price_usd": 0.27,
+          "fair_min_base_usd": 0.27,
+          "iva_16_usd": 0.04,
+          "igtf_if_usd": 0.01,
+          "ref_total_with_iva_bs": 368.26
+        },
+        {
+          "label": "30 Delta Coins",
+          "cost_usd": 0.41,
+          "base_price_usd": 0.46,
+          "fair_min_base_usd": 0.46,
+          "iva_16_usd": 0.07,
+          "igtf_if_usd": 0.02,
+          "ref_total_with_iva_bs": 629.61
+        },
+        {
+          "label": "60 Delta Coins",
+          "cost_usd": 0.8,
+          "base_price_usd": 0.9,
+          "fair_min_base_usd": 0.9,
+          "iva_16_usd": 0.14,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1235.47
+        },
+        {
+          "label": "320 Delta Coins",
+          "cost_usd": 4.02,
+          "base_price_usd": 4.5,
+          "fair_min_base_usd": 4.53,
+          "iva_16_usd": 0.72,
+          "igtf_if_usd": 0.16,
+          "ref_total_with_iva_bs": 6201.1
+        },
+        {
+          "label": "460 Delta Coins",
+          "cost_usd": 5.81,
+          "base_price_usd": 6.51,
+          "fair_min_base_usd": 6.54,
+          "iva_16_usd": 1.04,
+          "igtf_if_usd": 0.23,
+          "ref_total_with_iva_bs": 8969.02
+        },
+        {
+          "label": "750 Delta Coins",
+          "cost_usd": 8.0,
+          "base_price_usd": 8.96,
+          "fair_min_base_usd": 9.01,
+          "iva_16_usd": 1.43,
+          "igtf_if_usd": 0.31,
+          "ref_total_with_iva_bs": 12342.8
+        },
+        {
+          "label": "1.480 Delta Coins",
+          "cost_usd": 16.0,
+          "base_price_usd": 17.92,
+          "fair_min_base_usd": 18.02,
+          "iva_16_usd": 2.87,
+          "igtf_if_usd": 0.63,
+          "ref_total_with_iva_bs": 24697.48
+        },
+        {
+          "label": "1.980 Delta Coins",
+          "cost_usd": 20.0,
+          "base_price_usd": 22.4,
+          "fair_min_base_usd": 22.52,
+          "iva_16_usd": 3.58,
+          "igtf_if_usd": 0.78,
+          "ref_total_with_iva_bs": 30862.94
+        }
+      ]
+    },
+    {
+      "category": "Recargas a Videojuegos",
+      "product": "Marvel Rivals Recarga Directa",
+      "input_type": "player_id",
+      "fields_required": [
+        "id_usuario"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Verifica correctamente tu UID del jugador."
+      ],
+      "instructions": [
+        "Ingresa tu ID/UID de Marvel Rivals.",
+        "Selecciona la cantidad de Lattices.",
+        "Completa el pago."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "100 Lattices",
+          "cost_usd": 0.96,
+          "base_price_usd": 1.08,
+          "fair_min_base_usd": 1.08,
+          "iva_16_usd": 0.17,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1484.94
+        },
+        {
+          "label": "500 Lattices",
+          "cost_usd": 4.82,
+          "base_price_usd": 5.4,
+          "fair_min_base_usd": 5.43,
+          "iva_16_usd": 0.86,
+          "igtf_if_usd": 0.19,
+          "ref_total_with_iva_bs": 7436.57
+        },
+        {
+          "label": "1.000 Lattices",
+          "cost_usd": 9.65,
+          "base_price_usd": 10.81,
+          "fair_min_base_usd": 10.87,
+          "iva_16_usd": 1.73,
+          "igtf_if_usd": 0.38,
+          "ref_total_with_iva_bs": 14896.89
+        },
+        {
+          "label": "2.180 Lattices",
+          "cost_usd": 19.31,
+          "base_price_usd": 21.63,
+          "fair_min_base_usd": 21.74,
+          "iva_16_usd": 3.46,
+          "igtf_if_usd": 0.76,
+          "ref_total_with_iva_bs": 29805.67
+        },
+        {
+          "label": "5.680 Lattices",
+          "cost_usd": 48.29,
+          "base_price_usd": 54.08,
+          "fair_min_base_usd": 54.38,
+          "iva_16_usd": 8.65,
+          "igtf_if_usd": 1.89,
+          "ref_total_with_iva_bs": 74520.1
+        }
+      ]
+    },
+    {
+      "category": "Recargas a Videojuegos",
+      "product": "PUBG Mobile UC Global",
+      "input_type": "player_id",
+      "fields_required": [
+        "id_usuario"
+      ],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Verifica correctamente tu ID de jugador."
+      ],
+      "instructions": [
+        "Ingresa tu ID de jugador de PUBG Mobile.",
+        "Selecciona el paquete de UC.",
+        "Completa el pago."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "60 UC",
+          "cost_usd": 0.93,
+          "base_price_usd": 1.04,
+          "fair_min_base_usd": 1.05,
+          "iva_16_usd": 0.17,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1437.42
+        },
+        {
+          "label": "325 UC",
+          "cost_usd": 4.58,
+          "base_price_usd": 5.13,
+          "fair_min_base_usd": 5.16,
+          "iva_16_usd": 0.82,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 7068.3
+        },
+        {
+          "label": "660 UC",
+          "cost_usd": 9.18,
+          "base_price_usd": 10.28,
+          "fair_min_base_usd": 10.34,
+          "iva_16_usd": 1.64,
+          "igtf_if_usd": 0.36,
+          "ref_total_with_iva_bs": 14160.36
+        },
+        {
+          "label": "1.800 UC",
+          "cost_usd": 22.97,
+          "base_price_usd": 25.73,
+          "fair_min_base_usd": 25.87,
+          "iva_16_usd": 4.12,
+          "igtf_if_usd": 0.9,
+          "ref_total_with_iva_bs": 35460.31
+        },
+        {
+          "label": "3.850 UC",
+          "cost_usd": 45.92,
+          "base_price_usd": 51.43,
+          "fair_min_base_usd": 51.71,
+          "iva_16_usd": 8.23,
+          "igtf_if_usd": 1.8,
+          "ref_total_with_iva_bs": 70873.1
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Cuenta Servicio IPTV",
+      "input_type": "streaming_account",
+      "fields_required": [
+        "nombre_cliente",
+        "es_renovacion"
+      ],
+      "delivery_type": "manual",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Indicar si es una cuenta nueva o renovación.",
+        "Entrega manual."
+      ],
+      "instructions": [
+        "Selecciona la duración del plan.",
+        "Ingresa el nombre del cliente.",
+        "Marca la casilla 'Es una renovación' si ya posees cuenta."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "1 Mes",
+          "cost_usd": 3.97,
+          "base_price_usd": 4.57,
+          "fair_min_base_usd": 4.47,
+          "iva_16_usd": 0.73,
+          "igtf_if_usd": 0.16,
+          "ref_total_with_iva_bs": 6296.14
+        },
+        {
+          "label": "3 Meses",
+          "cost_usd": 11.2,
+          "base_price_usd": 12.88,
+          "fair_min_base_usd": 12.61,
+          "iva_16_usd": 2.06,
+          "igtf_if_usd": 0.44,
+          "ref_total_with_iva_bs": 17747.97
+        },
+        {
+          "label": "6 Meses (+1 Mes)",
+          "cost_usd": 23.33,
+          "base_price_usd": 26.83,
+          "fair_min_base_usd": 26.27,
+          "iva_16_usd": 4.29,
+          "igtf_if_usd": 0.91,
+          "ref_total_with_iva_bs": 36969.0
+        },
+        {
+          "label": "12 Meses (+2 Meses)",
+          "cost_usd": 44.8,
+          "base_price_usd": 51.52,
+          "fair_min_base_usd": 50.45,
+          "iva_16_usd": 8.24,
+          "igtf_if_usd": 1.76,
+          "ref_total_with_iva_bs": 70991.89
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Cuenta Prime Video",
+      "input_type": "streaming_account",
+      "fields_required": [
+        "nombre_cliente",
+        "es_renovacion"
+      ],
+      "delivery_type": "manual",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Indicar si es una cuenta nueva o renovación.",
+        "Entrega manual."
+      ],
+      "instructions": [
+        "Ingresa el nombre del cliente.",
+        "Marca la casilla 'Es una renovación' si ya posees cuenta.",
+        "Procesa la compra."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Cuenta mensual",
+          "cost_usd": 3.27,
+          "base_price_usd": 3.76,
+          "fair_min_base_usd": 3.68,
+          "iva_16_usd": 0.6,
+          "igtf_if_usd": 0.13,
+          "ref_total_with_iva_bs": 5179.46
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Cuenta HBO MAX",
+      "input_type": "streaming_account",
+      "fields_required": [
+        "nombre_cliente",
+        "es_renovacion"
+      ],
+      "delivery_type": "manual",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Indicar si es una cuenta nueva o renovación.",
+        "Entrega manual."
+      ],
+      "instructions": [
+        "Ingresa el nombre del cliente.",
+        "Marca la casilla 'Es una renovación' si ya posees cuenta.",
+        "Procesa la compra."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Cuenta mensual",
+          "cost_usd": 3.73,
+          "base_price_usd": 4.29,
+          "fair_min_base_usd": 4.2,
+          "iva_16_usd": 0.69,
+          "igtf_if_usd": 0.15,
+          "ref_total_with_iva_bs": 5915.99
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Cuenta Crunchyroll",
+      "input_type": "streaming_account",
+      "fields_required": [
+        "nombre_cliente",
+        "es_renovacion"
+      ],
+      "delivery_type": "manual",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Indicar si es una cuenta nueva o renovación.",
+        "Entrega manual."
+      ],
+      "instructions": [
+        "Ingresa el nombre del cliente.",
+        "Marca la casilla 'Es una renovación' si ya posees cuenta.",
+        "Procesa la compra."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Cuenta mensual",
+          "cost_usd": 4.67,
+          "base_price_usd": 5.37,
+          "fair_min_base_usd": 5.26,
+          "iva_16_usd": 0.86,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 7400.93
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Tarjeta de Regalo Netflix USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Solo funciona en cuentas Netflix que se facturen en USD. Si tu cuenta factura en otra moneda, la tarjeta no servirá."
+      ],
+      "instructions": [
+        "Inicia sesión en tu cuenta Netflix (o crea una nueva).",
+        "Escribe el código PIN (disponible en tu área de Movimientos).",
+        "Haz clic en Canjear."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "15 USD",
+          "cost_usd": 13.43,
+          "base_price_usd": 15.44,
+          "fair_min_base_usd": 15.12,
+          "iva_16_usd": 2.47,
+          "igtf_if_usd": 0.53,
+          "ref_total_with_iva_bs": 21276.18
+        },
+        {
+          "label": "16 USD",
+          "cost_usd": 14.35,
+          "base_price_usd": 16.5,
+          "fair_min_base_usd": 16.16,
+          "iva_16_usd": 2.64,
+          "igtf_if_usd": 0.56,
+          "ref_total_with_iva_bs": 22737.36
+        },
+        {
+          "label": "20 USD",
+          "cost_usd": 18.06,
+          "base_price_usd": 20.77,
+          "fair_min_base_usd": 20.34,
+          "iva_16_usd": 3.32,
+          "igtf_if_usd": 0.71,
+          "ref_total_with_iva_bs": 28617.72
+        },
+        {
+          "label": "25 USD",
+          "cost_usd": 23.12,
+          "base_price_usd": 26.59,
+          "fair_min_base_usd": 26.03,
+          "iva_16_usd": 4.25,
+          "igtf_if_usd": 0.91,
+          "ref_total_with_iva_bs": 36636.38
+        },
+        {
+          "label": "30 USD",
+          "cost_usd": 27.74,
+          "base_price_usd": 31.9,
+          "fair_min_base_usd": 31.24,
+          "iva_16_usd": 5.1,
+          "igtf_if_usd": 1.09,
+          "ref_total_with_iva_bs": 43954.15
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Tarjeta de Regalo Netflix USA (Manual)",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "manual",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Entrega manual: fuera del horario de atención se procesa en las próximas horas hábiles.",
+        "Solo funciona en cuentas Netflix de EE. UU. facturadas en USD."
+      ],
+      "instructions": [
+        "Inicia sesión en tu cuenta Netflix USA.",
+        "Ingresa el código PIN entregado.",
+        "Haz clic en Canjear."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "15 USD",
+          "cost_usd": 15.1,
+          "base_price_usd": 17.36,
+          "fair_min_base_usd": 17.0,
+          "iva_16_usd": 2.78,
+          "igtf_if_usd": 0.59,
+          "ref_total_with_iva_bs": 23925.31
+        },
+        {
+          "label": "20 USD",
+          "cost_usd": 18.82,
+          "base_price_usd": 21.64,
+          "fair_min_base_usd": 21.19,
+          "iva_16_usd": 3.46,
+          "igtf_if_usd": 0.74,
+          "ref_total_with_iva_bs": 29817.55
+        },
+        {
+          "label": "25 USD",
+          "cost_usd": 23.63,
+          "base_price_usd": 27.17,
+          "fair_min_base_usd": 26.61,
+          "iva_16_usd": 4.35,
+          "igtf_if_usd": 0.93,
+          "ref_total_with_iva_bs": 37444.18
+        },
+        {
+          "label": "30 USD",
+          "cost_usd": 28.01,
+          "base_price_usd": 32.21,
+          "fair_min_base_usd": 31.54,
+          "iva_16_usd": 5.15,
+          "igtf_if_usd": 1.1,
+          "ref_total_with_iva_bs": 44381.81
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Tarjeta de Regalo Netflix Colombia (COP)",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Solo válida para cuentas Netflix facturadas en COP (Colombia)."
+      ],
+      "instructions": [
+        "Inicia sesión en tu cuenta Netflix Colombia.",
+        "Ingresa el código PIN entregado y haz clic en Canjear."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "30.000 COP",
+          "cost_usd": 8.01,
+          "base_price_usd": 9.21,
+          "fair_min_base_usd": 9.02,
+          "iva_16_usd": 1.47,
+          "igtf_if_usd": 0.31,
+          "ref_total_with_iva_bs": 12687.31
+        },
+        {
+          "label": "35.000 COP",
+          "cost_usd": 9.27,
+          "base_price_usd": 10.66,
+          "fair_min_base_usd": 10.44,
+          "iva_16_usd": 1.71,
+          "igtf_if_usd": 0.36,
+          "ref_total_with_iva_bs": 14694.94
+        }
+      ]
+    },
+    {
+      "category": "Streaming",
+      "product": "Pin Deezer Colombia",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 15.0,
+      "warnings": [
+        "Válido únicamente para la región de Colombia."
+      ],
+      "instructions": [
+        "Ingresa a la sección de canje de Deezer con tu cuenta de Colombia.",
+        "Introduce el PIN entregado."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Pin Colombia",
+          "cost_usd": 6.46,
+          "base_price_usd": 7.43,
+          "fair_min_base_usd": 7.27,
+          "iva_16_usd": 1.19,
+          "igtf_if_usd": 0.25,
+          "ref_total_with_iva_bs": 10240.13
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Razer Gold PIN Global USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Verifica el código antes de canjearlo; no es reembolsable."
+      ],
+      "instructions": [
+        "Accede a gold.razer.com.",
+        "Menú superior GOLD → Recargar → elige PIN de Razer Gold.",
+        "Ingresa el PIN, valida el reCAPTCHA y confirma."
+      ],
+      "redemption_url": "https://gold.razer.com/",
+      "variants": [
+        {
+          "label": "1 USD",
+          "cost_usd": 0.94,
+          "base_price_usd": 1.03,
+          "fair_min_base_usd": 1.06,
+          "iva_16_usd": 0.16,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1413.66
+        },
+        {
+          "label": "2 USD",
+          "cost_usd": 1.89,
+          "base_price_usd": 2.08,
+          "fair_min_base_usd": 2.13,
+          "iva_16_usd": 0.33,
+          "igtf_if_usd": 0.07,
+          "ref_total_with_iva_bs": 2862.96
+        },
+        {
+          "label": "5 USD",
+          "cost_usd": 4.71,
+          "base_price_usd": 5.18,
+          "fair_min_base_usd": 5.3,
+          "iva_16_usd": 0.83,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 7139.58
+        },
+        {
+          "label": "10 USD",
+          "cost_usd": 9.43,
+          "base_price_usd": 10.37,
+          "fair_min_base_usd": 10.62,
+          "iva_16_usd": 1.66,
+          "igtf_if_usd": 0.37,
+          "ref_total_with_iva_bs": 14291.04
+        },
+        {
+          "label": "20 USD",
+          "cost_usd": 18.85,
+          "base_price_usd": 20.74,
+          "fair_min_base_usd": 21.23,
+          "iva_16_usd": 3.32,
+          "igtf_if_usd": 0.74,
+          "ref_total_with_iva_bs": 28582.08
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 47.13,
+          "base_price_usd": 51.84,
+          "fair_min_base_usd": 53.07,
+          "iva_16_usd": 8.29,
+          "igtf_if_usd": 1.85,
+          "ref_total_with_iva_bs": 71431.43
+        },
+        {
+          "label": "100 USD",
+          "cost_usd": 94.27,
+          "base_price_usd": 103.7,
+          "fair_min_base_usd": 106.15,
+          "iva_16_usd": 16.59,
+          "igtf_if_usd": 3.69,
+          "ref_total_with_iva_bs": 142898.51
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Razer Gold PIN Colombia (COP)",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Exclusivo para la región de Colombia."
+      ],
+      "instructions": [
+        "Accede a gold.razer.com.",
+        "En el menú superior GOLD, selecciona Recargar.",
+        "Elige 'PIN de Razer Gold'.",
+        "Ingresa el PIN, valida el reCAPTCHA y confirma."
+      ],
+      "redemption_url": "https://gold.razer.com/",
+      "variants": [
+        {
+          "label": "15.000 COP",
+          "cost_usd": 4.15,
+          "base_price_usd": 4.57,
+          "fair_min_base_usd": 4.67,
+          "iva_16_usd": 0.73,
+          "igtf_if_usd": 0.16,
+          "ref_total_with_iva_bs": 6296.14
+        },
+        {
+          "label": "30.000 COP",
+          "cost_usd": 8.29,
+          "base_price_usd": 9.12,
+          "fair_min_base_usd": 9.33,
+          "iva_16_usd": 1.46,
+          "igtf_if_usd": 0.32,
+          "ref_total_with_iva_bs": 12568.51
+        },
+        {
+          "label": "50.000 COP",
+          "cost_usd": 13.76,
+          "base_price_usd": 15.14,
+          "fair_min_base_usd": 15.49,
+          "iva_16_usd": 2.42,
+          "igtf_if_usd": 0.54,
+          "ref_total_with_iva_bs": 20860.4
+        },
+        {
+          "label": "60.000 COP",
+          "cost_usd": 16.5,
+          "base_price_usd": 18.15,
+          "fair_min_base_usd": 18.58,
+          "iva_16_usd": 2.9,
+          "igtf_if_usd": 0.65,
+          "ref_total_with_iva_bs": 25006.35
+        },
+        {
+          "label": "75.000 COP",
+          "cost_usd": 20.54,
+          "base_price_usd": 22.59,
+          "fair_min_base_usd": 23.13,
+          "iva_16_usd": 3.61,
+          "igtf_if_usd": 0.8,
+          "ref_total_with_iva_bs": 31124.29
+        },
+        {
+          "label": "90.000 COP",
+          "cost_usd": 24.64,
+          "base_price_usd": 27.1,
+          "fair_min_base_usd": 27.75,
+          "iva_16_usd": 4.34,
+          "igtf_if_usd": 0.97,
+          "ref_total_with_iva_bs": 37349.15
+        },
+        {
+          "label": "100.000 COP",
+          "cost_usd": 27.26,
+          "base_price_usd": 29.99,
+          "fair_min_base_usd": 30.7,
+          "iva_16_usd": 4.8,
+          "igtf_if_usd": 1.07,
+          "ref_total_with_iva_bs": 41328.78
+        },
+        {
+          "label": "150.000 COP",
+          "cost_usd": 40.64,
+          "base_price_usd": 44.7,
+          "fair_min_base_usd": 45.76,
+          "iva_16_usd": 7.15,
+          "igtf_if_usd": 1.59,
+          "ref_total_with_iva_bs": 61595.21
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Pin Diamantes Free Fire Latam",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Asegúrate de introducir correctamente tu ID en el juego al momento del canje."
+      ],
+      "instructions": [
+        "Ingresa a redeempins.com.",
+        "Introduce el PIN entregado.",
+        "Llena los datos solicitados (nombre, fecha de nacimiento, nacionalidad e ID en el juego).",
+        "Presiona Verificar, confirma tu nombre de usuario y haz clic en Canjear ahora."
+      ],
+      "redemption_url": "https://redeempins.com/",
+      "variants": [
+        {
+          "label": "100 Diamantes",
+          "cost_usd": 0.77,
+          "base_price_usd": 0.85,
+          "fair_min_base_usd": 0.87,
+          "iva_16_usd": 0.14,
+          "igtf_if_usd": 0.03,
+          "ref_total_with_iva_bs": 1176.07
+        },
+        {
+          "label": "310 Diamantes",
+          "cost_usd": 2.24,
+          "base_price_usd": 2.46,
+          "fair_min_base_usd": 2.52,
+          "iva_16_usd": 0.39,
+          "igtf_if_usd": 0.09,
+          "ref_total_with_iva_bs": 3385.66
+        },
+        {
+          "label": "520 Diamantes",
+          "cost_usd": 3.71,
+          "base_price_usd": 4.08,
+          "fair_min_base_usd": 4.18,
+          "iva_16_usd": 0.65,
+          "igtf_if_usd": 0.15,
+          "ref_total_with_iva_bs": 5619.0
+        },
+        {
+          "label": "1.060 Diamantes",
+          "cost_usd": 6.88,
+          "base_price_usd": 7.57,
+          "fair_min_base_usd": 7.75,
+          "iva_16_usd": 1.21,
+          "igtf_if_usd": 0.27,
+          "ref_total_with_iva_bs": 10430.2
+        },
+        {
+          "label": "2.180 Diamantes",
+          "cost_usd": 13.74,
+          "base_price_usd": 15.11,
+          "fair_min_base_usd": 15.47,
+          "iva_16_usd": 2.42,
+          "igtf_if_usd": 0.54,
+          "ref_total_with_iva_bs": 20824.76
+        },
+        {
+          "label": "5.600 Diamantes",
+          "cost_usd": 34.64,
+          "base_price_usd": 38.1,
+          "fair_min_base_usd": 39.01,
+          "iva_16_usd": 6.1,
+          "igtf_if_usd": 1.36,
+          "ref_total_with_iva_bs": 52507.39
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Xbox PIN Giftcard USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 10.0,
+      "warnings": [
+        "El país emisor de la tarjeta debe coincidir con la región configurada en tu cuenta Microsoft.",
+        "Si tu cuenta está en Venezuela, Colombia o Argentina, dará error; primero debes cambiar la región a Estados Unidos."
+      ],
+      "instructions": [
+        "Web (móvil o PC): Entra a microsoft.com, inicia sesión y escribe los 25 caracteres (sin guiones).",
+        "Consola Xbox: Botón Xbox → Store → menú lateral Canjear → introduce el código.",
+        "App Xbox en PC (Windows 10/11): Perfil → Configuración → Canjear un código."
+      ],
+      "redemption_url": "https://www.microsoft.com/",
+      "variants": [
+        {
+          "label": "10 USD",
+          "cost_usd": 9.49,
+          "base_price_usd": 10.44,
+          "fair_min_base_usd": 10.69,
+          "iva_16_usd": 1.67,
+          "igtf_if_usd": 0.37,
+          "ref_total_with_iva_bs": 14386.07
+        },
+        {
+          "label": "15 USD",
+          "cost_usd": 14.23,
+          "base_price_usd": 15.65,
+          "fair_min_base_usd": 16.02,
+          "iva_16_usd": 2.5,
+          "igtf_if_usd": 0.56,
+          "ref_total_with_iva_bs": 21561.29
+        },
+        {
+          "label": "20 USD",
+          "cost_usd": 18.77,
+          "base_price_usd": 20.65,
+          "fair_min_base_usd": 21.14,
+          "iva_16_usd": 3.3,
+          "igtf_if_usd": 0.74,
+          "ref_total_with_iva_bs": 28451.4
+        },
+        {
+          "label": "25 USD",
+          "cost_usd": 23.15,
+          "base_price_usd": 25.46,
+          "fair_min_base_usd": 26.07,
+          "iva_16_usd": 4.07,
+          "igtf_if_usd": 0.91,
+          "ref_total_with_iva_bs": 35080.16
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 46.3,
+          "base_price_usd": 50.93,
+          "fair_min_base_usd": 52.14,
+          "iva_16_usd": 8.15,
+          "igtf_if_usd": 1.81,
+          "ref_total_with_iva_bs": 70184.09
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "PlayStation PSN US USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Bloqueada por región: solo válida para cuentas de PlayStation Store de EE. UU. (no funciona en cuentas de otros países).",
+        "Los códigos caducan un año después de la fecha de compra."
+      ],
+      "instructions": [
+        "Abre PlayStation Store.",
+        "Haz clic en tu avatar.",
+        "Selecciona 'Canjear código' e introduce el código."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "10 USD",
+          "cost_usd": 9.5,
+          "base_price_usd": 10.45,
+          "fair_min_base_usd": 10.7,
+          "iva_16_usd": 1.67,
+          "igtf_if_usd": 0.37,
+          "ref_total_with_iva_bs": 14397.95
+        },
+        {
+          "label": "25 USD",
+          "cost_usd": 23.99,
+          "base_price_usd": 26.39,
+          "fair_min_base_usd": 27.01,
+          "iva_16_usd": 4.22,
+          "igtf_if_usd": 0.94,
+          "ref_total_with_iva_bs": 36363.15
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 48.2,
+          "base_price_usd": 53.02,
+          "fair_min_base_usd": 54.27,
+          "iva_16_usd": 8.48,
+          "igtf_if_usd": 1.89,
+          "ref_total_with_iva_bs": 73058.93
+        },
+        {
+          "label": "100 USD",
+          "cost_usd": 95.93,
+          "base_price_usd": 105.52,
+          "fair_min_base_usd": 108.02,
+          "iva_16_usd": 16.88,
+          "igtf_if_usd": 3.76,
+          "ref_total_with_iva_bs": 145405.08
+        },
+        {
+          "label": "200 USD",
+          "cost_usd": 190.92,
+          "base_price_usd": 210.01,
+          "fair_min_base_usd": 214.98,
+          "iva_16_usd": 33.6,
+          "igtf_if_usd": 7.48,
+          "ref_total_with_iva_bs": 289396.5
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Tarjeta Regalo Steam USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "diferida",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Entrega manual / diferida: fuera del horario de atención se entrega en las próximas horas hábiles."
+      ],
+      "instructions": [
+        "Espera la entrega del código en tu área de pedidos.",
+        "Inicia sesión en Steam, ve a 'Canjear una tarjeta regalo' e introduce el código."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "10 USD",
+          "cost_usd": 11.08,
+          "base_price_usd": 12.19,
+          "fair_min_base_usd": 12.48,
+          "iva_16_usd": 1.95,
+          "igtf_if_usd": 0.43,
+          "ref_total_with_iva_bs": 16797.61
+        },
+        {
+          "label": "20 USD",
+          "cost_usd": 21.5,
+          "base_price_usd": 23.65,
+          "fair_min_base_usd": 24.21,
+          "iva_16_usd": 3.78,
+          "igtf_if_usd": 0.84,
+          "ref_total_with_iva_bs": 32585.47
+        },
+        {
+          "label": "30 USD",
+          "cost_usd": 31.92,
+          "base_price_usd": 35.11,
+          "fair_min_base_usd": 35.94,
+          "iva_16_usd": 5.62,
+          "igtf_if_usd": 1.25,
+          "ref_total_with_iva_bs": 48385.2
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 52.49,
+          "base_price_usd": 57.74,
+          "fair_min_base_usd": 59.11,
+          "iva_16_usd": 9.24,
+          "igtf_if_usd": 2.06,
+          "ref_total_with_iva_bs": 79568.89
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Riot Points (LoL / Valorant) USD Global",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "diferida",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Entrega diferida.",
+        "Código Global/Internacional válido únicamente para League of Legends (LOL) o Valorant (VP)."
+      ],
+      "instructions": [
+        "League of Legends: Abre el juego → Tienda → botón Cuenta (arriba a la derecha) → Canjear códigos → introduce el código.",
+        "Valorant: Inicia sesión → clic en el logo de Valorant (derecha de la pestaña Tienda) → Tarjetas y códigos prepago → introduce el PIN y pulsa Enviar."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "5 USD",
+          "cost_usd": 4.77,
+          "base_price_usd": 5.25,
+          "fair_min_base_usd": 5.37,
+          "iva_16_usd": 0.84,
+          "igtf_if_usd": 0.19,
+          "ref_total_with_iva_bs": 7234.62
+        },
+        {
+          "label": "10 USD",
+          "cost_usd": 9.45,
+          "base_price_usd": 10.39,
+          "fair_min_base_usd": 10.64,
+          "iva_16_usd": 1.66,
+          "igtf_if_usd": 0.37,
+          "ref_total_with_iva_bs": 14314.8
+        },
+        {
+          "label": "15 USD",
+          "cost_usd": 14.22,
+          "base_price_usd": 15.64,
+          "fair_min_base_usd": 16.01,
+          "iva_16_usd": 2.5,
+          "igtf_if_usd": 0.56,
+          "ref_total_with_iva_bs": 21549.41
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 47.16,
+          "base_price_usd": 51.88,
+          "fair_min_base_usd": 53.1,
+          "iva_16_usd": 8.3,
+          "igtf_if_usd": 1.85,
+          "ref_total_with_iva_bs": 71490.83
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Tarjeta Regalo Roblox USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Guarda el código de forma segura; no es reembolsable una vez canjeado."
+      ],
+      "instructions": [
+        "Ingresa a roblox.com/redeem.",
+        "Introduce el código entregado en pedidos.",
+        "Haz clic en Canjear."
+      ],
+      "redemption_url": "https://www.roblox.com/redeem",
+      "variants": [
+        {
+          "label": "PIN 5 USD",
+          "cost_usd": 4.87,
+          "base_price_usd": 5.36,
+          "fair_min_base_usd": 5.48,
+          "iva_16_usd": 0.86,
+          "igtf_if_usd": 0.19,
+          "ref_total_with_iva_bs": 7389.05
+        },
+        {
+          "label": "PIN 10 USD",
+          "cost_usd": 9.55,
+          "base_price_usd": 10.51,
+          "fair_min_base_usd": 10.75,
+          "iva_16_usd": 1.68,
+          "igtf_if_usd": 0.37,
+          "ref_total_with_iva_bs": 14481.11
+        },
+        {
+          "label": "PIN 15 USD",
+          "cost_usd": 14.7,
+          "base_price_usd": 16.17,
+          "fair_min_base_usd": 16.55,
+          "iva_16_usd": 2.59,
+          "igtf_if_usd": 0.58,
+          "ref_total_with_iva_bs": 22285.94
+        },
+        {
+          "label": "PIN 20 USD",
+          "cost_usd": 19.59,
+          "base_price_usd": 21.55,
+          "fair_min_base_usd": 22.06,
+          "iva_16_usd": 3.45,
+          "igtf_if_usd": 0.77,
+          "ref_total_with_iva_bs": 29698.75
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Robux Roblox PIN Canjeable",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Guarda el código de forma segura; no es reembolsable una vez canjeado."
+      ],
+      "instructions": [
+        "Ingresa a roblox.com/redeem.",
+        "Introduce el código entregado en pedidos.",
+        "Haz clic en Canjear."
+      ],
+      "redemption_url": "https://www.roblox.com/redeem",
+      "variants": [
+        {
+          "label": "50 Robux",
+          "cost_usd": 0.58,
+          "base_price_usd": 0.64,
+          "fair_min_base_usd": 0.65,
+          "iva_16_usd": 0.1,
+          "igtf_if_usd": 0.02,
+          "ref_total_with_iva_bs": 879.08
+        },
+        {
+          "label": "100 Robux",
+          "cost_usd": 1.08,
+          "base_price_usd": 1.19,
+          "fair_min_base_usd": 1.22,
+          "iva_16_usd": 0.19,
+          "igtf_if_usd": 0.04,
+          "ref_total_with_iva_bs": 1639.37
+        },
+        {
+          "label": "300 Robux",
+          "cost_usd": 3.17,
+          "base_price_usd": 3.49,
+          "fair_min_base_usd": 3.57,
+          "iva_16_usd": 0.56,
+          "igtf_if_usd": 0.12,
+          "ref_total_with_iva_bs": 4811.2
+        },
+        {
+          "label": "500 Robux",
+          "cost_usd": 4.91,
+          "base_price_usd": 5.4,
+          "fair_min_base_usd": 5.53,
+          "iva_16_usd": 0.86,
+          "igtf_if_usd": 0.19,
+          "ref_total_with_iva_bs": 7436.57
+        },
+        {
+          "label": "800 Robux",
+          "cost_usd": 9.2,
+          "base_price_usd": 10.12,
+          "fair_min_base_usd": 10.36,
+          "iva_16_usd": 1.62,
+          "igtf_if_usd": 0.36,
+          "ref_total_with_iva_bs": 13946.53
+        },
+        {
+          "label": "1.000 Robux",
+          "cost_usd": 10.08,
+          "base_price_usd": 11.09,
+          "fair_min_base_usd": 11.35,
+          "iva_16_usd": 1.77,
+          "igtf_if_usd": 0.39,
+          "ref_total_with_iva_bs": 15277.04
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Minecraft Minecoins Global",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "diferida",
+      "markup_pct": 10.0,
+      "warnings": [
+        "No disponible en la edición Java del juego.",
+        "Código no reemplazable ni reembolsable; una vez canjeado se vincula a tu cuenta de Xbox Live.",
+        "Entrega diferida."
+      ],
+      "instructions": [
+        "Ve a minecraft.net/es-es/redeem.",
+        "Inicia sesión en tu cuenta.",
+        "Introduce el código y confirma."
+      ],
+      "redemption_url": "https://www.minecraft.net/es-es/redeem",
+      "variants": [
+        {
+          "label": "1.720 Minecoins",
+          "cost_usd": 7.27,
+          "base_price_usd": 8.0,
+          "fair_min_base_usd": 8.19,
+          "iva_16_usd": 1.28,
+          "igtf_if_usd": 0.28,
+          "ref_total_with_iva_bs": 11024.18
+        },
+        {
+          "label": "3.500 Minecoins",
+          "cost_usd": 14.73,
+          "base_price_usd": 16.2,
+          "fair_min_base_usd": 16.59,
+          "iva_16_usd": 2.59,
+          "igtf_if_usd": 0.58,
+          "ref_total_with_iva_bs": 22321.58
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Battle.net Gift Card USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "manual",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Entrega manual: fuera del horario de atención se procesa en las próximas horas hábiles."
+      ],
+      "instructions": [
+        "Espera la entrega del código.",
+        "Inicia sesión en Battle.net y canjea el código en tu perfil."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "5 USD",
+          "cost_usd": 5.03,
+          "base_price_usd": 5.53,
+          "fair_min_base_usd": 5.66,
+          "iva_16_usd": 0.88,
+          "igtf_if_usd": 0.2,
+          "ref_total_with_iva_bs": 7614.76
+        },
+        {
+          "label": "20 USD",
+          "cost_usd": 19.66,
+          "base_price_usd": 21.63,
+          "fair_min_base_usd": 22.14,
+          "iva_16_usd": 3.46,
+          "igtf_if_usd": 0.77,
+          "ref_total_with_iva_bs": 29805.67
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 48.93,
+          "base_price_usd": 53.82,
+          "fair_min_base_usd": 55.1,
+          "iva_16_usd": 8.61,
+          "igtf_if_usd": 1.92,
+          "ref_total_with_iva_bs": 74163.72
+        }
+      ]
+    },
+    {
+      "category": "Gift Cards y Videojuegos",
+      "product": "Grand Theft Auto VI (Xbox)",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "manual",
+      "markup_pct": 10.0,
+      "warnings": [
+        "Entrega manual.",
+        "Verifica la edición seleccionada (Estándar o Ultimate Edition)."
+      ],
+      "instructions": [
+        "Selecciona la edición deseada y completa el pago.",
+        "Espera la entrega manual según horario de atención."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Edición Estándar",
+          "cost_usd": 69.92,
+          "base_price_usd": 76.91,
+          "fair_min_base_usd": 78.73,
+          "iva_16_usd": 12.31,
+          "igtf_if_usd": 2.74,
+          "ref_total_with_iva_bs": 105988.9
+        },
+        {
+          "label": "Ultimate Edition",
+          "cost_usd": 88.6,
+          "base_price_usd": 97.46,
+          "fair_min_base_usd": 99.77,
+          "iva_16_usd": 15.59,
+          "igtf_if_usd": 3.47,
+          "ref_total_with_iva_bs": 134297.75
+        }
+      ]
+    },
+    {
+      "category": "Tiendas Online y Software",
+      "product": "Amazon Gift Card USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Verifica la región de tu cuenta Amazon (USD)."
+      ],
+      "instructions": [
+        "Inicia sesión en Amazon.",
+        "Ve a tu cuenta → Tarjetas de regalo → Canjear una tarjeta de regalo.",
+        "Introduce el código entregado."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "10 USD",
+          "cost_usd": 10.04,
+          "base_price_usd": 11.24,
+          "fair_min_base_usd": 11.31,
+          "iva_16_usd": 1.8,
+          "igtf_if_usd": 0.39,
+          "ref_total_with_iva_bs": 15490.87
+        },
+        {
+          "label": "15 USD",
+          "cost_usd": 16.22,
+          "base_price_usd": 18.17,
+          "fair_min_base_usd": 18.26,
+          "iva_16_usd": 2.91,
+          "igtf_if_usd": 0.64,
+          "ref_total_with_iva_bs": 25041.99
+        },
+        {
+          "label": "20 USD",
+          "cost_usd": 21.3,
+          "base_price_usd": 23.86,
+          "fair_min_base_usd": 23.98,
+          "iva_16_usd": 3.82,
+          "igtf_if_usd": 0.83,
+          "ref_total_with_iva_bs": 32882.46
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 50.2,
+          "base_price_usd": 56.22,
+          "fair_min_base_usd": 56.53,
+          "iva_16_usd": 9.0,
+          "igtf_if_usd": 1.97,
+          "ref_total_with_iva_bs": 77478.1
+        },
+        {
+          "label": "100 USD",
+          "cost_usd": 100.39,
+          "base_price_usd": 112.44,
+          "fair_min_base_usd": 113.04,
+          "iva_16_usd": 17.99,
+          "igtf_if_usd": 3.93,
+          "ref_total_with_iva_bs": 154944.32
+        }
+      ]
+    },
+    {
+      "category": "Tiendas Online y Software",
+      "product": "OpenAI ChatGPT Giftcard USD",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Válida para suscripciones según disponibilidad de la cuenta OpenAI."
+      ],
+      "instructions": [
+        "Recibe el código digital y aplícalo según las instrucciones de facturación enviadas con tu pedido."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "15 USD",
+          "cost_usd": 15.02,
+          "base_price_usd": 16.82,
+          "fair_min_base_usd": 16.91,
+          "iva_16_usd": 2.69,
+          "igtf_if_usd": 0.59,
+          "ref_total_with_iva_bs": 23176.9
+        },
+        {
+          "label": "25 USD",
+          "cost_usd": 25.03,
+          "base_price_usd": 28.03,
+          "fair_min_base_usd": 28.18,
+          "iva_16_usd": 4.48,
+          "igtf_if_usd": 0.98,
+          "ref_total_with_iva_bs": 38620.25
+        },
+        {
+          "label": "50 USD",
+          "cost_usd": 50.03,
+          "base_price_usd": 56.03,
+          "fair_min_base_usd": 56.34,
+          "iva_16_usd": 8.96,
+          "igtf_if_usd": 1.96,
+          "ref_total_with_iva_bs": 77204.87
+        }
+      ]
+    },
+    {
+      "category": "Tiendas Online y Software",
+      "product": "Discord Nitro Global",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Verifica que el plan coincida con Nitro Classic o Nitro estándar."
+      ],
+      "instructions": [
+        "Canjea el código entregado a través del portal oficial indicado en tu pedido."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "1 Mes Discord Nitro Classic",
+          "cost_usd": 4.62,
+          "base_price_usd": 5.17,
+          "fair_min_base_usd": 5.2,
+          "iva_16_usd": 0.83,
+          "igtf_if_usd": 0.18,
+          "ref_total_with_iva_bs": 7127.7
+        },
+        {
+          "label": "1 Mes Discord Nitro",
+          "cost_usd": 9.23,
+          "base_price_usd": 10.34,
+          "fair_min_base_usd": 10.39,
+          "iva_16_usd": 1.65,
+          "igtf_if_usd": 0.36,
+          "ref_total_with_iva_bs": 14243.52
+        },
+        {
+          "label": "12 Meses Discord Nitro",
+          "cost_usd": 92.38,
+          "base_price_usd": 103.47,
+          "fair_min_base_usd": 104.02,
+          "iva_16_usd": 16.56,
+          "igtf_if_usd": 3.62,
+          "ref_total_with_iva_bs": 142589.64
+        }
+      ]
+    },
+    {
+      "category": "Tiendas Online y Software",
+      "product": "Microsoft Office 2021 Profesional Plus",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "manual",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Entrega manual.",
+        "Precio referencial varía entre portada y ficha (se incluyen ambos)."
+      ],
+      "instructions": [
+        "Espera la entrega manual de la licencia.",
+        "Activa Microsoft Office 2021 con la clave proporcionada."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Licencia (precio portada)",
+          "cost_usd": 16.87,
+          "base_price_usd": 18.89,
+          "fair_min_base_usd": 19.0,
+          "iva_16_usd": 3.02,
+          "igtf_if_usd": 0.66,
+          "ref_total_with_iva_bs": 26027.98
+        },
+        {
+          "label": "Licencia (precio ficha)",
+          "cost_usd": 17.1,
+          "base_price_usd": 19.15,
+          "fair_min_base_usd": 19.26,
+          "iva_16_usd": 3.06,
+          "igtf_if_usd": 0.67,
+          "ref_total_with_iva_bs": 26384.37
+        }
+      ]
+    },
+    {
+      "category": "Tiendas Online y Software",
+      "product": "Windows 10 PRO",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Licencia digital para Windows 10 PRO."
+      ],
+      "instructions": [
+        "Recibe la clave digital.",
+        "Ve a Configuración → Actualización y seguridad → Activación e introduce la clave."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Licencia digital",
+          "cost_usd": 7.5,
+          "base_price_usd": 8.4,
+          "fair_min_base_usd": 8.45,
+          "iva_16_usd": 1.34,
+          "igtf_if_usd": 0.29,
+          "ref_total_with_iva_bs": 11570.63
+        }
+      ]
+    },
+    {
+      "category": "Tiendas Online y Software",
+      "product": "Windows 11 PRO",
+      "input_type": "pin_code",
+      "fields_required": [],
+      "delivery_type": "inmediata",
+      "markup_pct": 12.0,
+      "warnings": [
+        "Licencia digital para Windows 11 PRO."
+      ],
+      "instructions": [
+        "Recibe la clave digital.",
+        "Ve a Configuración → Sistema → Activación e introduce la clave."
+      ],
+      "redemption_url": null,
+      "variants": [
+        {
+          "label": "Licencia digital",
+          "cost_usd": 7.5,
+          "base_price_usd": 8.4,
+          "fair_min_base_usd": 8.45,
+          "iva_16_usd": 1.34,
+          "igtf_if_usd": 0.29,
+          "ref_total_with_iva_bs": 11570.63
+        }
+      ]
+    }
+  ]
+}
