@@ -1,34 +1,34 @@
 {
   "provider": "Recarven C.A. (recarvenca.com)",
   "currency": "USD_ANCHORED_VES",
-  "updated_at": "2026-12-22",
-  "exchange_rate_bs_per_usd": 1164.66,
-  "fx_buffer_pct": 2.0,
-  "effective_rate_bs_per_usd": 1187.95,
+  "updated_at": "2026-12-23 06:47 UTC",
+  "exchange_rate_bs_per_usd": 1085.0,
+  "fx_buffer_pct": 2,
+  "effective_rate_bs_per_usd": 1106.7,
   "markup_pct_by_category": {
-    "Operadores Nacionales": 8.0,
-    "Exchange": 5.0,
-    "Recargas a Videojuegos": 12.0,
-    "Streaming": 15.0,
-    "Gift Cards y Videojuegos": 10.0,
-    "Tiendas Online y Software": 12.0
+    "Operadores Nacionales": 8,
+    "Exchange": 5,
+    "Recargas a Videojuegos": 12,
+    "Streaming": 15,
+    "Gift Cards y Videojuegos": 10,
+    "Tiendas Online y Software": 12
   },
   "pricing_engine": {
     "base_currency": "USD",
     "display_currency": "VES",
-    "exchange_rate_bs_per_usd": 1164.66,
-    "fx_buffer_pct": 2.0,
-    "effective_rate_bs_per_usd": 1187.95,
+    "exchange_rate_bs_per_usd": 1085.0,
+    "fx_buffer_pct": 2,
+    "effective_rate_bs_per_usd": 1106.7,
     "quote_ttl_minutes": 15,
     "taxes_and_fees": {
-      "iva_pct": 16.0,
-      "igtf_pct_usd_only": 3.0,
-      "municipal_tax_pct": 2.0,
+      "iva_pct": 16,
+      "igtf_pct_usd_only": 3,
+      "municipal_tax_pct": 2,
       "bank_fee_p2p_pct": 0.3,
       "bank_fee_c2p_pct": 1.5,
-      "operational_overhead_pct": 2.0,
-      "islr_effective_pct": 22.0,
-      "target_net_margin_on_cost_pct": 5.0
+      "operational_overhead_pct": 2,
+      "islr_effective_pct": 22,
+      "target_net_margin_on_cost_pct": 5
     },
     "formula": "base_usd = (cost_usd + (cost_usd * target_net_margin) / (1 - islr)) / (1 - municipal - bank_fee - op); sale_bs = base_usd * exchange_rate * (1 + fx_buffer)",
     "note": "Los precios en Bs. deben calcularse dinámicamente al momento de mostrar o crear la orden usando cost_usd y exchange_rate_bs_per_usd para evitar estancamiento por inflación."
@@ -50,7 +50,7 @@
         "numero_telefono"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 8.0,
+      "markup_pct": 8,
       "warnings": [
         "Requiere cuenta con saldo disponible.",
         "Muestra información de Deuda Vencida si aplica."
@@ -69,7 +69,7 @@
           "fair_min_base_usd": 0.48,
           "iva_16_usd": 0.07,
           "igtf_if_usd": 0.02,
-          "ref_total_with_iva_bs": 629.61
+          "ref_total_with_iva_bs": 586.55
         },
         {
           "label": "1.000 Bs",
@@ -78,7 +78,7 @@
           "fair_min_base_usd": 0.97,
           "iva_16_usd": 0.15,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1282.99
+          "ref_total_with_iva_bs": 1195.24
         },
         {
           "label": "1.500 Bs",
@@ -87,7 +87,7 @@
           "fair_min_base_usd": 1.45,
           "iva_16_usd": 0.22,
           "igtf_if_usd": 0.05,
-          "ref_total_with_iva_bs": 1912.6
+          "ref_total_with_iva_bs": 1781.79
         },
         {
           "label": "2.000 Bs",
@@ -96,7 +96,7 @@
           "fair_min_base_usd": 1.94,
           "iva_16_usd": 0.3,
           "igtf_if_usd": 0.07,
-          "ref_total_with_iva_bs": 2565.97
+          "ref_total_with_iva_bs": 2390.47
         },
         {
           "label": "2.500 Bs",
@@ -105,7 +105,7 @@
           "fair_min_base_usd": 2.42,
           "iva_16_usd": 0.37,
           "igtf_if_usd": 0.08,
-          "ref_total_with_iva_bs": 3195.59
+          "ref_total_with_iva_bs": 2977.02
         },
         {
           "label": "3.000 Bs",
@@ -114,7 +114,7 @@
           "fair_min_base_usd": 2.91,
           "iva_16_usd": 0.45,
           "igtf_if_usd": 0.1,
-          "ref_total_with_iva_bs": 3848.96
+          "ref_total_with_iva_bs": 3585.71
         },
         {
           "label": "3.500 Bs",
@@ -123,7 +123,7 @@
           "fair_min_base_usd": 3.39,
           "iva_16_usd": 0.52,
           "igtf_if_usd": 0.12,
-          "ref_total_with_iva_bs": 4478.57
+          "ref_total_with_iva_bs": 4172.26
         },
         {
           "label": "4.000 Bs",
@@ -132,7 +132,7 @@
           "fair_min_base_usd": 3.86,
           "iva_16_usd": 0.59,
           "igtf_if_usd": 0.13,
-          "ref_total_with_iva_bs": 5096.31
+          "ref_total_with_iva_bs": 4747.74
         },
         {
           "label": "4.500 Bs",
@@ -141,7 +141,7 @@
           "fair_min_base_usd": 4.35,
           "iva_16_usd": 0.67,
           "igtf_if_usd": 0.15,
-          "ref_total_with_iva_bs": 5749.68
+          "ref_total_with_iva_bs": 5356.43
         },
         {
           "label": "5.000 Bs",
@@ -150,7 +150,7 @@
           "fair_min_base_usd": 4.83,
           "iva_16_usd": 0.74,
           "igtf_if_usd": 0.17,
-          "ref_total_with_iva_bs": 6379.29
+          "ref_total_with_iva_bs": 5942.98
         },
         {
           "label": "5.500 Bs",
@@ -159,7 +159,7 @@
           "fair_min_base_usd": 5.31,
           "iva_16_usd": 0.82,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 7032.66
+          "ref_total_with_iva_bs": 6551.66
         },
         {
           "label": "6.000 Bs",
@@ -168,7 +168,7 @@
           "fair_min_base_usd": 5.8,
           "iva_16_usd": 0.89,
           "igtf_if_usd": 0.2,
-          "ref_total_with_iva_bs": 7662.28
+          "ref_total_with_iva_bs": 7138.21
         },
         {
           "label": "6.500 Bs",
@@ -177,7 +177,7 @@
           "fair_min_base_usd": 6.28,
           "iva_16_usd": 0.96,
           "igtf_if_usd": 0.22,
-          "ref_total_with_iva_bs": 8303.77
+          "ref_total_with_iva_bs": 7735.83
         },
         {
           "label": "7.000 Bs",
@@ -186,7 +186,7 @@
           "fair_min_base_usd": 6.77,
           "iva_16_usd": 1.04,
           "igtf_if_usd": 0.24,
-          "ref_total_with_iva_bs": 8945.26
+          "ref_total_with_iva_bs": 8333.45
         },
         {
           "label": "7.500 Bs",
@@ -195,7 +195,7 @@
           "fair_min_base_usd": 7.25,
           "iva_16_usd": 1.11,
           "igtf_if_usd": 0.25,
-          "ref_total_with_iva_bs": 9586.76
+          "ref_total_with_iva_bs": 8931.07
         },
         {
           "label": "8.000 Bs",
@@ -204,7 +204,7 @@
           "fair_min_base_usd": 7.74,
           "iva_16_usd": 1.19,
           "igtf_if_usd": 0.27,
-          "ref_total_with_iva_bs": 10228.25
+          "ref_total_with_iva_bs": 9528.69
         },
         {
           "label": "8.500 Bs",
@@ -213,7 +213,7 @@
           "fair_min_base_usd": 8.22,
           "iva_16_usd": 1.26,
           "igtf_if_usd": 0.29,
-          "ref_total_with_iva_bs": 10857.86
+          "ref_total_with_iva_bs": 10115.24
         },
         {
           "label": "9.000 Bs",
@@ -222,7 +222,7 @@
           "fair_min_base_usd": 8.7,
           "iva_16_usd": 1.34,
           "igtf_if_usd": 0.3,
-          "ref_total_with_iva_bs": 11511.24
+          "ref_total_with_iva_bs": 10723.92
         },
         {
           "label": "9.500 Bs",
@@ -231,7 +231,7 @@
           "fair_min_base_usd": 9.19,
           "iva_16_usd": 1.41,
           "igtf_if_usd": 0.32,
-          "ref_total_with_iva_bs": 12140.85
+          "ref_total_with_iva_bs": 11310.47
         },
         {
           "label": "10.000 Bs",
@@ -240,7 +240,7 @@
           "fair_min_base_usd": 9.67,
           "iva_16_usd": 1.48,
           "igtf_if_usd": 0.34,
-          "ref_total_with_iva_bs": 12782.34
+          "ref_total_with_iva_bs": 11908.09
         },
         {
           "label": "10.500 Bs",
@@ -249,7 +249,7 @@
           "fair_min_base_usd": 10.16,
           "iva_16_usd": 1.56,
           "igtf_if_usd": 0.35,
-          "ref_total_with_iva_bs": 13423.84
+          "ref_total_with_iva_bs": 12505.71
         },
         {
           "label": "11.000 Bs",
@@ -258,7 +258,7 @@
           "fair_min_base_usd": 10.63,
           "iva_16_usd": 1.63,
           "igtf_if_usd": 0.37,
-          "ref_total_with_iva_bs": 14053.45
+          "ref_total_with_iva_bs": 13092.26
         },
         {
           "label": "11.500 Bs",
@@ -267,7 +267,7 @@
           "fair_min_base_usd": 11.11,
           "iva_16_usd": 1.71,
           "igtf_if_usd": 0.39,
-          "ref_total_with_iva_bs": 14694.94
+          "ref_total_with_iva_bs": 13689.88
         },
         {
           "label": "12.000 Bs",
@@ -276,7 +276,7 @@
           "fair_min_base_usd": 11.6,
           "iva_16_usd": 1.78,
           "igtf_if_usd": 0.4,
-          "ref_total_with_iva_bs": 15324.55
+          "ref_total_with_iva_bs": 14276.43
         },
         {
           "label": "12.500 Bs",
@@ -285,7 +285,7 @@
           "fair_min_base_usd": 12.08,
           "iva_16_usd": 1.85,
           "igtf_if_usd": 0.42,
-          "ref_total_with_iva_bs": 15966.05
+          "ref_total_with_iva_bs": 14874.05
         },
         {
           "label": "13.000 Bs",
@@ -294,16 +294,16 @@
           "fair_min_base_usd": 12.57,
           "iva_16_usd": 1.93,
           "igtf_if_usd": 0.44,
-          "ref_total_with_iva_bs": 16607.54
+          "ref_total_with_iva_bs": 15471.67
         },
         {
           "label": "13.500 Bs",
           "cost_usd": 11.59,
           "base_price_usd": 12.52,
           "fair_min_base_usd": 13.05,
-          "iva_16_usd": 2.0,
+          "iva_16_usd": 2,
           "igtf_if_usd": 0.45,
-          "ref_total_with_iva_bs": 17249.03
+          "ref_total_with_iva_bs": 16069.28
         },
         {
           "label": "14.000 Bs",
@@ -312,7 +312,7 @@
           "fair_min_base_usd": 13.53,
           "iva_16_usd": 2.08,
           "igtf_if_usd": 0.47,
-          "ref_total_with_iva_bs": 17890.53
+          "ref_total_with_iva_bs": 16666.9
         },
         {
           "label": "14.500 Bs",
@@ -321,7 +321,7 @@
           "fair_min_base_usd": 14.02,
           "iva_16_usd": 2.15,
           "igtf_if_usd": 0.49,
-          "ref_total_with_iva_bs": 18532.02
+          "ref_total_with_iva_bs": 17264.52
         },
         {
           "label": "15.000 Bs",
@@ -330,7 +330,7 @@
           "fair_min_base_usd": 14.5,
           "iva_16_usd": 2.23,
           "igtf_if_usd": 0.5,
-          "ref_total_with_iva_bs": 19173.51
+          "ref_total_with_iva_bs": 17862.14
         },
         {
           "label": "15.500 Bs",
@@ -339,7 +339,7 @@
           "fair_min_base_usd": 14.99,
           "iva_16_usd": 2.3,
           "igtf_if_usd": 0.52,
-          "ref_total_with_iva_bs": 19803.13
+          "ref_total_with_iva_bs": 18448.69
         },
         {
           "label": "16.000 Bs",
@@ -348,7 +348,7 @@
           "fair_min_base_usd": 15.47,
           "iva_16_usd": 2.37,
           "igtf_if_usd": 0.54,
-          "ref_total_with_iva_bs": 20444.62
+          "ref_total_with_iva_bs": 19046.31
         },
         {
           "label": "16.500 Bs",
@@ -357,7 +357,7 @@
           "fair_min_base_usd": 15.96,
           "iva_16_usd": 2.45,
           "igtf_if_usd": 0.56,
-          "ref_total_with_iva_bs": 21086.11
+          "ref_total_with_iva_bs": 19643.92
         },
         {
           "label": "17.000 Bs",
@@ -366,7 +366,7 @@
           "fair_min_base_usd": 16.44,
           "iva_16_usd": 2.52,
           "igtf_if_usd": 0.57,
-          "ref_total_with_iva_bs": 21727.61
+          "ref_total_with_iva_bs": 20241.54
         },
         {
           "label": "17.500 Bs",
@@ -375,7 +375,7 @@
           "fair_min_base_usd": 16.92,
           "iva_16_usd": 2.6,
           "igtf_if_usd": 0.59,
-          "ref_total_with_iva_bs": 22369.1
+          "ref_total_with_iva_bs": 20839.16
         },
         {
           "label": "18.000 Bs",
@@ -384,7 +384,7 @@
           "fair_min_base_usd": 17.41,
           "iva_16_usd": 2.67,
           "igtf_if_usd": 0.61,
-          "ref_total_with_iva_bs": 23010.59
+          "ref_total_with_iva_bs": 21436.78
         },
         {
           "label": "18.500 Bs",
@@ -393,7 +393,7 @@
           "fair_min_base_usd": 17.88,
           "iva_16_usd": 2.74,
           "igtf_if_usd": 0.62,
-          "ref_total_with_iva_bs": 23628.33
+          "ref_total_with_iva_bs": 22012.26
         },
         {
           "label": "19.000 Bs",
@@ -402,7 +402,7 @@
           "fair_min_base_usd": 18.37,
           "iva_16_usd": 2.82,
           "igtf_if_usd": 0.64,
-          "ref_total_with_iva_bs": 24269.82
+          "ref_total_with_iva_bs": 22609.88
         },
         {
           "label": "19.500 Bs",
@@ -411,7 +411,7 @@
           "fair_min_base_usd": 18.85,
           "iva_16_usd": 2.89,
           "igtf_if_usd": 0.66,
-          "ref_total_with_iva_bs": 24911.31
+          "ref_total_with_iva_bs": 23207.5
         },
         {
           "label": "20.000 Bs",
@@ -420,7 +420,7 @@
           "fair_min_base_usd": 19.33,
           "iva_16_usd": 2.97,
           "igtf_if_usd": 0.67,
-          "ref_total_with_iva_bs": 25552.8
+          "ref_total_with_iva_bs": 23805.12
         }
       ]
     },
@@ -432,7 +432,7 @@
         "numero_telefono"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 8.0,
+      "markup_pct": 8,
       "warnings": [
         "Requiere cuenta con saldo disponible.",
         "Muestra información de Deuda Vencida si aplica."
@@ -451,7 +451,7 @@
           "fair_min_base_usd": 0.48,
           "iva_16_usd": 0.07,
           "igtf_if_usd": 0.02,
-          "ref_total_with_iva_bs": 629.61
+          "ref_total_with_iva_bs": 586.55
         },
         {
           "label": "1.000 Bs",
@@ -460,7 +460,7 @@
           "fair_min_base_usd": 0.97,
           "iva_16_usd": 0.15,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1282.99
+          "ref_total_with_iva_bs": 1195.24
         },
         {
           "label": "1.500 Bs",
@@ -469,7 +469,7 @@
           "fair_min_base_usd": 1.45,
           "iva_16_usd": 0.22,
           "igtf_if_usd": 0.05,
-          "ref_total_with_iva_bs": 1912.6
+          "ref_total_with_iva_bs": 1781.79
         },
         {
           "label": "2.000 Bs",
@@ -478,7 +478,7 @@
           "fair_min_base_usd": 1.94,
           "iva_16_usd": 0.3,
           "igtf_if_usd": 0.07,
-          "ref_total_with_iva_bs": 2565.97
+          "ref_total_with_iva_bs": 2390.47
         },
         {
           "label": "2.500 Bs",
@@ -487,7 +487,7 @@
           "fair_min_base_usd": 2.42,
           "iva_16_usd": 0.37,
           "igtf_if_usd": 0.08,
-          "ref_total_with_iva_bs": 3195.59
+          "ref_total_with_iva_bs": 2977.02
         },
         {
           "label": "3.000 Bs",
@@ -496,7 +496,7 @@
           "fair_min_base_usd": 2.91,
           "iva_16_usd": 0.45,
           "igtf_if_usd": 0.1,
-          "ref_total_with_iva_bs": 3848.96
+          "ref_total_with_iva_bs": 3585.71
         },
         {
           "label": "3.500 Bs",
@@ -505,7 +505,7 @@
           "fair_min_base_usd": 3.39,
           "iva_16_usd": 0.52,
           "igtf_if_usd": 0.12,
-          "ref_total_with_iva_bs": 4478.57
+          "ref_total_with_iva_bs": 4172.26
         },
         {
           "label": "4.000 Bs",
@@ -514,7 +514,7 @@
           "fair_min_base_usd": 3.86,
           "iva_16_usd": 0.59,
           "igtf_if_usd": 0.13,
-          "ref_total_with_iva_bs": 5096.31
+          "ref_total_with_iva_bs": 4747.74
         },
         {
           "label": "4.500 Bs",
@@ -523,7 +523,7 @@
           "fair_min_base_usd": 4.35,
           "iva_16_usd": 0.67,
           "igtf_if_usd": 0.15,
-          "ref_total_with_iva_bs": 5749.68
+          "ref_total_with_iva_bs": 5356.43
         },
         {
           "label": "5.000 Bs",
@@ -532,7 +532,7 @@
           "fair_min_base_usd": 4.83,
           "iva_16_usd": 0.74,
           "igtf_if_usd": 0.17,
-          "ref_total_with_iva_bs": 6379.29
+          "ref_total_with_iva_bs": 5942.98
         },
         {
           "label": "5.500 Bs",
@@ -541,7 +541,7 @@
           "fair_min_base_usd": 5.31,
           "iva_16_usd": 0.82,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 7032.66
+          "ref_total_with_iva_bs": 6551.66
         },
         {
           "label": "6.000 Bs",
@@ -550,7 +550,7 @@
           "fair_min_base_usd": 5.8,
           "iva_16_usd": 0.89,
           "igtf_if_usd": 0.2,
-          "ref_total_with_iva_bs": 7662.28
+          "ref_total_with_iva_bs": 7138.21
         },
         {
           "label": "6.500 Bs",
@@ -559,7 +559,7 @@
           "fair_min_base_usd": 6.28,
           "iva_16_usd": 0.96,
           "igtf_if_usd": 0.22,
-          "ref_total_with_iva_bs": 8303.77
+          "ref_total_with_iva_bs": 7735.83
         },
         {
           "label": "7.000 Bs",
@@ -568,7 +568,7 @@
           "fair_min_base_usd": 6.77,
           "iva_16_usd": 1.04,
           "igtf_if_usd": 0.24,
-          "ref_total_with_iva_bs": 8945.26
+          "ref_total_with_iva_bs": 8333.45
         },
         {
           "label": "7.500 Bs",
@@ -577,7 +577,7 @@
           "fair_min_base_usd": 7.25,
           "iva_16_usd": 1.11,
           "igtf_if_usd": 0.25,
-          "ref_total_with_iva_bs": 9586.76
+          "ref_total_with_iva_bs": 8931.07
         },
         {
           "label": "8.000 Bs",
@@ -586,7 +586,7 @@
           "fair_min_base_usd": 7.74,
           "iva_16_usd": 1.19,
           "igtf_if_usd": 0.27,
-          "ref_total_with_iva_bs": 10228.25
+          "ref_total_with_iva_bs": 9528.69
         },
         {
           "label": "8.500 Bs",
@@ -595,7 +595,7 @@
           "fair_min_base_usd": 8.22,
           "iva_16_usd": 1.26,
           "igtf_if_usd": 0.29,
-          "ref_total_with_iva_bs": 10857.86
+          "ref_total_with_iva_bs": 10115.24
         },
         {
           "label": "9.000 Bs",
@@ -604,7 +604,7 @@
           "fair_min_base_usd": 8.7,
           "iva_16_usd": 1.34,
           "igtf_if_usd": 0.3,
-          "ref_total_with_iva_bs": 11511.24
+          "ref_total_with_iva_bs": 10723.92
         },
         {
           "label": "9.500 Bs",
@@ -613,7 +613,7 @@
           "fair_min_base_usd": 9.19,
           "iva_16_usd": 1.41,
           "igtf_if_usd": 0.32,
-          "ref_total_with_iva_bs": 12140.85
+          "ref_total_with_iva_bs": 11310.47
         },
         {
           "label": "10.000 Bs",
@@ -622,7 +622,7 @@
           "fair_min_base_usd": 9.67,
           "iva_16_usd": 1.48,
           "igtf_if_usd": 0.34,
-          "ref_total_with_iva_bs": 12782.34
+          "ref_total_with_iva_bs": 11908.09
         },
         {
           "label": "10.500 Bs",
@@ -631,7 +631,7 @@
           "fair_min_base_usd": 10.16,
           "iva_16_usd": 1.56,
           "igtf_if_usd": 0.35,
-          "ref_total_with_iva_bs": 13423.84
+          "ref_total_with_iva_bs": 12505.71
         },
         {
           "label": "11.000 Bs",
@@ -640,7 +640,7 @@
           "fair_min_base_usd": 10.63,
           "iva_16_usd": 1.63,
           "igtf_if_usd": 0.37,
-          "ref_total_with_iva_bs": 14053.45
+          "ref_total_with_iva_bs": 13092.26
         },
         {
           "label": "11.500 Bs",
@@ -649,7 +649,7 @@
           "fair_min_base_usd": 11.11,
           "iva_16_usd": 1.71,
           "igtf_if_usd": 0.39,
-          "ref_total_with_iva_bs": 14694.94
+          "ref_total_with_iva_bs": 13689.88
         },
         {
           "label": "12.000 Bs",
@@ -658,7 +658,7 @@
           "fair_min_base_usd": 11.6,
           "iva_16_usd": 1.78,
           "igtf_if_usd": 0.4,
-          "ref_total_with_iva_bs": 15324.55
+          "ref_total_with_iva_bs": 14276.43
         },
         {
           "label": "12.500 Bs",
@@ -667,7 +667,7 @@
           "fair_min_base_usd": 12.08,
           "iva_16_usd": 1.85,
           "igtf_if_usd": 0.42,
-          "ref_total_with_iva_bs": 15966.05
+          "ref_total_with_iva_bs": 14874.05
         },
         {
           "label": "13.000 Bs",
@@ -676,16 +676,16 @@
           "fair_min_base_usd": 12.57,
           "iva_16_usd": 1.93,
           "igtf_if_usd": 0.44,
-          "ref_total_with_iva_bs": 16607.54
+          "ref_total_with_iva_bs": 15471.67
         },
         {
           "label": "13.500 Bs",
           "cost_usd": 11.59,
           "base_price_usd": 12.52,
           "fair_min_base_usd": 13.05,
-          "iva_16_usd": 2.0,
+          "iva_16_usd": 2,
           "igtf_if_usd": 0.45,
-          "ref_total_with_iva_bs": 17249.03
+          "ref_total_with_iva_bs": 16069.28
         },
         {
           "label": "14.000 Bs",
@@ -694,7 +694,7 @@
           "fair_min_base_usd": 13.53,
           "iva_16_usd": 2.08,
           "igtf_if_usd": 0.47,
-          "ref_total_with_iva_bs": 17890.53
+          "ref_total_with_iva_bs": 16666.9
         },
         {
           "label": "14.500 Bs",
@@ -703,7 +703,7 @@
           "fair_min_base_usd": 14.02,
           "iva_16_usd": 2.15,
           "igtf_if_usd": 0.49,
-          "ref_total_with_iva_bs": 18532.02
+          "ref_total_with_iva_bs": 17264.52
         },
         {
           "label": "15.000 Bs",
@@ -712,7 +712,7 @@
           "fair_min_base_usd": 14.5,
           "iva_16_usd": 2.23,
           "igtf_if_usd": 0.5,
-          "ref_total_with_iva_bs": 19173.51
+          "ref_total_with_iva_bs": 17862.14
         }
       ]
     },
@@ -724,7 +724,7 @@
         "numero_telefono"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 8.0,
+      "markup_pct": 8,
       "warnings": [
         "Requiere cuenta con saldo disponible.",
         "Muestra información de Deuda Vencida si aplica."
@@ -743,7 +743,7 @@
           "fair_min_base_usd": 0.38,
           "iva_16_usd": 0.06,
           "igtf_if_usd": 0.01,
-          "ref_total_with_iva_bs": 510.82
+          "ref_total_with_iva_bs": 475.88
         },
         {
           "label": "800 Bs",
@@ -752,7 +752,7 @@
           "fair_min_base_usd": 0.78,
           "iva_16_usd": 0.12,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1033.52
+          "ref_total_with_iva_bs": 962.83
         },
         {
           "label": "1.200 Bs",
@@ -761,7 +761,7 @@
           "fair_min_base_usd": 1.16,
           "iva_16_usd": 0.18,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1532.46
+          "ref_total_with_iva_bs": 1427.64
         },
         {
           "label": "1.600 Bs",
@@ -770,7 +770,7 @@
           "fair_min_base_usd": 1.54,
           "iva_16_usd": 0.24,
           "igtf_if_usd": 0.05,
-          "ref_total_with_iva_bs": 2043.27
+          "ref_total_with_iva_bs": 1903.52
         },
         {
           "label": "2.000 Bs",
@@ -779,7 +779,7 @@
           "fair_min_base_usd": 1.94,
           "iva_16_usd": 0.3,
           "igtf_if_usd": 0.07,
-          "ref_total_with_iva_bs": 2565.97
+          "ref_total_with_iva_bs": 2390.47
         },
         {
           "label": "2.400 Bs",
@@ -788,7 +788,7 @@
           "fair_min_base_usd": 2.32,
           "iva_16_usd": 0.36,
           "igtf_if_usd": 0.08,
-          "ref_total_with_iva_bs": 3064.91
+          "ref_total_with_iva_bs": 2855.29
         },
         {
           "label": "2.800 Bs",
@@ -797,7 +797,7 @@
           "fair_min_base_usd": 2.7,
           "iva_16_usd": 0.41,
           "igtf_if_usd": 0.09,
-          "ref_total_with_iva_bs": 3563.85
+          "ref_total_with_iva_bs": 3320.1
         },
         {
           "label": "3.200 Bs",
@@ -806,7 +806,7 @@
           "fair_min_base_usd": 3.1,
           "iva_16_usd": 0.48,
           "igtf_if_usd": 0.11,
-          "ref_total_with_iva_bs": 4098.43
+          "ref_total_with_iva_bs": 3818.12
         },
         {
           "label": "3.600 Bs",
@@ -815,7 +815,7 @@
           "fair_min_base_usd": 3.48,
           "iva_16_usd": 0.53,
           "igtf_if_usd": 0.12,
-          "ref_total_with_iva_bs": 4597.37
+          "ref_total_with_iva_bs": 4282.93
         },
         {
           "label": "4.000 Bs",
@@ -824,7 +824,7 @@
           "fair_min_base_usd": 3.86,
           "iva_16_usd": 0.59,
           "igtf_if_usd": 0.13,
-          "ref_total_with_iva_bs": 5096.31
+          "ref_total_with_iva_bs": 4747.74
         },
         {
           "label": "4.400 Bs",
@@ -833,7 +833,7 @@
           "fair_min_base_usd": 4.26,
           "iva_16_usd": 0.65,
           "igtf_if_usd": 0.15,
-          "ref_total_with_iva_bs": 5619.0
+          "ref_total_with_iva_bs": 5234.69
         },
         {
           "label": "4.800 Bs",
@@ -842,7 +842,7 @@
           "fair_min_base_usd": 4.64,
           "iva_16_usd": 0.71,
           "igtf_if_usd": 0.16,
-          "ref_total_with_iva_bs": 6129.82
+          "ref_total_with_iva_bs": 5710.57
         },
         {
           "label": "5.200 Bs",
@@ -851,7 +851,7 @@
           "fair_min_base_usd": 5.02,
           "iva_16_usd": 0.77,
           "igtf_if_usd": 0.17,
-          "ref_total_with_iva_bs": 6640.64
+          "ref_total_with_iva_bs": 6186.45
         },
         {
           "label": "5.600 Bs",
@@ -860,7 +860,7 @@
           "fair_min_base_usd": 5.42,
           "iva_16_usd": 0.83,
           "igtf_if_usd": 0.19,
-          "ref_total_with_iva_bs": 7151.46
+          "ref_total_with_iva_bs": 6662.33
         },
         {
           "label": "6.000 Bs",
@@ -869,7 +869,7 @@
           "fair_min_base_usd": 5.8,
           "iva_16_usd": 0.89,
           "igtf_if_usd": 0.2,
-          "ref_total_with_iva_bs": 7662.28
+          "ref_total_with_iva_bs": 7138.21
         },
         {
           "label": "6.400 Bs",
@@ -878,7 +878,7 @@
           "fair_min_base_usd": 6.19,
           "iva_16_usd": 0.95,
           "igtf_if_usd": 0.22,
-          "ref_total_with_iva_bs": 8184.98
+          "ref_total_with_iva_bs": 7625.16
         },
         {
           "label": "6.800 Bs",
@@ -887,7 +887,7 @@
           "fair_min_base_usd": 6.58,
           "iva_16_usd": 1.01,
           "igtf_if_usd": 0.23,
-          "ref_total_with_iva_bs": 8695.79
+          "ref_total_with_iva_bs": 8101.04
         },
         {
           "label": "7.200 Bs",
@@ -896,7 +896,7 @@
           "fair_min_base_usd": 6.96,
           "iva_16_usd": 1.07,
           "igtf_if_usd": 0.24,
-          "ref_total_with_iva_bs": 9194.73
+          "ref_total_with_iva_bs": 8565.86
         },
         {
           "label": "7.600 Bs",
@@ -905,7 +905,7 @@
           "fair_min_base_usd": 7.35,
           "iva_16_usd": 1.13,
           "igtf_if_usd": 0.26,
-          "ref_total_with_iva_bs": 9717.43
+          "ref_total_with_iva_bs": 9052.81
         },
         {
           "label": "8.000 Bs",
@@ -914,7 +914,7 @@
           "fair_min_base_usd": 7.74,
           "iva_16_usd": 1.19,
           "igtf_if_usd": 0.27,
-          "ref_total_with_iva_bs": 10228.25
+          "ref_total_with_iva_bs": 9528.69
         },
         {
           "label": "8.400 Bs",
@@ -923,7 +923,7 @@
           "fair_min_base_usd": 8.12,
           "iva_16_usd": 1.25,
           "igtf_if_usd": 0.28,
-          "ref_total_with_iva_bs": 10739.07
+          "ref_total_with_iva_bs": 10004.57
         },
         {
           "label": "8.800 Bs",
@@ -932,7 +932,7 @@
           "fair_min_base_usd": 8.51,
           "iva_16_usd": 1.31,
           "igtf_if_usd": 0.3,
-          "ref_total_with_iva_bs": 11249.89
+          "ref_total_with_iva_bs": 10480.45
         },
         {
           "label": "9.200 Bs",
@@ -941,7 +941,7 @@
           "fair_min_base_usd": 8.9,
           "iva_16_usd": 1.36,
           "igtf_if_usd": 0.31,
-          "ref_total_with_iva_bs": 11748.83
+          "ref_total_with_iva_bs": 10945.26
         },
         {
           "label": "9.600 Bs",
@@ -950,7 +950,7 @@
           "fair_min_base_usd": 9.28,
           "iva_16_usd": 1.42,
           "igtf_if_usd": 0.32,
-          "ref_total_with_iva_bs": 12259.64
+          "ref_total_with_iva_bs": 11421.14
         },
         {
           "label": "10.000 Bs",
@@ -959,7 +959,7 @@
           "fair_min_base_usd": 9.67,
           "iva_16_usd": 1.48,
           "igtf_if_usd": 0.34,
-          "ref_total_with_iva_bs": 12782.34
+          "ref_total_with_iva_bs": 11908.09
         },
         {
           "label": "10.400 Bs",
@@ -968,7 +968,7 @@
           "fair_min_base_usd": 10.06,
           "iva_16_usd": 1.54,
           "igtf_if_usd": 0.35,
-          "ref_total_with_iva_bs": 13281.28
+          "ref_total_with_iva_bs": 12372.91
         },
         {
           "label": "10.800 Bs",
@@ -977,7 +977,7 @@
           "fair_min_base_usd": 10.44,
           "iva_16_usd": 1.6,
           "igtf_if_usd": 0.36,
-          "ref_total_with_iva_bs": 13792.1
+          "ref_total_with_iva_bs": 12848.79
         },
         {
           "label": "11.200 Bs",
@@ -986,7 +986,7 @@
           "fair_min_base_usd": 10.83,
           "iva_16_usd": 1.66,
           "igtf_if_usd": 0.38,
-          "ref_total_with_iva_bs": 14314.8
+          "ref_total_with_iva_bs": 13335.74
         },
         {
           "label": "11.600 Bs",
@@ -995,7 +995,7 @@
           "fair_min_base_usd": 11.22,
           "iva_16_usd": 1.72,
           "igtf_if_usd": 0.39,
-          "ref_total_with_iva_bs": 14825.62
+          "ref_total_with_iva_bs": 13811.62
         },
         {
           "label": "12.000 Bs",
@@ -1004,7 +1004,7 @@
           "fair_min_base_usd": 11.6,
           "iva_16_usd": 1.78,
           "igtf_if_usd": 0.4,
-          "ref_total_with_iva_bs": 15324.55
+          "ref_total_with_iva_bs": 14276.43
         },
         {
           "label": "12.400 Bs",
@@ -1013,7 +1013,7 @@
           "fair_min_base_usd": 11.99,
           "iva_16_usd": 1.84,
           "igtf_if_usd": 0.42,
-          "ref_total_with_iva_bs": 15847.25
+          "ref_total_with_iva_bs": 14763.38
         },
         {
           "label": "12.800 Bs",
@@ -1022,7 +1022,7 @@
           "fair_min_base_usd": 12.38,
           "iva_16_usd": 1.9,
           "igtf_if_usd": 0.43,
-          "ref_total_with_iva_bs": 16358.07
+          "ref_total_with_iva_bs": 15239.26
         },
         {
           "label": "13.200 Bs",
@@ -1031,7 +1031,7 @@
           "fair_min_base_usd": 12.76,
           "iva_16_usd": 1.96,
           "igtf_if_usd": 0.44,
-          "ref_total_with_iva_bs": 16868.89
+          "ref_total_with_iva_bs": 15715.14
         },
         {
           "label": "13.600 Bs",
@@ -1040,7 +1040,7 @@
           "fair_min_base_usd": 13.15,
           "iva_16_usd": 2.02,
           "igtf_if_usd": 0.46,
-          "ref_total_with_iva_bs": 17379.71
+          "ref_total_with_iva_bs": 16191.02
         },
         {
           "label": "14.000 Bs",
@@ -1049,7 +1049,7 @@
           "fair_min_base_usd": 13.53,
           "iva_16_usd": 2.08,
           "igtf_if_usd": 0.47,
-          "ref_total_with_iva_bs": 17890.53
+          "ref_total_with_iva_bs": 16666.9
         },
         {
           "label": "14.400 Bs",
@@ -1058,7 +1058,7 @@
           "fair_min_base_usd": 13.92,
           "iva_16_usd": 2.14,
           "igtf_if_usd": 0.48,
-          "ref_total_with_iva_bs": 18401.35
+          "ref_total_with_iva_bs": 17142.78
         },
         {
           "label": "14.800 Bs",
@@ -1067,7 +1067,7 @@
           "fair_min_base_usd": 14.31,
           "iva_16_usd": 2.2,
           "igtf_if_usd": 0.5,
-          "ref_total_with_iva_bs": 18924.04
+          "ref_total_with_iva_bs": 17629.73
         },
         {
           "label": "15.200 Bs",
@@ -1076,7 +1076,7 @@
           "fair_min_base_usd": 14.69,
           "iva_16_usd": 2.25,
           "igtf_if_usd": 0.51,
-          "ref_total_with_iva_bs": 19411.1
+          "ref_total_with_iva_bs": 18083.48
         },
         {
           "label": "15.600 Bs",
@@ -1085,7 +1085,7 @@
           "fair_min_base_usd": 15.08,
           "iva_16_usd": 2.31,
           "igtf_if_usd": 0.52,
-          "ref_total_with_iva_bs": 19921.92
+          "ref_total_with_iva_bs": 18559.36
         },
         {
           "label": "16.000 Bs",
@@ -1094,7 +1094,7 @@
           "fair_min_base_usd": 15.47,
           "iva_16_usd": 2.37,
           "igtf_if_usd": 0.54,
-          "ref_total_with_iva_bs": 20444.62
+          "ref_total_with_iva_bs": 19046.31
         },
         {
           "label": "16.400 Bs",
@@ -1103,7 +1103,7 @@
           "fair_min_base_usd": 15.85,
           "iva_16_usd": 2.43,
           "igtf_if_usd": 0.55,
-          "ref_total_with_iva_bs": 20955.44
+          "ref_total_with_iva_bs": 19522.19
         },
         {
           "label": "16.800 Bs",
@@ -1112,7 +1112,7 @@
           "fair_min_base_usd": 16.24,
           "iva_16_usd": 2.49,
           "igtf_if_usd": 0.57,
-          "ref_total_with_iva_bs": 21454.38
+          "ref_total_with_iva_bs": 19987.0
         },
         {
           "label": "17.200 Bs",
@@ -1121,7 +1121,7 @@
           "fair_min_base_usd": 16.63,
           "iva_16_usd": 2.55,
           "igtf_if_usd": 0.58,
-          "ref_total_with_iva_bs": 21977.08
+          "ref_total_with_iva_bs": 20473.95
         },
         {
           "label": "17.600 Bs",
@@ -1130,7 +1130,7 @@
           "fair_min_base_usd": 17.01,
           "iva_16_usd": 2.61,
           "igtf_if_usd": 0.59,
-          "ref_total_with_iva_bs": 22487.89
+          "ref_total_with_iva_bs": 20949.83
         },
         {
           "label": "18.000 Bs",
@@ -1139,7 +1139,7 @@
           "fair_min_base_usd": 17.41,
           "iva_16_usd": 2.67,
           "igtf_if_usd": 0.61,
-          "ref_total_with_iva_bs": 23010.59
+          "ref_total_with_iva_bs": 21436.78
         },
         {
           "label": "18.400 Bs",
@@ -1148,7 +1148,7 @@
           "fair_min_base_usd": 17.79,
           "iva_16_usd": 2.73,
           "igtf_if_usd": 0.62,
-          "ref_total_with_iva_bs": 23509.53
+          "ref_total_with_iva_bs": 21901.59
         },
         {
           "label": "18.800 Bs",
@@ -1157,7 +1157,7 @@
           "fair_min_base_usd": 18.17,
           "iva_16_usd": 2.79,
           "igtf_if_usd": 0.63,
-          "ref_total_with_iva_bs": 24020.35
+          "ref_total_with_iva_bs": 22377.47
         },
         {
           "label": "19.200 Bs",
@@ -1166,7 +1166,7 @@
           "fair_min_base_usd": 18.57,
           "iva_16_usd": 2.85,
           "igtf_if_usd": 0.65,
-          "ref_total_with_iva_bs": 24543.05
+          "ref_total_with_iva_bs": 22864.42
         },
         {
           "label": "19.600 Bs",
@@ -1175,7 +1175,7 @@
           "fair_min_base_usd": 18.95,
           "iva_16_usd": 2.91,
           "igtf_if_usd": 0.66,
-          "ref_total_with_iva_bs": 25053.87
+          "ref_total_with_iva_bs": 23340.3
         },
         {
           "label": "20.000 Bs",
@@ -1184,7 +1184,7 @@
           "fair_min_base_usd": 19.33,
           "iva_16_usd": 2.97,
           "igtf_if_usd": 0.67,
-          "ref_total_with_iva_bs": 25552.8
+          "ref_total_with_iva_bs": 23805.12
         },
         {
           "label": "20.400 Bs",
@@ -1193,7 +1193,7 @@
           "fair_min_base_usd": 19.73,
           "iva_16_usd": 3.03,
           "igtf_if_usd": 0.69,
-          "ref_total_with_iva_bs": 26075.5
+          "ref_total_with_iva_bs": 24292.07
         },
         {
           "label": "20.800 Bs",
@@ -1202,7 +1202,7 @@
           "fair_min_base_usd": 20.11,
           "iva_16_usd": 3.09,
           "igtf_if_usd": 0.7,
-          "ref_total_with_iva_bs": 26586.32
+          "ref_total_with_iva_bs": 24767.95
         },
         {
           "label": "21.200 Bs",
@@ -1211,7 +1211,7 @@
           "fair_min_base_usd": 20.49,
           "iva_16_usd": 3.15,
           "igtf_if_usd": 0.71,
-          "ref_total_with_iva_bs": 27097.14
+          "ref_total_with_iva_bs": 25243.83
         },
         {
           "label": "21.600 Bs",
@@ -1220,7 +1220,7 @@
           "fair_min_base_usd": 20.89,
           "iva_16_usd": 3.2,
           "igtf_if_usd": 0.73,
-          "ref_total_with_iva_bs": 27596.08
+          "ref_total_with_iva_bs": 25708.64
         },
         {
           "label": "22.000 Bs",
@@ -1229,7 +1229,7 @@
           "fair_min_base_usd": 21.27,
           "iva_16_usd": 3.26,
           "igtf_if_usd": 0.74,
-          "ref_total_with_iva_bs": 28106.9
+          "ref_total_with_iva_bs": 26184.52
         },
         {
           "label": "22.400 Bs",
@@ -1238,7 +1238,7 @@
           "fair_min_base_usd": 21.65,
           "iva_16_usd": 3.32,
           "igtf_if_usd": 0.75,
-          "ref_total_with_iva_bs": 28617.72
+          "ref_total_with_iva_bs": 26660.4
         },
         {
           "label": "22.800 Bs",
@@ -1247,7 +1247,7 @@
           "fair_min_base_usd": 22.05,
           "iva_16_usd": 3.38,
           "igtf_if_usd": 0.77,
-          "ref_total_with_iva_bs": 29140.41
+          "ref_total_with_iva_bs": 27147.35
         },
         {
           "label": "23.200 Bs",
@@ -1256,7 +1256,7 @@
           "fair_min_base_usd": 22.43,
           "iva_16_usd": 3.44,
           "igtf_if_usd": 0.78,
-          "ref_total_with_iva_bs": 29639.35
+          "ref_total_with_iva_bs": 27612.17
         },
         {
           "label": "23.600 Bs",
@@ -1265,7 +1265,7 @@
           "fair_min_base_usd": 22.81,
           "iva_16_usd": 3.5,
           "igtf_if_usd": 0.79,
-          "ref_total_with_iva_bs": 30150.17
+          "ref_total_with_iva_bs": 28088.05
         },
         {
           "label": "24.000 Bs",
@@ -1274,7 +1274,7 @@
           "fair_min_base_usd": 23.21,
           "iva_16_usd": 3.56,
           "igtf_if_usd": 0.81,
-          "ref_total_with_iva_bs": 30672.87
+          "ref_total_with_iva_bs": 28574.99
         },
         {
           "label": "24.400 Bs",
@@ -1283,7 +1283,7 @@
           "fair_min_base_usd": 23.59,
           "iva_16_usd": 3.62,
           "igtf_if_usd": 0.82,
-          "ref_total_with_iva_bs": 31183.69
+          "ref_total_with_iva_bs": 29050.88
         }
       ]
     },
@@ -1295,7 +1295,7 @@
         "numero_contrato"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 8.0,
+      "markup_pct": 8,
       "warnings": [
         "Requiere cuenta con saldo disponible.",
         "Incluye consulta previa de Deuda Vencida antes de recargar."
@@ -1314,7 +1314,7 @@
           "fair_min_base_usd": 0.15,
           "iva_16_usd": 0.02,
           "igtf_if_usd": 0.01,
-          "ref_total_with_iva_bs": 190.07
+          "ref_total_with_iva_bs": 177.07
         },
         {
           "label": "310 Bs",
@@ -1323,7 +1323,7 @@
           "fair_min_base_usd": 0.3,
           "iva_16_usd": 0.05,
           "igtf_if_usd": 0.01,
-          "ref_total_with_iva_bs": 403.9
+          "ref_total_with_iva_bs": 376.28
         },
         {
           "label": "470 Bs",
@@ -1332,7 +1332,7 @@
           "fair_min_base_usd": 0.45,
           "iva_16_usd": 0.07,
           "igtf_if_usd": 0.02,
-          "ref_total_with_iva_bs": 593.98
+          "ref_total_with_iva_bs": 553.35
         },
         {
           "label": "630 Bs",
@@ -1341,7 +1341,7 @@
           "fair_min_base_usd": 0.61,
           "iva_16_usd": 0.09,
           "igtf_if_usd": 0.02,
-          "ref_total_with_iva_bs": 795.93
+          "ref_total_with_iva_bs": 741.49
         },
         {
           "label": "790 Bs",
@@ -1350,7 +1350,7 @@
           "fair_min_base_usd": 0.77,
           "iva_16_usd": 0.12,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1009.76
+          "ref_total_with_iva_bs": 940.7
         },
         {
           "label": "950 Bs",
@@ -1359,7 +1359,7 @@
           "fair_min_base_usd": 0.92,
           "iva_16_usd": 0.14,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1223.59
+          "ref_total_with_iva_bs": 1139.9
         },
         {
           "label": "1.110 Bs",
@@ -1368,7 +1368,7 @@
           "fair_min_base_usd": 1.07,
           "iva_16_usd": 0.16,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1413.66
+          "ref_total_with_iva_bs": 1316.97
         },
         {
           "label": "1.270 Bs",
@@ -1377,7 +1377,7 @@
           "fair_min_base_usd": 1.23,
           "iva_16_usd": 0.19,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1627.49
+          "ref_total_with_iva_bs": 1516.18
         },
         {
           "label": "1.430 Bs",
@@ -1386,7 +1386,7 @@
           "fair_min_base_usd": 1.39,
           "iva_16_usd": 0.21,
           "igtf_if_usd": 0.05,
-          "ref_total_with_iva_bs": 1829.44
+          "ref_total_with_iva_bs": 1704.32
         },
         {
           "label": "1.590 Bs",
@@ -1395,7 +1395,7 @@
           "fair_min_base_usd": 1.54,
           "iva_16_usd": 0.24,
           "igtf_if_usd": 0.05,
-          "ref_total_with_iva_bs": 2043.27
+          "ref_total_with_iva_bs": 1903.52
         },
         {
           "label": "1.750 Bs",
@@ -1404,7 +1404,7 @@
           "fair_min_base_usd": 1.69,
           "iva_16_usd": 0.26,
           "igtf_if_usd": 0.06,
-          "ref_total_with_iva_bs": 2233.35
+          "ref_total_with_iva_bs": 2080.6
         },
         {
           "label": "1.910 Bs",
@@ -1413,16 +1413,16 @@
           "fair_min_base_usd": 1.85,
           "iva_16_usd": 0.28,
           "igtf_if_usd": 0.06,
-          "ref_total_with_iva_bs": 2435.3
+          "ref_total_with_iva_bs": 2268.73
         },
         {
           "label": "2.070 Bs",
           "cost_usd": 1.78,
           "base_price_usd": 1.92,
-          "fair_min_base_usd": 2.0,
+          "fair_min_base_usd": 2,
           "iva_16_usd": 0.31,
           "igtf_if_usd": 0.07,
-          "ref_total_with_iva_bs": 2649.13
+          "ref_total_with_iva_bs": 2467.94
         },
         {
           "label": "2.230 Bs",
@@ -1431,7 +1431,7 @@
           "fair_min_base_usd": 2.15,
           "iva_16_usd": 0.33,
           "igtf_if_usd": 0.07,
-          "ref_total_with_iva_bs": 2839.2
+          "ref_total_with_iva_bs": 2645.01
         },
         {
           "label": "2.390 Bs",
@@ -1440,7 +1440,7 @@
           "fair_min_base_usd": 2.31,
           "iva_16_usd": 0.35,
           "igtf_if_usd": 0.08,
-          "ref_total_with_iva_bs": 3041.15
+          "ref_total_with_iva_bs": 2833.15
         },
         {
           "label": "2.550 Bs",
@@ -1449,7 +1449,7 @@
           "fair_min_base_usd": 2.47,
           "iva_16_usd": 0.38,
           "igtf_if_usd": 0.09,
-          "ref_total_with_iva_bs": 3266.86
+          "ref_total_with_iva_bs": 3043.43
         },
         {
           "label": "2.710 Bs",
@@ -1458,7 +1458,7 @@
           "fair_min_base_usd": 2.62,
           "iva_16_usd": 0.4,
           "igtf_if_usd": 0.09,
-          "ref_total_with_iva_bs": 3468.81
+          "ref_total_with_iva_bs": 3231.56
         },
         {
           "label": "2.870 Bs",
@@ -1467,7 +1467,7 @@
           "fair_min_base_usd": 2.77,
           "iva_16_usd": 0.43,
           "igtf_if_usd": 0.1,
-          "ref_total_with_iva_bs": 3670.77
+          "ref_total_with_iva_bs": 3419.7
         },
         {
           "label": "3.030 Bs",
@@ -1476,7 +1476,7 @@
           "fair_min_base_usd": 2.93,
           "iva_16_usd": 0.45,
           "igtf_if_usd": 0.1,
-          "ref_total_with_iva_bs": 3872.72
+          "ref_total_with_iva_bs": 3607.84
         },
         {
           "label": "3.190 Bs",
@@ -1485,7 +1485,7 @@
           "fair_min_base_usd": 3.09,
           "iva_16_usd": 0.47,
           "igtf_if_usd": 0.11,
-          "ref_total_with_iva_bs": 4074.67
+          "ref_total_with_iva_bs": 3795.98
         },
         {
           "label": "3.350 Bs",
@@ -1494,7 +1494,7 @@
           "fair_min_base_usd": 3.24,
           "iva_16_usd": 0.5,
           "igtf_if_usd": 0.11,
-          "ref_total_with_iva_bs": 4288.5
+          "ref_total_with_iva_bs": 3995.19
         },
         {
           "label": "3.510 Bs",
@@ -1503,7 +1503,7 @@
           "fair_min_base_usd": 3.39,
           "iva_16_usd": 0.52,
           "igtf_if_usd": 0.12,
-          "ref_total_with_iva_bs": 4478.57
+          "ref_total_with_iva_bs": 4172.26
         },
         {
           "label": "3.670 Bs",
@@ -1512,7 +1512,7 @@
           "fair_min_base_usd": 3.55,
           "iva_16_usd": 0.54,
           "igtf_if_usd": 0.12,
-          "ref_total_with_iva_bs": 4680.52
+          "ref_total_with_iva_bs": 4360.4
         },
         {
           "label": "3.830 Bs",
@@ -1521,7 +1521,7 @@
           "fair_min_base_usd": 3.7,
           "iva_16_usd": 0.57,
           "igtf_if_usd": 0.13,
-          "ref_total_with_iva_bs": 4894.35
+          "ref_total_with_iva_bs": 4559.6
         },
         {
           "label": "3.990 Bs",
@@ -1530,7 +1530,7 @@
           "fair_min_base_usd": 3.86,
           "iva_16_usd": 0.59,
           "igtf_if_usd": 0.13,
-          "ref_total_with_iva_bs": 5096.31
+          "ref_total_with_iva_bs": 4747.74
         },
         {
           "label": "4.150 Bs",
@@ -1539,16 +1539,16 @@
           "fair_min_base_usd": 4.01,
           "iva_16_usd": 0.61,
           "igtf_if_usd": 0.14,
-          "ref_total_with_iva_bs": 5286.38
+          "ref_total_with_iva_bs": 4924.82
         },
         {
           "label": "4.310 Bs",
           "cost_usd": 3.7,
-          "base_price_usd": 4.0,
+          "base_price_usd": 4,
           "fair_min_base_usd": 4.17,
           "iva_16_usd": 0.64,
           "igtf_if_usd": 0.14,
-          "ref_total_with_iva_bs": 5512.09
+          "ref_total_with_iva_bs": 5135.09
         },
         {
           "label": "4.470 Bs",
@@ -1557,7 +1557,7 @@
           "fair_min_base_usd": 4.32,
           "iva_16_usd": 0.66,
           "igtf_if_usd": 0.15,
-          "ref_total_with_iva_bs": 5714.04
+          "ref_total_with_iva_bs": 5323.23
         },
         {
           "label": "4.630 Bs",
@@ -1566,7 +1566,7 @@
           "fair_min_base_usd": 4.48,
           "iva_16_usd": 0.69,
           "igtf_if_usd": 0.16,
-          "ref_total_with_iva_bs": 5927.87
+          "ref_total_with_iva_bs": 5522.43
         },
         {
           "label": "4.790 Bs",
@@ -1575,7 +1575,7 @@
           "fair_min_base_usd": 4.63,
           "iva_16_usd": 0.71,
           "igtf_if_usd": 0.16,
-          "ref_total_with_iva_bs": 6117.94
+          "ref_total_with_iva_bs": 5699.51
         },
         {
           "label": "4.950 Bs",
@@ -1584,7 +1584,7 @@
           "fair_min_base_usd": 4.79,
           "iva_16_usd": 0.73,
           "igtf_if_usd": 0.17,
-          "ref_total_with_iva_bs": 6319.89
+          "ref_total_with_iva_bs": 5887.64
         },
         {
           "label": "5.110 Bs",
@@ -1593,7 +1593,7 @@
           "fair_min_base_usd": 4.94,
           "iva_16_usd": 0.76,
           "igtf_if_usd": 0.17,
-          "ref_total_with_iva_bs": 6533.73
+          "ref_total_with_iva_bs": 6086.85
         },
         {
           "label": "5.270 Bs",
@@ -1602,7 +1602,7 @@
           "fair_min_base_usd": 5.09,
           "iva_16_usd": 0.78,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 6723.8
+          "ref_total_with_iva_bs": 6263.92
         },
         {
           "label": "5.430 Bs",
@@ -1611,7 +1611,7 @@
           "fair_min_base_usd": 5.25,
           "iva_16_usd": 0.8,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 6925.75
+          "ref_total_with_iva_bs": 6452.06
         },
         {
           "label": "5.590 Bs",
@@ -1620,7 +1620,7 @@
           "fair_min_base_usd": 5.4,
           "iva_16_usd": 0.83,
           "igtf_if_usd": 0.19,
-          "ref_total_with_iva_bs": 7139.58
+          "ref_total_with_iva_bs": 6651.27
         },
         {
           "label": "5.750 Bs",
@@ -1629,7 +1629,7 @@
           "fair_min_base_usd": 5.56,
           "iva_16_usd": 0.85,
           "igtf_if_usd": 0.19,
-          "ref_total_with_iva_bs": 7353.41
+          "ref_total_with_iva_bs": 6850.47
         },
         {
           "label": "5.910 Bs",
@@ -1638,7 +1638,7 @@
           "fair_min_base_usd": 5.71,
           "iva_16_usd": 0.88,
           "igtf_if_usd": 0.2,
-          "ref_total_with_iva_bs": 7555.36
+          "ref_total_with_iva_bs": 7038.61
         },
         {
           "label": "6.070 Bs",
@@ -1647,7 +1647,7 @@
           "fair_min_base_usd": 5.87,
           "iva_16_usd": 0.9,
           "igtf_if_usd": 0.2,
-          "ref_total_with_iva_bs": 7757.31
+          "ref_total_with_iva_bs": 7226.75
         },
         {
           "label": "6.230 Bs",
@@ -1656,7 +1656,7 @@
           "fair_min_base_usd": 6.02,
           "iva_16_usd": 0.92,
           "igtf_if_usd": 0.21,
-          "ref_total_with_iva_bs": 7959.27
+          "ref_total_with_iva_bs": 7414.89
         },
         {
           "label": "6.390 Bs",
@@ -1665,7 +1665,7 @@
           "fair_min_base_usd": 6.18,
           "iva_16_usd": 0.95,
           "igtf_if_usd": 0.22,
-          "ref_total_with_iva_bs": 8173.1
+          "ref_total_with_iva_bs": 7614.1
         },
         {
           "label": "6.550 Bs",
@@ -1674,7 +1674,7 @@
           "fair_min_base_usd": 6.33,
           "iva_16_usd": 0.97,
           "igtf_if_usd": 0.22,
-          "ref_total_with_iva_bs": 8363.17
+          "ref_total_with_iva_bs": 7791.17
         }
       ]
     },
@@ -1686,7 +1686,7 @@
         "email_o_binance_id"
       ],
       "delivery_type": "manual",
-      "markup_pct": 5.0,
+      "markup_pct": 5,
       "warnings": [
         "Entrega manual: si se solicita fuera del horario de atención, se procesa en las próximas horas hábiles.",
         "Verifica cuidadosamente tu correo electrónico o Binance ID."
@@ -1705,7 +1705,7 @@
           "fair_min_base_usd": 5.74,
           "iva_16_usd": 0.86,
           "igtf_if_usd": 0.2,
-          "ref_total_with_iva_bs": 7377.17
+          "ref_total_with_iva_bs": 6872.61
         },
         {
           "label": "10 USDT",
@@ -1714,43 +1714,43 @@
           "fair_min_base_usd": 11.47,
           "iva_16_usd": 1.71,
           "igtf_if_usd": 0.4,
-          "ref_total_with_iva_bs": 14742.46
+          "ref_total_with_iva_bs": 13734.15
         },
         {
           "label": "20 USDT",
-          "cost_usd": 20.0,
-          "base_price_usd": 21.0,
+          "cost_usd": 20,
+          "base_price_usd": 21,
           "fair_min_base_usd": 22.52,
           "iva_16_usd": 3.36,
           "igtf_if_usd": 0.78,
-          "ref_total_with_iva_bs": 28938.46
+          "ref_total_with_iva_bs": 26959.21
         },
         {
           "label": "30 USDT",
-          "cost_usd": 30.0,
+          "cost_usd": 30,
           "base_price_usd": 31.5,
           "fair_min_base_usd": 33.78,
           "iva_16_usd": 5.04,
           "igtf_if_usd": 1.18,
-          "ref_total_with_iva_bs": 43407.69
+          "ref_total_with_iva_bs": 40438.82
         },
         {
           "label": "50 USDT",
-          "cost_usd": 50.0,
+          "cost_usd": 50,
           "base_price_usd": 52.5,
           "fair_min_base_usd": 56.3,
           "iva_16_usd": 8.4,
           "igtf_if_usd": 1.96,
-          "ref_total_with_iva_bs": 72346.15
+          "ref_total_with_iva_bs": 67398.03
         },
         {
           "label": "100 USDT",
-          "cost_usd": 100.0,
-          "base_price_usd": 105.0,
+          "cost_usd": 100,
+          "base_price_usd": 105,
           "fair_min_base_usd": 112.6,
           "iva_16_usd": 16.8,
           "igtf_if_usd": 3.92,
-          "ref_total_with_iva_bs": 144692.31
+          "ref_total_with_iva_bs": 134796.06
         }
       ]
     },
@@ -1760,7 +1760,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 5.0,
+      "markup_pct": 5,
       "warnings": [
         "Verifica el código antes de compartirlo; no es reembolsable una vez canjeado."
       ],
@@ -1777,7 +1777,7 @@
           "fair_min_base_usd": 6.33,
           "iva_16_usd": 0.94,
           "igtf_if_usd": 0.22,
-          "ref_total_with_iva_bs": 8125.58
+          "ref_total_with_iva_bs": 7569.83
         },
         {
           "label": "10 USDT",
@@ -1786,7 +1786,7 @@
           "fair_min_base_usd": 12.45,
           "iva_16_usd": 1.86,
           "igtf_if_usd": 0.43,
-          "ref_total_with_iva_bs": 16001.69
+          "ref_total_with_iva_bs": 14907.25
         },
         {
           "label": "20 USDT",
@@ -1795,7 +1795,7 @@
           "fair_min_base_usd": 24.27,
           "iva_16_usd": 3.62,
           "igtf_if_usd": 0.84,
-          "ref_total_with_iva_bs": 31183.69
+          "ref_total_with_iva_bs": 29050.88
         },
         {
           "label": "50 USDT",
@@ -1804,7 +1804,7 @@
           "fair_min_base_usd": 60.14,
           "iva_16_usd": 8.97,
           "igtf_if_usd": 2.09,
-          "ref_total_with_iva_bs": 77276.15
+          "ref_total_with_iva_bs": 71990.84
         },
         {
           "label": "100 USDT",
@@ -1813,7 +1813,7 @@
           "fair_min_base_usd": 121.34,
           "iva_16_usd": 18.1,
           "igtf_if_usd": 4.22,
-          "ref_total_with_iva_bs": 155918.44
+          "ref_total_with_iva_bs": 145254.38
         }
       ]
     },
@@ -1825,7 +1825,7 @@
         "id_usuario"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Verifica correctamente tu ID de jugador antes de pagar."
       ],
@@ -1844,7 +1844,7 @@
           "fair_min_base_usd": 0.83,
           "iva_16_usd": 0.13,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1140.43
+          "ref_total_with_iva_bs": 1062.43
         },
         {
           "label": "310 Diamantes",
@@ -1853,7 +1853,7 @@
           "fair_min_base_usd": 2.47,
           "iva_16_usd": 0.39,
           "igtf_if_usd": 0.09,
-          "ref_total_with_iva_bs": 3373.78
+          "ref_total_with_iva_bs": 3143.03
         },
         {
           "label": "520 Diamantes",
@@ -1862,7 +1862,7 @@
           "fair_min_base_usd": 4.1,
           "iva_16_usd": 0.65,
           "igtf_if_usd": 0.14,
-          "ref_total_with_iva_bs": 5619.0
+          "ref_total_with_iva_bs": 5234.69
         },
         {
           "label": "1.060 Diamantes",
@@ -1871,7 +1871,7 @@
           "fair_min_base_usd": 7.66,
           "iva_16_usd": 1.22,
           "igtf_if_usd": 0.27,
-          "ref_total_with_iva_bs": 10501.48
+          "ref_total_with_iva_bs": 9783.23
         },
         {
           "label": "2.180 Diamantes",
@@ -1880,7 +1880,7 @@
           "fair_min_base_usd": 15.38,
           "iva_16_usd": 2.45,
           "igtf_if_usd": 0.54,
-          "ref_total_with_iva_bs": 21086.11
+          "ref_total_with_iva_bs": 19643.92
         },
         {
           "label": "5.600 Diamantes",
@@ -1889,7 +1889,7 @@
           "fair_min_base_usd": 38.85,
           "iva_16_usd": 6.18,
           "igtf_if_usd": 1.35,
-          "ref_total_with_iva_bs": 53243.92
+          "ref_total_with_iva_bs": 49602.29
         }
       ]
     },
@@ -1901,7 +1901,7 @@
         "id_usuario"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Acreditación progresiva diaria.",
         "Tarjeta Semanal: 340 diamantes en total (60 al instante + 40 diarios por 7 días).",
@@ -1921,7 +1921,7 @@
           "fair_min_base_usd": 2.63,
           "iva_16_usd": 0.42,
           "igtf_if_usd": 0.09,
-          "ref_total_with_iva_bs": 3611.37
+          "ref_total_with_iva_bs": 3364.37
         },
         {
           "label": "Tarjeta Mensual (1.800 diamantes total)",
@@ -1930,7 +1930,7 @@
           "fair_min_base_usd": 12.13,
           "iva_16_usd": 1.93,
           "igtf_if_usd": 0.42,
-          "ref_total_with_iva_bs": 16619.42
+          "ref_total_with_iva_bs": 15482.73
         }
       ]
     },
@@ -1942,7 +1942,7 @@
         "id_usuario"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Verifica correctamente tu ID de usuario en el juego."
       ],
@@ -1960,7 +1960,7 @@
           "fair_min_base_usd": 0.84,
           "iva_16_usd": 0.13,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1152.31
+          "ref_total_with_iva_bs": 1073.5
         },
         {
           "label": "300 Gold",
@@ -1969,7 +1969,7 @@
           "fair_min_base_usd": 2.52,
           "iva_16_usd": 0.4,
           "igtf_if_usd": 0.09,
-          "ref_total_with_iva_bs": 3456.93
+          "ref_total_with_iva_bs": 3220.5
         },
         {
           "label": "500 Gold",
@@ -1978,7 +1978,7 @@
           "fair_min_base_usd": 4.22,
           "iva_16_usd": 0.67,
           "igtf_if_usd": 0.15,
-          "ref_total_with_iva_bs": 5785.32
+          "ref_total_with_iva_bs": 5389.63
         },
         {
           "label": "1.000 Gold",
@@ -1987,7 +1987,7 @@
           "fair_min_base_usd": 8.46,
           "iva_16_usd": 1.35,
           "igtf_if_usd": 0.29,
-          "ref_total_with_iva_bs": 11594.39
+          "ref_total_with_iva_bs": 10801.39
         },
         {
           "label": "2.000 Gold",
@@ -1996,7 +1996,7 @@
           "fair_min_base_usd": 16.94,
           "iva_16_usd": 2.69,
           "igtf_if_usd": 0.59,
-          "ref_total_with_iva_bs": 23200.66
+          "ref_total_with_iva_bs": 21613.85
         },
         {
           "label": "5.000 Gold",
@@ -2005,7 +2005,7 @@
           "fair_min_base_usd": 42.19,
           "iva_16_usd": 6.72,
           "igtf_if_usd": 1.47,
-          "ref_total_with_iva_bs": 57841.29
+          "ref_total_with_iva_bs": 53885.22
         }
       ]
     },
@@ -2017,7 +2017,7 @@
         "id_usuario"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "El canje del PIN se realiza a través de Midasbuy."
       ],
@@ -2035,7 +2035,7 @@
           "fair_min_base_usd": 1.01,
           "iva_16_usd": 0.16,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1389.9
+          "ref_total_with_iva_bs": 1294.84
         },
         {
           "label": "335 Bonds",
@@ -2044,7 +2044,7 @@
           "fair_min_base_usd": 4.89,
           "iva_16_usd": 0.78,
           "igtf_if_usd": 0.17,
-          "ref_total_with_iva_bs": 6700.04
+          "ref_total_with_iva_bs": 6241.79
         },
         {
           "label": "675 Bonds",
@@ -2053,7 +2053,7 @@
           "fair_min_base_usd": 10.11,
           "iva_16_usd": 1.61,
           "igtf_if_usd": 0.35,
-          "ref_total_with_iva_bs": 13863.38
+          "ref_total_with_iva_bs": 12915.19
         },
         {
           "label": "1.690 Bonds",
@@ -2062,7 +2062,7 @@
           "fair_min_base_usd": 24.84,
           "iva_16_usd": 3.95,
           "igtf_if_usd": 0.86,
-          "ref_total_with_iva_bs": 34046.65
+          "ref_total_with_iva_bs": 31718.02
         }
       ]
     },
@@ -2074,7 +2074,7 @@
         "id_usuario"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Verificar región: no aplica para Brasil."
       ],
@@ -2092,7 +2092,7 @@
           "fair_min_base_usd": 0.27,
           "iva_16_usd": 0.04,
           "igtf_if_usd": 0.01,
-          "ref_total_with_iva_bs": 368.26
+          "ref_total_with_iva_bs": 343.08
         },
         {
           "label": "30 Delta Coins",
@@ -2101,7 +2101,7 @@
           "fair_min_base_usd": 0.46,
           "iva_16_usd": 0.07,
           "igtf_if_usd": 0.02,
-          "ref_total_with_iva_bs": 629.61
+          "ref_total_with_iva_bs": 586.55
         },
         {
           "label": "60 Delta Coins",
@@ -2110,7 +2110,7 @@
           "fair_min_base_usd": 0.9,
           "iva_16_usd": 0.14,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1235.47
+          "ref_total_with_iva_bs": 1150.97
         },
         {
           "label": "320 Delta Coins",
@@ -2119,7 +2119,7 @@
           "fair_min_base_usd": 4.53,
           "iva_16_usd": 0.72,
           "igtf_if_usd": 0.16,
-          "ref_total_with_iva_bs": 6201.1
+          "ref_total_with_iva_bs": 5776.97
         },
         {
           "label": "460 Delta Coins",
@@ -2128,34 +2128,34 @@
           "fair_min_base_usd": 6.54,
           "iva_16_usd": 1.04,
           "igtf_if_usd": 0.23,
-          "ref_total_with_iva_bs": 8969.02
+          "ref_total_with_iva_bs": 8355.59
         },
         {
           "label": "750 Delta Coins",
-          "cost_usd": 8.0,
+          "cost_usd": 8,
           "base_price_usd": 8.96,
           "fair_min_base_usd": 9.01,
           "iva_16_usd": 1.43,
           "igtf_if_usd": 0.31,
-          "ref_total_with_iva_bs": 12342.8
+          "ref_total_with_iva_bs": 11498.61
         },
         {
           "label": "1.480 Delta Coins",
-          "cost_usd": 16.0,
+          "cost_usd": 16,
           "base_price_usd": 17.92,
           "fair_min_base_usd": 18.02,
           "iva_16_usd": 2.87,
           "igtf_if_usd": 0.63,
-          "ref_total_with_iva_bs": 24697.48
+          "ref_total_with_iva_bs": 23008.29
         },
         {
           "label": "1.980 Delta Coins",
-          "cost_usd": 20.0,
+          "cost_usd": 20,
           "base_price_usd": 22.4,
           "fair_min_base_usd": 22.52,
           "iva_16_usd": 3.58,
           "igtf_if_usd": 0.78,
-          "ref_total_with_iva_bs": 30862.94
+          "ref_total_with_iva_bs": 28752.07
         }
       ]
     },
@@ -2167,7 +2167,7 @@
         "id_usuario"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Verifica correctamente tu UID del jugador."
       ],
@@ -2185,7 +2185,7 @@
           "fair_min_base_usd": 1.08,
           "iva_16_usd": 0.17,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1484.94
+          "ref_total_with_iva_bs": 1383.38
         },
         {
           "label": "500 Lattices",
@@ -2194,7 +2194,7 @@
           "fair_min_base_usd": 5.43,
           "iva_16_usd": 0.86,
           "igtf_if_usd": 0.19,
-          "ref_total_with_iva_bs": 7436.57
+          "ref_total_with_iva_bs": 6927.94
         },
         {
           "label": "1.000 Lattices",
@@ -2203,7 +2203,7 @@
           "fair_min_base_usd": 10.87,
           "iva_16_usd": 1.73,
           "igtf_if_usd": 0.38,
-          "ref_total_with_iva_bs": 14896.89
+          "ref_total_with_iva_bs": 13878.02
         },
         {
           "label": "2.180 Lattices",
@@ -2212,7 +2212,7 @@
           "fair_min_base_usd": 21.74,
           "iva_16_usd": 3.46,
           "igtf_if_usd": 0.76,
-          "ref_total_with_iva_bs": 29805.67
+          "ref_total_with_iva_bs": 27767.1
         },
         {
           "label": "5.680 Lattices",
@@ -2221,7 +2221,7 @@
           "fair_min_base_usd": 54.38,
           "iva_16_usd": 8.65,
           "igtf_if_usd": 1.89,
-          "ref_total_with_iva_bs": 74520.1
+          "ref_total_with_iva_bs": 69423.29
         }
       ]
     },
@@ -2233,7 +2233,7 @@
         "id_usuario"
       ],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Verifica correctamente tu ID de jugador."
       ],
@@ -2251,7 +2251,7 @@
           "fair_min_base_usd": 1.05,
           "iva_16_usd": 0.17,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1437.42
+          "ref_total_with_iva_bs": 1339.11
         },
         {
           "label": "325 UC",
@@ -2260,7 +2260,7 @@
           "fair_min_base_usd": 5.16,
           "iva_16_usd": 0.82,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 7068.3
+          "ref_total_with_iva_bs": 6584.87
         },
         {
           "label": "660 UC",
@@ -2269,7 +2269,7 @@
           "fair_min_base_usd": 10.34,
           "iva_16_usd": 1.64,
           "igtf_if_usd": 0.36,
-          "ref_total_with_iva_bs": 14160.36
+          "ref_total_with_iva_bs": 13191.86
         },
         {
           "label": "1.800 UC",
@@ -2278,7 +2278,7 @@
           "fair_min_base_usd": 25.87,
           "iva_16_usd": 4.12,
           "igtf_if_usd": 0.9,
-          "ref_total_with_iva_bs": 35460.31
+          "ref_total_with_iva_bs": 33035.0
         },
         {
           "label": "3.850 UC",
@@ -2287,7 +2287,7 @@
           "fair_min_base_usd": 51.71,
           "iva_16_usd": 8.23,
           "igtf_if_usd": 1.8,
-          "ref_total_with_iva_bs": 70873.1
+          "ref_total_with_iva_bs": 66025.72
         }
       ]
     },
@@ -2300,7 +2300,7 @@
         "es_renovacion"
       ],
       "delivery_type": "manual",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Indicar si es una cuenta nueva o renovación.",
         "Entrega manual."
@@ -2319,7 +2319,7 @@
           "fair_min_base_usd": 4.47,
           "iva_16_usd": 0.73,
           "igtf_if_usd": 0.16,
-          "ref_total_with_iva_bs": 6296.14
+          "ref_total_with_iva_bs": 5865.51
         },
         {
           "label": "3 Meses",
@@ -2328,7 +2328,7 @@
           "fair_min_base_usd": 12.61,
           "iva_16_usd": 2.06,
           "igtf_if_usd": 0.44,
-          "ref_total_with_iva_bs": 17747.97
+          "ref_total_with_iva_bs": 16534.1
         },
         {
           "label": "6 Meses (+1 Mes)",
@@ -2337,7 +2337,7 @@
           "fair_min_base_usd": 26.27,
           "iva_16_usd": 4.29,
           "igtf_if_usd": 0.91,
-          "ref_total_with_iva_bs": 36969.0
+          "ref_total_with_iva_bs": 34440.5
         },
         {
           "label": "12 Meses (+2 Meses)",
@@ -2346,7 +2346,7 @@
           "fair_min_base_usd": 50.45,
           "iva_16_usd": 8.24,
           "igtf_if_usd": 1.76,
-          "ref_total_with_iva_bs": 70991.89
+          "ref_total_with_iva_bs": 66136.39
         }
       ]
     },
@@ -2359,7 +2359,7 @@
         "es_renovacion"
       ],
       "delivery_type": "manual",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Indicar si es una cuenta nueva o renovación.",
         "Entrega manual."
@@ -2378,7 +2378,7 @@
           "fair_min_base_usd": 3.68,
           "iva_16_usd": 0.6,
           "igtf_if_usd": 0.13,
-          "ref_total_with_iva_bs": 5179.46
+          "ref_total_with_iva_bs": 4825.21
         }
       ]
     },
@@ -2391,7 +2391,7 @@
         "es_renovacion"
       ],
       "delivery_type": "manual",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Indicar si es una cuenta nueva o renovación.",
         "Entrega manual."
@@ -2410,7 +2410,7 @@
           "fair_min_base_usd": 4.2,
           "iva_16_usd": 0.69,
           "igtf_if_usd": 0.15,
-          "ref_total_with_iva_bs": 5915.99
+          "ref_total_with_iva_bs": 5511.37
         }
       ]
     },
@@ -2423,7 +2423,7 @@
         "es_renovacion"
       ],
       "delivery_type": "manual",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Indicar si es una cuenta nueva o renovación.",
         "Entrega manual."
@@ -2442,7 +2442,7 @@
           "fair_min_base_usd": 5.26,
           "iva_16_usd": 0.86,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 7400.93
+          "ref_total_with_iva_bs": 6894.74
         }
       ]
     },
@@ -2452,7 +2452,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Solo funciona en cuentas Netflix que se facturen en USD. Si tu cuenta factura en otra moneda, la tarjeta no servirá."
       ],
@@ -2470,7 +2470,7 @@
           "fair_min_base_usd": 15.12,
           "iva_16_usd": 2.47,
           "igtf_if_usd": 0.53,
-          "ref_total_with_iva_bs": 21276.18
+          "ref_total_with_iva_bs": 19821.0
         },
         {
           "label": "16 USD",
@@ -2479,7 +2479,7 @@
           "fair_min_base_usd": 16.16,
           "iva_16_usd": 2.64,
           "igtf_if_usd": 0.56,
-          "ref_total_with_iva_bs": 22737.36
+          "ref_total_with_iva_bs": 21182.24
         },
         {
           "label": "20 USD",
@@ -2488,7 +2488,7 @@
           "fair_min_base_usd": 20.34,
           "iva_16_usd": 3.32,
           "igtf_if_usd": 0.71,
-          "ref_total_with_iva_bs": 28617.72
+          "ref_total_with_iva_bs": 26660.4
         },
         {
           "label": "25 USD",
@@ -2497,7 +2497,7 @@
           "fair_min_base_usd": 26.03,
           "iva_16_usd": 4.25,
           "igtf_if_usd": 0.91,
-          "ref_total_with_iva_bs": 36636.38
+          "ref_total_with_iva_bs": 34130.63
         },
         {
           "label": "30 USD",
@@ -2506,7 +2506,7 @@
           "fair_min_base_usd": 31.24,
           "iva_16_usd": 5.1,
           "igtf_if_usd": 1.09,
-          "ref_total_with_iva_bs": 43954.15
+          "ref_total_with_iva_bs": 40947.9
         }
       ]
     },
@@ -2516,7 +2516,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "manual",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Entrega manual: fuera del horario de atención se procesa en las próximas horas hábiles.",
         "Solo funciona en cuentas Netflix de EE. UU. facturadas en USD."
@@ -2532,10 +2532,10 @@
           "label": "15 USD",
           "cost_usd": 15.1,
           "base_price_usd": 17.36,
-          "fair_min_base_usd": 17.0,
+          "fair_min_base_usd": 17,
           "iva_16_usd": 2.78,
           "igtf_if_usd": 0.59,
-          "ref_total_with_iva_bs": 23925.31
+          "ref_total_with_iva_bs": 22288.94
         },
         {
           "label": "20 USD",
@@ -2544,7 +2544,7 @@
           "fair_min_base_usd": 21.19,
           "iva_16_usd": 3.46,
           "igtf_if_usd": 0.74,
-          "ref_total_with_iva_bs": 29817.55
+          "ref_total_with_iva_bs": 27778.17
         },
         {
           "label": "25 USD",
@@ -2553,7 +2553,7 @@
           "fair_min_base_usd": 26.61,
           "iva_16_usd": 4.35,
           "igtf_if_usd": 0.93,
-          "ref_total_with_iva_bs": 37444.18
+          "ref_total_with_iva_bs": 34883.18
         },
         {
           "label": "30 USD",
@@ -2562,7 +2562,7 @@
           "fair_min_base_usd": 31.54,
           "iva_16_usd": 5.15,
           "igtf_if_usd": 1.1,
-          "ref_total_with_iva_bs": 44381.81
+          "ref_total_with_iva_bs": 41346.31
         }
       ]
     },
@@ -2572,7 +2572,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Solo válida para cuentas Netflix facturadas en COP (Colombia)."
       ],
@@ -2589,7 +2589,7 @@
           "fair_min_base_usd": 9.02,
           "iva_16_usd": 1.47,
           "igtf_if_usd": 0.31,
-          "ref_total_with_iva_bs": 12687.31
+          "ref_total_with_iva_bs": 11819.56
         },
         {
           "label": "35.000 COP",
@@ -2598,7 +2598,7 @@
           "fair_min_base_usd": 10.44,
           "iva_16_usd": 1.71,
           "igtf_if_usd": 0.36,
-          "ref_total_with_iva_bs": 14694.94
+          "ref_total_with_iva_bs": 13689.88
         }
       ]
     },
@@ -2608,7 +2608,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 15.0,
+      "markup_pct": 15,
       "warnings": [
         "Válido únicamente para la región de Colombia."
       ],
@@ -2625,7 +2625,7 @@
           "fair_min_base_usd": 7.27,
           "iva_16_usd": 1.19,
           "igtf_if_usd": 0.25,
-          "ref_total_with_iva_bs": 10240.13
+          "ref_total_with_iva_bs": 9539.75
         }
       ]
     },
@@ -2635,7 +2635,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Verifica el código antes de canjearlo; no es reembolsable."
       ],
@@ -2653,7 +2653,7 @@
           "fair_min_base_usd": 1.06,
           "iva_16_usd": 0.16,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1413.66
+          "ref_total_with_iva_bs": 1316.97
         },
         {
           "label": "2 USD",
@@ -2662,7 +2662,7 @@
           "fair_min_base_usd": 2.13,
           "iva_16_usd": 0.33,
           "igtf_if_usd": 0.07,
-          "ref_total_with_iva_bs": 2862.96
+          "ref_total_with_iva_bs": 2667.15
         },
         {
           "label": "5 USD",
@@ -2671,7 +2671,7 @@
           "fair_min_base_usd": 5.3,
           "iva_16_usd": 0.83,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 7139.58
+          "ref_total_with_iva_bs": 6651.27
         },
         {
           "label": "10 USD",
@@ -2680,7 +2680,7 @@
           "fair_min_base_usd": 10.62,
           "iva_16_usd": 1.66,
           "igtf_if_usd": 0.37,
-          "ref_total_with_iva_bs": 14291.04
+          "ref_total_with_iva_bs": 13313.6
         },
         {
           "label": "20 USD",
@@ -2689,7 +2689,7 @@
           "fair_min_base_usd": 21.23,
           "iva_16_usd": 3.32,
           "igtf_if_usd": 0.74,
-          "ref_total_with_iva_bs": 28582.08
+          "ref_total_with_iva_bs": 26627.2
         },
         {
           "label": "50 USD",
@@ -2698,7 +2698,7 @@
           "fair_min_base_usd": 53.07,
           "iva_16_usd": 8.29,
           "igtf_if_usd": 1.85,
-          "ref_total_with_iva_bs": 71431.43
+          "ref_total_with_iva_bs": 66545.87
         },
         {
           "label": "100 USD",
@@ -2707,7 +2707,7 @@
           "fair_min_base_usd": 106.15,
           "iva_16_usd": 16.59,
           "igtf_if_usd": 3.69,
-          "ref_total_with_iva_bs": 142898.51
+          "ref_total_with_iva_bs": 133124.94
         }
       ]
     },
@@ -2717,7 +2717,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Exclusivo para la región de Colombia."
       ],
@@ -2736,7 +2736,7 @@
           "fair_min_base_usd": 4.67,
           "iva_16_usd": 0.73,
           "igtf_if_usd": 0.16,
-          "ref_total_with_iva_bs": 6296.14
+          "ref_total_with_iva_bs": 5865.51
         },
         {
           "label": "30.000 COP",
@@ -2745,7 +2745,7 @@
           "fair_min_base_usd": 9.33,
           "iva_16_usd": 1.46,
           "igtf_if_usd": 0.32,
-          "ref_total_with_iva_bs": 12568.51
+          "ref_total_with_iva_bs": 11708.89
         },
         {
           "label": "50.000 COP",
@@ -2754,7 +2754,7 @@
           "fair_min_base_usd": 15.49,
           "iva_16_usd": 2.42,
           "igtf_if_usd": 0.54,
-          "ref_total_with_iva_bs": 20860.4
+          "ref_total_with_iva_bs": 19433.65
         },
         {
           "label": "60.000 COP",
@@ -2763,7 +2763,7 @@
           "fair_min_base_usd": 18.58,
           "iva_16_usd": 2.9,
           "igtf_if_usd": 0.65,
-          "ref_total_with_iva_bs": 25006.35
+          "ref_total_with_iva_bs": 23296.03
         },
         {
           "label": "75.000 COP",
@@ -2772,7 +2772,7 @@
           "fair_min_base_usd": 23.13,
           "iva_16_usd": 3.61,
           "igtf_if_usd": 0.8,
-          "ref_total_with_iva_bs": 31124.29
+          "ref_total_with_iva_bs": 28995.54
         },
         {
           "label": "90.000 COP",
@@ -2781,7 +2781,7 @@
           "fair_min_base_usd": 27.75,
           "iva_16_usd": 4.34,
           "igtf_if_usd": 0.97,
-          "ref_total_with_iva_bs": 37349.15
+          "ref_total_with_iva_bs": 34794.65
         },
         {
           "label": "100.000 COP",
@@ -2790,7 +2790,7 @@
           "fair_min_base_usd": 30.7,
           "iva_16_usd": 4.8,
           "igtf_if_usd": 1.07,
-          "ref_total_with_iva_bs": 41328.78
+          "ref_total_with_iva_bs": 38502.09
         },
         {
           "label": "150.000 COP",
@@ -2799,7 +2799,7 @@
           "fair_min_base_usd": 45.76,
           "iva_16_usd": 7.15,
           "igtf_if_usd": 1.59,
-          "ref_total_with_iva_bs": 61595.21
+          "ref_total_with_iva_bs": 57382.4
         }
       ]
     },
@@ -2809,7 +2809,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Asegúrate de introducir correctamente tu ID en el juego al momento del canje."
       ],
@@ -2828,7 +2828,7 @@
           "fair_min_base_usd": 0.87,
           "iva_16_usd": 0.14,
           "igtf_if_usd": 0.03,
-          "ref_total_with_iva_bs": 1176.07
+          "ref_total_with_iva_bs": 1095.63
         },
         {
           "label": "310 Diamantes",
@@ -2837,7 +2837,7 @@
           "fair_min_base_usd": 2.52,
           "iva_16_usd": 0.39,
           "igtf_if_usd": 0.09,
-          "ref_total_with_iva_bs": 3385.66
+          "ref_total_with_iva_bs": 3154.1
         },
         {
           "label": "520 Diamantes",
@@ -2846,7 +2846,7 @@
           "fair_min_base_usd": 4.18,
           "iva_16_usd": 0.65,
           "igtf_if_usd": 0.15,
-          "ref_total_with_iva_bs": 5619.0
+          "ref_total_with_iva_bs": 5234.69
         },
         {
           "label": "1.060 Diamantes",
@@ -2855,7 +2855,7 @@
           "fair_min_base_usd": 7.75,
           "iva_16_usd": 1.21,
           "igtf_if_usd": 0.27,
-          "ref_total_with_iva_bs": 10430.2
+          "ref_total_with_iva_bs": 9716.83
         },
         {
           "label": "2.180 Diamantes",
@@ -2864,7 +2864,7 @@
           "fair_min_base_usd": 15.47,
           "iva_16_usd": 2.42,
           "igtf_if_usd": 0.54,
-          "ref_total_with_iva_bs": 20824.76
+          "ref_total_with_iva_bs": 19400.45
         },
         {
           "label": "5.600 Diamantes",
@@ -2873,7 +2873,7 @@
           "fair_min_base_usd": 39.01,
           "iva_16_usd": 6.1,
           "igtf_if_usd": 1.36,
-          "ref_total_with_iva_bs": 52507.39
+          "ref_total_with_iva_bs": 48916.14
         }
       ]
     },
@@ -2883,7 +2883,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "El país emisor de la tarjeta debe coincidir con la región configurada en tu cuenta Microsoft.",
         "Si tu cuenta está en Venezuela, Colombia o Argentina, dará error; primero debes cambiar la región a Estados Unidos."
@@ -2902,7 +2902,7 @@
           "fair_min_base_usd": 10.69,
           "iva_16_usd": 1.67,
           "igtf_if_usd": 0.37,
-          "ref_total_with_iva_bs": 14386.07
+          "ref_total_with_iva_bs": 13402.14
         },
         {
           "label": "15 USD",
@@ -2911,7 +2911,7 @@
           "fair_min_base_usd": 16.02,
           "iva_16_usd": 2.5,
           "igtf_if_usd": 0.56,
-          "ref_total_with_iva_bs": 21561.29
+          "ref_total_with_iva_bs": 20086.6
         },
         {
           "label": "20 USD",
@@ -2920,7 +2920,7 @@
           "fair_min_base_usd": 21.14,
           "iva_16_usd": 3.3,
           "igtf_if_usd": 0.74,
-          "ref_total_with_iva_bs": 28451.4
+          "ref_total_with_iva_bs": 26505.47
         },
         {
           "label": "25 USD",
@@ -2929,7 +2929,7 @@
           "fair_min_base_usd": 26.07,
           "iva_16_usd": 4.07,
           "igtf_if_usd": 0.91,
-          "ref_total_with_iva_bs": 35080.16
+          "ref_total_with_iva_bs": 32680.85
         },
         {
           "label": "50 USD",
@@ -2938,7 +2938,7 @@
           "fair_min_base_usd": 52.14,
           "iva_16_usd": 8.15,
           "igtf_if_usd": 1.81,
-          "ref_total_with_iva_bs": 70184.09
+          "ref_total_with_iva_bs": 65383.84
         }
       ]
     },
@@ -2948,7 +2948,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Bloqueada por región: solo válida para cuentas de PlayStation Store de EE. UU. (no funciona en cuentas de otros países).",
         "Los códigos caducan un año después de la fecha de compra."
@@ -2967,7 +2967,7 @@
           "fair_min_base_usd": 10.7,
           "iva_16_usd": 1.67,
           "igtf_if_usd": 0.37,
-          "ref_total_with_iva_bs": 14397.95
+          "ref_total_with_iva_bs": 13413.2
         },
         {
           "label": "25 USD",
@@ -2976,7 +2976,7 @@
           "fair_min_base_usd": 27.01,
           "iva_16_usd": 4.22,
           "igtf_if_usd": 0.94,
-          "ref_total_with_iva_bs": 36363.15
+          "ref_total_with_iva_bs": 33876.09
         },
         {
           "label": "50 USD",
@@ -2985,7 +2985,7 @@
           "fair_min_base_usd": 54.27,
           "iva_16_usd": 8.48,
           "igtf_if_usd": 1.89,
-          "ref_total_with_iva_bs": 73058.93
+          "ref_total_with_iva_bs": 68062.05
         },
         {
           "label": "100 USD",
@@ -2994,7 +2994,7 @@
           "fair_min_base_usd": 108.02,
           "iva_16_usd": 16.88,
           "igtf_if_usd": 3.76,
-          "ref_total_with_iva_bs": 145405.08
+          "ref_total_with_iva_bs": 135460.08
         },
         {
           "label": "200 USD",
@@ -3003,7 +3003,7 @@
           "fair_min_base_usd": 214.98,
           "iva_16_usd": 33.6,
           "igtf_if_usd": 7.48,
-          "ref_total_with_iva_bs": 289396.5
+          "ref_total_with_iva_bs": 269603.19
         }
       ]
     },
@@ -3013,7 +3013,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "diferida",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Entrega manual / diferida: fuera del horario de atención se entrega en las próximas horas hábiles."
       ],
@@ -3030,7 +3030,7 @@
           "fair_min_base_usd": 12.48,
           "iva_16_usd": 1.95,
           "igtf_if_usd": 0.43,
-          "ref_total_with_iva_bs": 16797.61
+          "ref_total_with_iva_bs": 15648.74
         },
         {
           "label": "20 USD",
@@ -3039,7 +3039,7 @@
           "fair_min_base_usd": 24.21,
           "iva_16_usd": 3.78,
           "igtf_if_usd": 0.84,
-          "ref_total_with_iva_bs": 32585.47
+          "ref_total_with_iva_bs": 30356.78
         },
         {
           "label": "30 USD",
@@ -3048,7 +3048,7 @@
           "fair_min_base_usd": 35.94,
           "iva_16_usd": 5.62,
           "igtf_if_usd": 1.25,
-          "ref_total_with_iva_bs": 48385.2
+          "ref_total_with_iva_bs": 45075.89
         },
         {
           "label": "50 USD",
@@ -3057,7 +3057,7 @@
           "fair_min_base_usd": 59.11,
           "iva_16_usd": 9.24,
           "igtf_if_usd": 2.06,
-          "ref_total_with_iva_bs": 79568.89
+          "ref_total_with_iva_bs": 74126.77
         }
       ]
     },
@@ -3067,7 +3067,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "diferida",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Entrega diferida.",
         "Código Global/Internacional válido únicamente para League of Legends (LOL) o Valorant (VP)."
@@ -3085,7 +3085,7 @@
           "fair_min_base_usd": 5.37,
           "iva_16_usd": 0.84,
           "igtf_if_usd": 0.19,
-          "ref_total_with_iva_bs": 7234.62
+          "ref_total_with_iva_bs": 6739.8
         },
         {
           "label": "10 USD",
@@ -3094,7 +3094,7 @@
           "fair_min_base_usd": 10.64,
           "iva_16_usd": 1.66,
           "igtf_if_usd": 0.37,
-          "ref_total_with_iva_bs": 14314.8
+          "ref_total_with_iva_bs": 13335.74
         },
         {
           "label": "15 USD",
@@ -3103,7 +3103,7 @@
           "fair_min_base_usd": 16.01,
           "iva_16_usd": 2.5,
           "igtf_if_usd": 0.56,
-          "ref_total_with_iva_bs": 21549.41
+          "ref_total_with_iva_bs": 20075.54
         },
         {
           "label": "50 USD",
@@ -3112,7 +3112,7 @@
           "fair_min_base_usd": 53.1,
           "iva_16_usd": 8.3,
           "igtf_if_usd": 1.85,
-          "ref_total_with_iva_bs": 71490.83
+          "ref_total_with_iva_bs": 66601.21
         }
       ]
     },
@@ -3122,7 +3122,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Guarda el código de forma segura; no es reembolsable una vez canjeado."
       ],
@@ -3140,7 +3140,7 @@
           "fair_min_base_usd": 5.48,
           "iva_16_usd": 0.86,
           "igtf_if_usd": 0.19,
-          "ref_total_with_iva_bs": 7389.05
+          "ref_total_with_iva_bs": 6883.67
         },
         {
           "label": "PIN 10 USD",
@@ -3149,7 +3149,7 @@
           "fair_min_base_usd": 10.75,
           "iva_16_usd": 1.68,
           "igtf_if_usd": 0.37,
-          "ref_total_with_iva_bs": 14481.11
+          "ref_total_with_iva_bs": 13490.67
         },
         {
           "label": "PIN 15 USD",
@@ -3158,7 +3158,7 @@
           "fair_min_base_usd": 16.55,
           "iva_16_usd": 2.59,
           "igtf_if_usd": 0.58,
-          "ref_total_with_iva_bs": 22285.94
+          "ref_total_with_iva_bs": 20761.69
         },
         {
           "label": "PIN 20 USD",
@@ -3167,7 +3167,7 @@
           "fair_min_base_usd": 22.06,
           "iva_16_usd": 3.45,
           "igtf_if_usd": 0.77,
-          "ref_total_with_iva_bs": 29698.75
+          "ref_total_with_iva_bs": 27667.5
         }
       ]
     },
@@ -3177,7 +3177,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Guarda el código de forma segura; no es reembolsable una vez canjeado."
       ],
@@ -3195,7 +3195,7 @@
           "fair_min_base_usd": 0.65,
           "iva_16_usd": 0.1,
           "igtf_if_usd": 0.02,
-          "ref_total_with_iva_bs": 879.08
+          "ref_total_with_iva_bs": 818.96
         },
         {
           "label": "100 Robux",
@@ -3204,7 +3204,7 @@
           "fair_min_base_usd": 1.22,
           "iva_16_usd": 0.19,
           "igtf_if_usd": 0.04,
-          "ref_total_with_iva_bs": 1639.37
+          "ref_total_with_iva_bs": 1527.25
         },
         {
           "label": "300 Robux",
@@ -3213,7 +3213,7 @@
           "fair_min_base_usd": 3.57,
           "iva_16_usd": 0.56,
           "igtf_if_usd": 0.12,
-          "ref_total_with_iva_bs": 4811.2
+          "ref_total_with_iva_bs": 4482.14
         },
         {
           "label": "500 Robux",
@@ -3222,7 +3222,7 @@
           "fair_min_base_usd": 5.53,
           "iva_16_usd": 0.86,
           "igtf_if_usd": 0.19,
-          "ref_total_with_iva_bs": 7436.57
+          "ref_total_with_iva_bs": 6927.94
         },
         {
           "label": "800 Robux",
@@ -3231,7 +3231,7 @@
           "fair_min_base_usd": 10.36,
           "iva_16_usd": 1.62,
           "igtf_if_usd": 0.36,
-          "ref_total_with_iva_bs": 13946.53
+          "ref_total_with_iva_bs": 12992.66
         },
         {
           "label": "1.000 Robux",
@@ -3240,7 +3240,7 @@
           "fair_min_base_usd": 11.35,
           "iva_16_usd": 1.77,
           "igtf_if_usd": 0.39,
-          "ref_total_with_iva_bs": 15277.04
+          "ref_total_with_iva_bs": 14232.16
         }
       ]
     },
@@ -3250,7 +3250,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "diferida",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "No disponible en la edición Java del juego.",
         "Código no reemplazable ni reembolsable; una vez canjeado se vincula a tu cuenta de Xbox Live.",
@@ -3266,11 +3266,11 @@
         {
           "label": "1.720 Minecoins",
           "cost_usd": 7.27,
-          "base_price_usd": 8.0,
+          "base_price_usd": 8,
           "fair_min_base_usd": 8.19,
           "iva_16_usd": 1.28,
           "igtf_if_usd": 0.28,
-          "ref_total_with_iva_bs": 11024.18
+          "ref_total_with_iva_bs": 10270.18
         },
         {
           "label": "3.500 Minecoins",
@@ -3279,7 +3279,7 @@
           "fair_min_base_usd": 16.59,
           "iva_16_usd": 2.59,
           "igtf_if_usd": 0.58,
-          "ref_total_with_iva_bs": 22321.58
+          "ref_total_with_iva_bs": 20794.89
         }
       ]
     },
@@ -3289,7 +3289,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "manual",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Entrega manual: fuera del horario de atención se procesa en las próximas horas hábiles."
       ],
@@ -3306,7 +3306,7 @@
           "fair_min_base_usd": 5.66,
           "iva_16_usd": 0.88,
           "igtf_if_usd": 0.2,
-          "ref_total_with_iva_bs": 7614.76
+          "ref_total_with_iva_bs": 7093.95
         },
         {
           "label": "20 USD",
@@ -3315,7 +3315,7 @@
           "fair_min_base_usd": 22.14,
           "iva_16_usd": 3.46,
           "igtf_if_usd": 0.77,
-          "ref_total_with_iva_bs": 29805.67
+          "ref_total_with_iva_bs": 27767.1
         },
         {
           "label": "50 USD",
@@ -3324,7 +3324,7 @@
           "fair_min_base_usd": 55.1,
           "iva_16_usd": 8.61,
           "igtf_if_usd": 1.92,
-          "ref_total_with_iva_bs": 74163.72
+          "ref_total_with_iva_bs": 69091.28
         }
       ]
     },
@@ -3334,7 +3334,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "manual",
-      "markup_pct": 10.0,
+      "markup_pct": 10,
       "warnings": [
         "Entrega manual.",
         "Verifica la edición seleccionada (Estándar o Ultimate Edition)."
@@ -3352,7 +3352,7 @@
           "fair_min_base_usd": 78.73,
           "iva_16_usd": 12.31,
           "igtf_if_usd": 2.74,
-          "ref_total_with_iva_bs": 105988.9
+          "ref_total_with_iva_bs": 98739.77
         },
         {
           "label": "Ultimate Edition",
@@ -3361,7 +3361,7 @@
           "fair_min_base_usd": 99.77,
           "iva_16_usd": 15.59,
           "igtf_if_usd": 3.47,
-          "ref_total_with_iva_bs": 134297.75
+          "ref_total_with_iva_bs": 125112.43
         }
       ]
     },
@@ -3371,7 +3371,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Verifica la región de tu cuenta Amazon (USD)."
       ],
@@ -3389,7 +3389,7 @@
           "fair_min_base_usd": 11.31,
           "iva_16_usd": 1.8,
           "igtf_if_usd": 0.39,
-          "ref_total_with_iva_bs": 15490.87
+          "ref_total_with_iva_bs": 14431.37
         },
         {
           "label": "15 USD",
@@ -3398,7 +3398,7 @@
           "fair_min_base_usd": 18.26,
           "iva_16_usd": 2.91,
           "igtf_if_usd": 0.64,
-          "ref_total_with_iva_bs": 25041.99
+          "ref_total_with_iva_bs": 23329.24
         },
         {
           "label": "20 USD",
@@ -3407,16 +3407,16 @@
           "fair_min_base_usd": 23.98,
           "iva_16_usd": 3.82,
           "igtf_if_usd": 0.83,
-          "ref_total_with_iva_bs": 32882.46
+          "ref_total_with_iva_bs": 30633.46
         },
         {
           "label": "50 USD",
           "cost_usd": 50.2,
           "base_price_usd": 56.22,
           "fair_min_base_usd": 56.53,
-          "iva_16_usd": 9.0,
+          "iva_16_usd": 9,
           "igtf_if_usd": 1.97,
-          "ref_total_with_iva_bs": 77478.1
+          "ref_total_with_iva_bs": 72178.97
         },
         {
           "label": "100 USD",
@@ -3425,7 +3425,7 @@
           "fair_min_base_usd": 113.04,
           "iva_16_usd": 17.99,
           "igtf_if_usd": 3.93,
-          "ref_total_with_iva_bs": 154944.32
+          "ref_total_with_iva_bs": 144346.88
         }
       ]
     },
@@ -3435,7 +3435,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Válida para suscripciones según disponibilidad de la cuenta OpenAI."
       ],
@@ -3451,7 +3451,7 @@
           "fair_min_base_usd": 16.91,
           "iva_16_usd": 2.69,
           "igtf_if_usd": 0.59,
-          "ref_total_with_iva_bs": 23176.9
+          "ref_total_with_iva_bs": 21591.72
         },
         {
           "label": "25 USD",
@@ -3460,7 +3460,7 @@
           "fair_min_base_usd": 28.18,
           "iva_16_usd": 4.48,
           "igtf_if_usd": 0.98,
-          "ref_total_with_iva_bs": 38620.25
+          "ref_total_with_iva_bs": 35978.82
         },
         {
           "label": "50 USD",
@@ -3469,7 +3469,7 @@
           "fair_min_base_usd": 56.34,
           "iva_16_usd": 8.96,
           "igtf_if_usd": 1.96,
-          "ref_total_with_iva_bs": 77204.87
+          "ref_total_with_iva_bs": 71924.43
         }
       ]
     },
@@ -3479,7 +3479,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Verifica que el plan coincida con Nitro Classic o Nitro estándar."
       ],
@@ -3495,7 +3495,7 @@
           "fair_min_base_usd": 5.2,
           "iva_16_usd": 0.83,
           "igtf_if_usd": 0.18,
-          "ref_total_with_iva_bs": 7127.7
+          "ref_total_with_iva_bs": 6640.2
         },
         {
           "label": "1 Mes Discord Nitro",
@@ -3504,7 +3504,7 @@
           "fair_min_base_usd": 10.39,
           "iva_16_usd": 1.65,
           "igtf_if_usd": 0.36,
-          "ref_total_with_iva_bs": 14243.52
+          "ref_total_with_iva_bs": 13269.33
         },
         {
           "label": "12 Meses Discord Nitro",
@@ -3513,7 +3513,7 @@
           "fair_min_base_usd": 104.02,
           "iva_16_usd": 16.56,
           "igtf_if_usd": 3.62,
-          "ref_total_with_iva_bs": 142589.64
+          "ref_total_with_iva_bs": 132837.2
         }
       ]
     },
@@ -3523,7 +3523,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "manual",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Entrega manual.",
         "Precio referencial varía entre portada y ficha (se incluyen ambos)."
@@ -3538,10 +3538,10 @@
           "label": "Licencia (precio portada)",
           "cost_usd": 16.87,
           "base_price_usd": 18.89,
-          "fair_min_base_usd": 19.0,
+          "fair_min_base_usd": 19,
           "iva_16_usd": 3.02,
           "igtf_if_usd": 0.66,
-          "ref_total_with_iva_bs": 26027.98
+          "ref_total_with_iva_bs": 24247.8
         },
         {
           "label": "Licencia (precio ficha)",
@@ -3550,7 +3550,7 @@
           "fair_min_base_usd": 19.26,
           "iva_16_usd": 3.06,
           "igtf_if_usd": 0.67,
-          "ref_total_with_iva_bs": 26384.37
+          "ref_total_with_iva_bs": 24579.81
         }
       ]
     },
@@ -3560,7 +3560,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Licencia digital para Windows 10 PRO."
       ],
@@ -3577,7 +3577,7 @@
           "fair_min_base_usd": 8.45,
           "iva_16_usd": 1.34,
           "igtf_if_usd": 0.29,
-          "ref_total_with_iva_bs": 11570.63
+          "ref_total_with_iva_bs": 10779.26
         }
       ]
     },
@@ -3587,7 +3587,7 @@
       "input_type": "pin_code",
       "fields_required": [],
       "delivery_type": "inmediata",
-      "markup_pct": 12.0,
+      "markup_pct": 12,
       "warnings": [
         "Licencia digital para Windows 11 PRO."
       ],
@@ -3604,7 +3604,7 @@
           "fair_min_base_usd": 8.45,
           "iva_16_usd": 1.34,
           "igtf_if_usd": 0.29,
-          "ref_total_with_iva_bs": 11570.63
+          "ref_total_with_iva_bs": 10779.26
         }
       ]
     }
