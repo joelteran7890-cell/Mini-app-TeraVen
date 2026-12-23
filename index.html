@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TeraVen · Recargas y Saldo Digital en Venezuela</title>
-  <link rel="icon" type="image/jpeg" href="/assets/images/teraven_logo_emblem_1798019800113.jpg" />
-  <meta name="description" content="TeraVen: plataforma venezolana de recargas, streaming, videojuegos, exchange USDT y gift cards con tasa en vivo y verificación real en servidor." />
+  <link rel="icon" type="image/svg+xml" href="/assets/images/teraven_isotipo.svg" />
+  <link rel="apple-touch-icon" href="/assets/images/teraven_logo_emblem_1798019800113.jpg" />
+  <meta name="theme-color" content="#070B11" />
+  <meta name="description" content="TeraVen: plataforma venezolana de recargas, streaming, videojuegos, exchange USDT y gift cards con tasa en vivo y verificación real." />
   <meta property="og:title" content="TeraVen · Recargas y Saldo Digital en Venezuela" />
   <meta property="og:description" content="Plataforma venezolana de recargas, streaming, videojuegos, exchange USDT y gift cards con tasa en vivo y verificación real." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +28,10 @@
       --text-soft: #C7D0DC;
       --muted: #93A1B3;
       --gold: #E5B54F;
+      --gold-hi: #F6D57A;
+      --gold-hover: #F0C461;
+      --gold-deep: #B88322;
+      --gold-grad: linear-gradient(135deg, #F6D57A 0%, #E5B54F 52%, #B88322 100%);
       --gold-soft: rgba(229, 181, 79, 0.16);
       --emerald: #10B981;
       --emerald-soft: rgba(16, 185, 129, 0.15);
@@ -138,6 +144,8 @@
       z-index: 1;
       pointer-events: none;
       background:
+        radial-gradient(circle at 14% 10%, rgba(229, 181, 79, 0.10), transparent 36%),
+        radial-gradient(circle at 86% 24%, rgba(16, 185, 129, 0.06), transparent 32%),
         linear-gradient(180deg, rgba(7, 11, 17, 0.72) 0%, rgba(7, 11, 17, 0.14) 32%, rgba(7, 11, 17, 0.45) 62%, rgba(7, 11, 17, 0.94) 100%),
         linear-gradient(90deg, rgba(7, 11, 17, 0.72) 0%, rgba(7, 11, 17, 0.18) 52%, rgba(7, 11, 17, 0.36) 100%);
     }
@@ -181,13 +189,42 @@
       padding: 0 4px 0 0;
     }
 
-    .brand-emblem {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      object-fit: cover;
+    .brand-emblem-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
       border: 1px solid rgba(229, 181, 79, 0.45);
-      background: #0A0F1A;
+      box-shadow: 0 0 18px rgba(229, 181, 79, 0.12);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-emblem-badge svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .brand-wordmark .ven-accent {
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-swatches {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .brand-swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       flex-shrink: 0;
     }
 
@@ -2944,8 +2981,21 @@
     <!-- Top Bar (3-zone contract) -->
     <header class="topbar">
       <button class="brand-wordmark" onclick="goHome()" aria-label="TeraVen Inicio">
-        <img class="brand-emblem" src="/assets/images/teraven_logo_emblem_1798019800113.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
-        <span>TeraVen</span>
+        <span class="brand-emblem-badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="tvTopGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F6D57A"/>
+                <stop offset="52%" stop-color="#E5B54F"/>
+                <stop offset="100%" stop-color="#B88322"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 18 H88 L79 34 H58 V86 L42 76 V34 H21 L12 18 Z" fill="url(#tvTopGold)"/>
+            <path d="M24 40 H36 V78 L24 68 V40 Z" fill="url(#tvTopGold)" opacity="0.82"/>
+            <path d="M64 40 H76 L67 56 H64 V40 Z" fill="url(#tvTopGold)" opacity="0.92"/>
+          </svg>
+        </span>
+        <span>Tera<span class="ven-accent">Ven</span></span>
       </button>
       <nav class="topbar-nav" aria-label="Categorías principales">
         <button class="topbar-link active" data-nav="HOME" onclick="goHome()">Inicio</button>
@@ -5239,10 +5289,23 @@
           <img class="brand-bg" src="/assets/images/teraven_security_banner_1798019801562.jpg" alt="Superficie arquitectónica dorada de TeraVen" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
           <div class="brand-hero-scrim">
             <div class="brand-lockup">
-              <img src="/assets/images/teraven_logo_emblem_1798019800113.jpg" alt="Emblema TeraVen" referrerpolicy="no-referrer" />
+              <div style="width:48px;height:48px;border-radius:14px;background:#0E1520;border:1.5px solid rgba(229,181,79,0.55);display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 24px rgba(229,181,79,0.18)">
+                <svg viewBox="0 0 100 100" style="width:32px;height:32px" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="tvSheetGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#F6D57A"/>
+                      <stop offset="52%" stop-color="#E5B54F"/>
+                      <stop offset="100%" stop-color="#B88322"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M12 18 H88 L79 34 H58 V86 L42 76 V34 H21 L12 18 Z" fill="url(#tvSheetGold)"/>
+                  <path d="M24 40 H36 V78 L24 68 V40 Z" fill="url(#tvSheetGold)" opacity="0.82"/>
+                  <path d="M64 40 H76 L67 56 H64 V40 Z" fill="url(#tvSheetGold)" opacity="0.92"/>
+                </svg>
+              </div>
               <div>
-                <h3>TeraVen</h3>
-                <p>Recargas y saldo digital en Venezuela</p>
+                <h3>Tera<span style="color:#E5B54F">Ven</span></h3>
+                <p style="letter-spacing:0.12em;text-transform:uppercase;font-size:10px;color:#E5B54F;font-weight:600">Recargas &amp; Saldo Digital</p>
               </div>
             </div>
           </div>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="tvGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D57A"/>
+      <stop offset="52%" stop-color="#E5B54F"/>
+      <stop offset="100%" stop-color="#B88322"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#070B11"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="#0E1520" stroke="url(#tvGoldGrad)" stroke-width="10"/>
+  <g stroke="#E5B54F" stroke-width="2.5" opacity="0.28" fill="none">
+    <path d="M22 170 H110 L135 195"/><circle cx="139" cy="199" r="5" fill="#E5B54F"/>
+    <path d="M490 170 H400 L375 195"/><circle cx="371" cy="199" r="5" fill="#E5B54F"/>
+    <path d="M22 335 H120 L150 305"/><circle cx="154" cy="301" r="5" fill="#E5B54F"/>
+    <path d="M490 335 H390 L360 305"/><circle cx="356" cy="301" r="5" fill="#E5B54F"/>
+  </g>
+  <g transform="translate(106, 98) scale(3)">
+    <path d="M12 18 H88 L79 34 H58 V86 L42 76 V34 H21 L12 18 Z" fill="url(#tvGoldGrad)"/>
+    <path d="M24 40 H36 V78 L24 68 V40 Z" fill="url(#tvGoldGrad)" opacity="0.82"/>
+    <path d="M64 40 H76 L67 56 H64 V40 Z" fill="url(#tvGoldGrad)" opacity="0.92"/>
+  </g>
+</svg>

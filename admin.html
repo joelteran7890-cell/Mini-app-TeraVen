@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Panel Admin — TeraVen</title>
-  <link rel="icon" type="image/jpeg" href="/assets/images/teraven_logo_emblem_1798019800113.jpg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/images/teraven_isotipo.svg" />
+  <meta name="theme-color" content="#070B11" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070A11;
-      --surface: #101622;
-      --surface-2: #172032;
-      --border: rgba(255, 255, 255, 0.1);
+      --bg: #070B11;
+      --surface: #0E1520;
+      --surface-2: #131C2A;
+      --border: rgba(255, 255, 255, 0.11);
       --text: #F4F6F9;
-      --muted: #98A4B8;
+      --muted: #93A1B3;
       --gold: #E5B54F;
-      --gold-soft: rgba(229, 181, 79, 0.14);
+      --gold-soft: rgba(229, 181, 79, 0.15);
       --green: #10B981;
       --green-soft: rgba(16, 185, 129, 0.14);
       --red: #EF4444;
@@ -32,9 +33,13 @@
     html, body {
       max-width: 100%;
       overflow-x: hidden;
-      background: radial-gradient(circle at top, #121D30 0%, var(--bg) 52%);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(229, 181, 79, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.05), transparent 32%);
+      background-attachment: fixed;
       color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
     }
 
@@ -44,7 +49,7 @@
       padding: 16px;
     }
 
-    .tabular { font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; font-family: 'IBM Plex Mono', monospace; }
 
     header {
       display: flex;
@@ -57,13 +62,16 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-mark {
-      width: 36px; height: 36px; border-radius: 10px;
-      object-fit: cover;
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center;
       border: 1px solid rgba(229, 181, 79, 0.45);
-      background: #0A0F1A;
+      background: var(--surface);
+      box-shadow: 0 0 18px rgba(229, 181, 79, 0.12);
       flex: 0 0 auto;
     }
+    .brand-mark svg { width: 24px; height: 24px; display: block; }
     .brand h1 { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 800; line-height: 1.1; }
+    .brand h1 span { color: var(--gold); }
     .brand p { font-size: 11px; color: var(--muted); }
 
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -386,10 +394,17 @@
   <div class="wrap">
     <div id="login-view" class="card login-box">
       <div class="brand" style="margin-bottom:14px">
-        <img class="brand-mark" src="/assets/images/teraven_logo_emblem_1798019800113.jpg" alt="TeraVen" referrerpolicy="no-referrer" />
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="admLoginGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F6D57A"/><stop offset="52%" stop-color="#E5B54F"/><stop offset="100%" stop-color="#B88322"/></linearGradient></defs>
+            <path d="M12 18 H88 L79 34 H58 V86 L42 76 V34 H21 L12 18 Z" fill="url(#admLoginGold)"/>
+            <path d="M24 40 H36 V78 L24 68 V40 Z" fill="url(#admLoginGold)" opacity="0.82"/>
+            <path d="M64 40 H76 L67 56 H64 V40 Z" fill="url(#admLoginGold)" opacity="0.92"/>
+          </svg>
+        </div>
         <div>
-          <h1>Panel Admin</h1>
-          <p>TeraVen · Venezuela</p>
+          <h1>Tera<span>Ven</span> Admin</h1>
+          <p>Panel privado · Venezuela</p>
         </div>
       </div>
       <form id="login-form">
@@ -408,9 +423,16 @@
     <div id="app-view" class="hidden">
       <header>
         <div class="brand">
-          <img class="brand-mark" src="/assets/images/teraven_logo_emblem_1798019800113.jpg" alt="TeraVen" referrerpolicy="no-referrer" />
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="admHdrGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F6D57A"/><stop offset="52%" stop-color="#E5B54F"/><stop offset="100%" stop-color="#B88322"/></linearGradient></defs>
+              <path d="M12 18 H88 L79 34 H58 V86 L42 76 V34 H21 L12 18 Z" fill="url(#admHdrGold)"/>
+              <path d="M24 40 H36 V78 L24 68 V40 Z" fill="url(#admHdrGold)" opacity="0.82"/>
+              <path d="M64 40 H76 L67 56 H64 V40 Z" fill="url(#admHdrGold)" opacity="0.92"/>
+            </svg>
+          </div>
           <div>
-            <h1>TeraVen Admin</h1>
+            <h1>Tera<span>Ven</span> Admin</h1>
             <p id="bot-status-txt">Cargando estado...</p>
           </div>
         </div>

@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeraVen · Portafolio de Identidad Visual</title>
+  <!-- Tipografías Oficiales TeraVen -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tvBg: '#070B11',
+            tvElevated: '#0E1520',
+            tvSurface: '#131C2A',
+            tvGold: '#E5B54F',
+            tvGoldHover: '#F0C461',
+            tvEmerald: '#10B981',
+            tvText: '#F4F6F9',
+            tvSoft: '#C7D0DC',
+            tvMuted: '#93A1B3',
+            tvBorder: 'rgba(255,255,255,0.11)',
+          },
+          fontFamily: {
+            display: ['Outfit', 'system-ui', 'sans-serif'],
+            body: ['DM Sans', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #070B11;
+      --bg-elevated: #0E1520;
+      --surface: #131C2A;
+      --gold: #E5B54F;
+      --emerald: #10B981;
+      --text: #F4F6F9;
+      --muted: #93A1B3;
+      --border: rgba(255, 255, 255, 0.11);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(229, 181, 79, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.05), transparent 32%);
+      background-attachment: fixed;
+    }
+
+    .glass-card {
+      background: rgba(14, 21, 32, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .asset-preview-bg {
+      background-color: #0B1018;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.03) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.03) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070B11; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    @media print {
+      body { background: #070B11 !important; color: #F4F6F9 !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-tvGold selection:text-tvBg">
+
+  <!-- Header Sticky -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-tvBg/85 backdrop-blur-xl no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Inline Isotipo TeraVen -->
+        <div class="w-9 h-9 rounded-xl bg-tvElevated border border-tvGold/40 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 64" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="hdrGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F6D57A"/>
+                <stop offset="55%" stop-color="#E5B54F"/>
+                <stop offset="100%" stop-color="#B88322"/>
+              </linearGradient>
+            </defs>
+            <path d="M10 14H54L49 23H36V52L27 46V23H15L10 14Z" fill="url(#hdrGold)"/>
+            <path d="M16 26H24V48L16 42V26Z" fill="url(#hdrGold)" opacity="0.82"/>
+            <path d="M39 26H47L42 35H39V26Z" fill="url(#hdrGold)" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display font-extrabold text-lg leading-none tracking-tight text-tvText truncate">
+            TeraVen <span class="text-tvGold font-semibold text-sm hidden sm:inline">· Repositorio de Marca</span>
+          </h1>
+          <p class="text-[11px] text-tvMuted mt-0.5 truncate">Identidad Visual · Listo para uso inmediato</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="downloadAllColorTokens('css')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-tvSoft transition">
+          <svg class="w-3.5 h-3.5 text-tvGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Tokens CSS
+        </button>
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-tvGold hover:bg-tvGoldHover text-tvBg transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+          Exportar PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+
+    <!-- Hero Title Banner -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10 relative overflow-hidden">
+      <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-tvGold/10 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tvGold/15 border border-tvGold/35 text-tvGold text-xs font-semibold mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-tvGold"></span>
+            Manual Oficial &amp; Archivos Descargables · v1.0
+          </div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+            <span class="text-tvGold">TERAVEN</span> · Portafolio de Identidad Visual
+          </h2>
+          <p class="text-tvSoft text-sm sm:text-base mt-3 leading-relaxed">
+            Recursos y archivos finales organizados en 4 carpetas para <strong class="text-white">redes sociales, publicidad y mercadeo</strong>. Haz clic en cualquier pieza para previsualizarla o descárgala al instante en <span class="font-mono text-tvGold text-xs">.SVG</span> y <span class="font-mono text-tvGold text-xs">.PNG</span> en su resolución exacta.
+          </p>
+        </div>
+
+        <!-- Quick Search & Stats -->
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-80 shrink-0 no-print">
+          <div class="relative">
+            <svg class="w-4 h-4 text-tvMuted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="text" placeholder="Buscar archivo (logo, story, banner...)" oninput="filterAssets()" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-tvBg/80 border border-white/15 text-sm text-tvText placeholder:text-tvMuted focus:outline-none focus:border-tvGold transition" />
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-2">
+              <div class="font-mono font-semibold text-base text-tvGold tabular">4</div>
+              <div class="text-[10px] text-tvMuted uppercase tracking-wider">Carpetas</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-2">
+              <div id="totalFilesCount" class="font-mono font-semibold text-base text-tvText tabular">19</div>
+              <div class="text-[10px] text-tvMuted uppercase tracking-wider">Archivos</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-2">
+              <div class="font-mono font-semibold text-base text-tvEmerald tabular">SVG/PNG</div>
+              <div class="text-[10px] text-tvMuted uppercase tracking-wider">Formatos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Folder Navigation Pills -->
+      <nav class="relative z-10 flex flex-wrap items-center gap-2 mt-7 pt-6 border-t border-white/10 no-print" aria-label="Filtros de carpeta">
+        <button data-folder-filter="ALL" onclick="setFolderFilter('ALL')" class="folder-pill active px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-tvGold text-tvBg border-tvGold">
+          Todas las carpetas
+        </button>
+        <button data-folder-filter="01" onclick="setFolderFilter('01')" class="folder-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-white/5 text-tvSoft border-white/10 hover:border-tvGold/50">
+          01 · Logos y Símbolos
+        </button>
+        <button data-folder-filter="02" onclick="setFolderFilter('02')" class="folder-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-white/5 text-tvSoft border-white/10 hover:border-tvGold/50">
+          02 · Redes Sociales
+        </button>
+        <button data-folder-filter="03" onclick="setFolderFilter('03')" class="folder-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-white/5 text-tvSoft border-white/10 hover:border-tvGold/50">
+          03 · Publicidad y Mercadeo
+        </button>
+        <button data-folder-filter="04" onclick="setFolderFilter('04')" class="folder-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-white/5 text-tvSoft border-white/10 hover:border-tvGold/50">
+          04 · Manual y Recursos
+        </button>
+      </nav>
+    </section>
+
+    <!-- Dynamic Folder Sections Container -->
+    <div id="portfolioContainer" class="space-y-8"></div>
+
+    <!-- Footer -->
+    <footer class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-tvMuted">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-tvEmerald"></span>
+        <span><strong class="text-tvText">TeraVen</strong> · Repositorio de Marca Oficial · Bot: <span class="font-mono text-tvGold">@Rcarvene_app_bot</span></span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px]">
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">.SVG</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">.PNG</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">.CSS</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">.JSON</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">.PDF</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal Previsualización -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md no-print" onclick="closePreviewModal(event)">
+    <div class="glass-card rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-white/15 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h3 id="modalTitle" class="font-display font-bold text-lg text-tvText truncate">Archivo</h3>
+          <p id="modalMeta" class="font-mono text-xs text-tvGold truncate">1080 × 1080 px</p>
+        </div>
+        <button onclick="closePreviewModal()" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-tvSoft shrink-0 transition" aria-label="Cerrar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalPreviewBody" class="flex-1 overflow-auto p-6 flex items-center justify-center asset-preview-bg min-h-[280px]"></div>
+      <div id="modalFooter" class="px-6 py-4 border-t border-white/10 bg-tvBg/70 flex flex-wrap items-center justify-between gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 px-4 py-3 rounded-2xl bg-tvElevated border border-tvGold/50 shadow-2xl flex items-center gap-2.5 text-sm font-medium text-tvText no-print">
+    <span class="w-2 h-2 rounded-full bg-tvEmerald"></span>
+    <span id="toastText">Listo</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PALETA OFICIAL Y RECURSOS VECTORIALES (SVG GENERATORS)
+       ========================================================================= */
+    const BRAND_COLORS = [
+      { name: 'Oro TeraVen', hex: '#E5B54F', rgb: '229, 181, 79', role: 'Acento principal, logos, CTAs y tasas' },
+      { name: 'Azul Nocturno', hex: '#070B11', rgb: '7, 11, 17', role: 'Fondo principal de la app y piezas' },
+      { name: 'Superficie Elevada', hex: '#0E1520', rgb: '14, 21, 32', role: 'Tarjetas, paneles y contenedores' },
+      { name: 'Acento Operativo', hex: '#10B981', rgb: '16, 185, 129', role: 'Estados de éxito, USDT y verificación' },
+      { name: 'Blanco Suave', hex: '#F4F6F9', rgb: '244, 246, 249', role: 'Titulares y texto de alto contraste' },
+      { name: 'Gris Técnico', hex: '#93A1B3', rgb: '147, 161, 179', role: 'Subtítulos, metadatos e íconos' },
+    ];
+
+    const TYPOGRAPHY = [
+      { family: 'Outfit', role: 'Display / Títulos / Wordmark', weights: '500, 600, 700, 800', sample: 'TERAVEN · Recargas Digitales', class: 'font-display font-extrabold' },
+      { family: 'DM Sans', role: 'Cuerpo de texto / Menús / UI', weights: '400, 500, 600, 700', sample: 'Plataforma venezolana de recargas, streaming, videojuegos y USDT.', class: 'font-body font-medium' },
+      { family: 'IBM Plex Mono', role: 'Tabular / Tasas de cambio & Códigos', weights: '500, 600', sample: '1 USD = Bs. 58,40 · RV-482910', class: 'font-mono font-semibold tabular text-tvGold' },
+    ];
+
+    // Helper: Reusable TeraVen Isotype SVG path markup
+    function isotipoPaths(fill = 'url(#tvGoldGrad)') {
+      return `
+        <path d="M12 18 H88 L79 34 H58 V86 L42 76 V34 H21 L12 18 Z" fill="${fill}" />
+        <path d="M24 40 H36 V78 L24 68 V40 Z" fill="${fill}" opacity="0.82" />
+        <path d="M64 40 H76 L67 56 H64 V40 Z" fill="${fill}" opacity="0.92" />
+      `;
+    }
+
+    function goldDefs(id = 'tvGoldGrad') {
+      return `
+        <defs>
+          <linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F6D57A"/>
+            <stop offset="52%" stop-color="#E5B54F"/>
+            <stop offset="100%" stop-color="#B88322"/>
+          </linearGradient>
+        </defs>
+      `;
+    }
+
+    // SVG Asset Definitions across the 4 official folders
+    const FOLDERS = [
+      {
+        id: '01',
+        title: 'CARPETA 01: LOGOS Y SÍMBOLOS',
+        subtitle: 'BRANDMARKS · Versiones vectoriales listas para imprenta y digital',
+        assets: [
+          {
+            id: 'logo-principal',
+            name: 'teraven_logo_principal_color',
+            desc: 'Logotipo principal oro sobre azul nocturno.',
+            w: 1200, h: 420,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+              ${goldDefs('g1')}
+              <rect width="1200" height="420" rx="32" fill="#070B11"/>
+              <g transform="translate(150, 95) scale(2.25)">${isotipoPaths('url(#g1)')}</g>
+              <text x="415" y="230" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="148" fill="url(#g1)" letter-spacing="-3">TeraVen</text>
+              <text x="422" y="290" font-family="DM Sans, Arial, sans-serif" font-weight="600" font-size="33" fill="#E5B54F" letter-spacing="5.5">RECARGAS &amp; SALDO DIGITAL</text>
+            </svg>`
+          },
+          {
+            id: 'logo-blanco',
+            name: 'teraven_logo_positivo_blanco',
+            desc: 'Versión monocromática positiva (blanco puro).',
+            w: 1200, h: 420,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+              <rect width="1200" height="420" rx="32" fill="#070B11"/>
+              <g transform="translate(150, 95) scale(2.25)">${isotipoPaths('#FFFFFF')}</g>
+              <text x="415" y="230" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="148" fill="#FFFFFF" letter-spacing="-3">TeraVen</text>
+              <text x="422" y="290" font-family="DM Sans, Arial, sans-serif" font-weight="600" font-size="33" fill="#C7D0DC" letter-spacing="5.5">RECARGAS &amp; SALDO DIGITAL</text>
+            </svg>`
+          },
+          {
+            id: 'isotipo-emblema',
+            name: 'teraven_isotipo_emblema_oro',
+            desc: 'Emblema oficial de app con circuitos dorados (512×512).',
+            w: 512, h: 512,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+              ${goldDefs('g3')}
+              <rect width="512" height="512" rx="112" fill="#070B11"/>
+              <rect x="20" y="20" width="472" height="472" rx="96" fill="#0E1520" stroke="url(#g3)" stroke-width="10"/>
+              <g stroke="#E5B54F" stroke-width="2.5" opacity="0.28" fill="none">
+                <path d="M22 170 H110 L135 195"/><circle cx="139" cy="199" r="5" fill="#E5B54F"/>
+                <path d="M490 170 H400 L375 195"/><circle cx="371" cy="199" r="5" fill="#E5B54F"/>
+                <path d="M22 335 H120 L150 305"/><circle cx="154" cy="301" r="5" fill="#E5B54F"/>
+                <path d="M490 335 H390 L360 305"/><circle cx="356" cy="301" r="5" fill="#E5B54F"/>
+              </g>
+              <g transform="translate(106, 98) scale(3)">${isotipoPaths('url(#g3)')}</g>
+            </svg>`
+          },
+          {
+            id: 'logo-horizontal',
+            name: 'teraven_logo_horizontal_lockup',
+            desc: 'Lockup horizontal compacto para encabezados web y barras.',
+            w: 1000, h: 240,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" width="1000" height="240">
+              ${goldDefs('g4')}
+              <rect width="1000" height="240" rx="24" fill="#0E1520" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <g transform="translate(90, 48) scale(1.45)">${isotipoPaths('url(#g4)')}</g>
+              <text x="275" y="156" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="112" fill="#F4F6F9" letter-spacing="-2.5">Tera<tspan fill="url(#g4)">Ven</tspan></text>
+              <rect x="755" y="92" width="165" height="56" rx="28" fill="rgba(229,181,79,0.15)" stroke="#E5B54F" stroke-width="2"/>
+              <text x="837" y="129" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="24" fill="#E5B54F">VENEZUELA</text>
+            </svg>`
+          },
+          {
+            id: 'favicon-app',
+            name: 'teraven_favicon_app_32x32',
+            desc: 'Icono reducido para navegador, favicon y Telegram Mini App.',
+            w: 256, h: 256,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+              ${goldDefs('g5')}
+              <rect width="256" height="256" rx="56" fill="#070B11"/>
+              <rect x="8" y="8" width="240" height="240" rx="48" fill="none" stroke="rgba(229,181,79,0.45)" stroke-width="6"/>
+              <g transform="translate(38, 34) scale(1.8)">${isotipoPaths('url(#g5)')}</g>
+            </svg>`
+          }
+        ]
+      },
+      {
+        id: '02',
+        title: 'CARPETA 02: REDES SOCIALES',
+        subtitle: 'SOCIAL MEDIA ASSETS · Plantillas para Instagram, Telegram, WhatsApp y TikTok',
+        assets: [
+          {
+            id: 'ig-post',
+            name: '01_post_feed_instagram_1080x1080',
+            desc: 'Post cuadrado para feed promocional de recargas y saldo.',
+            w: 1080, h: 1080,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+              ${goldDefs('ig1')}
+              <defs>
+                <radialGradient id="igGlow" cx="50%" cy="55%" r="55%">
+                  <stop offset="0%" stop-color="#E5B54F" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#070B11" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1080" height="1080" fill="#070B11"/>
+              <rect width="1080" height="1080" fill="url(#igGlow)"/>
+              <rect x="36" y="36" width="1008" height="1008" rx="42" fill="none" stroke="rgba(229,181,79,0.3)" stroke-width="2"/>
+              <g transform="translate(475, 76) scale(1.3)">${isotipoPaths('url(#ig1)')}</g>
+              <text x="540" y="255" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="68" fill="#E5B54F">RECARGAS &amp; SALDO</text>
+              <text x="540" y="325" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="62" fill="#F4F6F9">DIGITAL EN VENEZUELA</text>
+              <text x="540" y="382" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-weight="500" font-size="30" fill="#C7D0DC">Tasa en Vivo · Entrega Inmediata</text>
+              <!-- Grid de servicios -->
+              <g transform="translate(115, 440)">
+                <rect width="260" height="160" rx="26" fill="#0E1520" stroke="#E5B54F" stroke-width="2" stroke-opacity="0.5"/>
+                <text x="130" y="78" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="30" fill="#E5B54F">Operadores</text>
+                <text x="130" y="118" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="22" fill="#93A1B3">Digitel · Movistar</text>
+              </g>
+              <g transform="translate(410, 440)">
+                <rect width="260" height="160" rx="26" fill="#0E1520" stroke="#10B981" stroke-width="2" stroke-opacity="0.6"/>
+                <text x="130" y="78" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="30" fill="#10B981">Videojuegos</text>
+                <text x="130" y="118" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="22" fill="#93A1B3">Free Fire · PUBG</text>
+              </g>
+              <g transform="translate(705, 440)">
+                <rect width="260" height="160" rx="26" fill="#0E1520" stroke="#E5B54F" stroke-width="2" stroke-opacity="0.5"/>
+                <text x="130" y="78" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="30" fill="#E5B54F">Streaming</text>
+                <text x="130" y="118" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="22" fill="#93A1B3">Netflix · Prime</text>
+              </g>
+              <g transform="translate(262, 635)">
+                <rect width="260" height="160" rx="26" fill="#0E1520" stroke="#10B981" stroke-width="2" stroke-opacity="0.6"/>
+                <text x="130" y="78" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="30" fill="#10B981">Exchange</text>
+                <text x="130" y="118" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="22" fill="#93A1B3">USDT · Binance</text>
+              </g>
+              <g transform="translate(558, 635)">
+                <rect width="260" height="160" rx="26" fill="#0E1520" stroke="#E5B54F" stroke-width="2" stroke-opacity="0.5"/>
+                <text x="130" y="78" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="30" fill="#E5B54F">Gift Cards</text>
+                <text x="130" y="118" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="22" fill="#93A1B3">PSN · Xbox · Steam</text>
+              </g>
+              <text x="540" y="905" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="48" fill="#E5B54F">¡Paga en Bs. o USDT!</text>
+              <text x="540" y="965" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="28" fill="#F4F6F9">@Rcarvene_app_bot · Telegram</text>
+            </svg>`
+          },
+          {
+            id: 'ig-story',
+            name: '02_story_tasa_en_vivo_1080x1920',
+            desc: 'Historia vertical 9:16 para publicar la tasa del día.',
+            w: 1080, h: 1920,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+              ${goldDefs('st1')}
+              <rect width="1080" height="1920" fill="#070B11"/>
+              <path d="M0 0 L320 0 L0 360 Z" fill="#E5B54F" opacity="0.09"/>
+              <path d="M1080 1920 L740 1920 L1080 1520 Z" fill="#10B981" opacity="0.09"/>
+              <circle cx="540" cy="310" r="110" fill="#0E1520" stroke="url(#st1)" stroke-width="5"/>
+              <g transform="translate(465, 235) scale(1.5)">${isotipoPaths('url(#st1)')}</g>
+              <text x="540" y="510" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="86" fill="#E5B54F">TASA DEL DÍA</text>
+              <text x="540" y="590" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="60" fill="#F4F6F9">EN VIVO</text>
+              <rect x="120" y="675" width="840" height="185" rx="34" fill="#0E1520" stroke="url(#st1)" stroke-width="5"/>
+              <text x="540" y="790" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="68" fill="#F4F6F9">1 USD = Bs. [TASA]</text>
+              <g transform="translate(210, 965)" font-family="DM Sans, Arial, sans-serif" font-weight="600" font-size="48" fill="#F4F6F9">
+                <circle cx="24" cy="-14" r="18" fill="rgba(16,185,129,0.2)" stroke="#10B981" stroke-width="3"/>
+                <path d="M16 -14 L22 -8 L34 -21" stroke="#10B981" stroke-width="4" fill="none"/>
+                <text x="70" y="0">Operadores Nacionales</text>
+                <g transform="translate(0, 105)">
+                  <circle cx="24" cy="-14" r="18" fill="rgba(16,185,129,0.2)" stroke="#10B981" stroke-width="3"/>
+                  <path d="M16 -14 L22 -8 L34 -21" stroke="#10B981" stroke-width="4" fill="none"/>
+                  <text x="70" y="0">Videojuegos &amp; Gift Cards</text>
+                </g>
+                <g transform="translate(0, 210)">
+                  <circle cx="24" cy="-14" r="18" fill="rgba(16,185,129,0.2)" stroke="#10B981" stroke-width="3"/>
+                  <path d="M16 -14 L22 -8 L34 -21" stroke="#10B981" stroke-width="4" fill="none"/>
+                  <text x="70" y="0">Streaming &amp; Software</text>
+                </g>
+                <g transform="translate(0, 315)">
+                  <circle cx="24" cy="-14" r="18" fill="rgba(16,185,129,0.2)" stroke="#10B981" stroke-width="3"/>
+                  <path d="M16 -14 L22 -8 L34 -21" stroke="#10B981" stroke-width="4" fill="none"/>
+                  <text x="70" y="0">USDT Exchange / Binance</text>
+                </g>
+              </g>
+              <rect x="200" y="1490" width="680" height="120" rx="60" fill="url(#st1)"/>
+              <text x="540" y="1566" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="40" fill="#070B11">RECARGA EN TELEGRAM →</text>
+              <text x="540" y="1690" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="36" fill="#93A1B3">@Rcarvene_app_bot</text>
+              <text x="540" y="1755" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="28" fill="#E5B54F">Tasa fija por 15 minutos · Sin comisiones ocultas</text>
+            </svg>`
+          },
+          {
+            id: 'banner-telegram',
+            name: '03_banner_telegram_comunidad_1500x500',
+            desc: 'Banner panorámico para canal de Telegram, X/Twitter o Web.',
+            w: 1500, h: 500,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500">
+              ${goldDefs('bt1')}
+              <rect width="1500" height="500" fill="#070B11"/>
+              <path d="M980 0 L1500 0 L1500 500 L820 500 Z" fill="#0E1520"/>
+              <line x1="980" y1="0" x2="820" y2="500" stroke="#E5B54F" stroke-width="3" opacity="0.35"/>
+              <g transform="translate(85, 115) scale(2.7)">${isotipoPaths('url(#bt1)')}</g>
+              <text x="415" y="235" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="88" fill="#F4F6F9"><tspan fill="url(#bt1)">TeraVen</tspan> · Kiosco Digital</text>
+              <text x="418" y="300" font-family="DM Sans, Arial, sans-serif" font-weight="500" font-size="34" fill="#C7D0DC">Recargas, Gift Cards, Streaming y USDT en Venezuela</text>
+              <g transform="translate(418, 345)">
+                <rect width="230" height="58" rx="29" fill="#10B981" fill-opacity="0.16" stroke="#10B981" stroke-width="2"/>
+                <text x="115" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="22" fill="#10B981">TASA EN VIVO</text>
+                <rect x="255" width="320" height="58" rx="29" fill="#E5B54F"/>
+                <text x="415" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="22" fill="#070B11">@Rcarvene_app_bot</text>
+              </g>
+            </svg>`
+          },
+          {
+            id: 'avatar-perfil',
+            name: '04_foto_perfil_avatar_800x800',
+            desc: 'Foto de perfil circular optimizada para redes y mensajería.',
+            w: 800, h: 800,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+              ${goldDefs('av1')}
+              <rect width="800" height="800" fill="#070B11"/>
+              <circle cx="400" cy="400" r="355" fill="#0E1520" stroke="url(#av1)" stroke-width="18"/>
+              <circle cx="400" cy="400" r="320" fill="none" stroke="rgba(229,181,79,0.25)" stroke-width="3"/>
+              <g transform="translate(205, 165) scale(3.9)">${isotipoPaths('url(#av1)')}</g>
+              <text x="400" y="645" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="88" fill="#E5B54F">TeraVen</text>
+            </svg>`
+          },
+          {
+            id: 'carrusel-educativo',
+            name: '06_carrusel_educativo_1080x1350',
+            desc: 'Flyer portrait 4:5: ¿Cómo recargar en 3 pasos?',
+            w: 1080, h: 1350,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">
+              ${goldDefs('cr1')}
+              <rect width="1080" height="1350" fill="#070B11"/>
+              <rect x="44" y="44" width="992" height="1262" rx="44" fill="#0E1520" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <text x="540" y="185" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="26" fill="#E5B54F" letter-spacing="4">GUÍA RÁPIDA · TERAVEN</text>
+              <text x="540" y="285" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="76" fill="#F4F6F9">¿Cómo recargar</text>
+              <text x="540" y="370" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="76" fill="#E5B54F">en 3 pasos?</text>
+              <!-- Paso 1 -->
+              <g transform="translate(110, 470)">
+                <rect width="860" height="205" rx="30" fill="#131C2A" stroke="rgba(229,181,79,0.4)" stroke-width="2"/>
+                <circle cx="95" cy="102" r="46" fill="url(#cr1)"/>
+                <text x="95" y="120" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="52" fill="#070B11">1</text>
+                <text x="180" y="92" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="40" fill="#F4F6F9">Elige tu servicio</text>
+                <text x="180" y="142" font-family="DM Sans, Arial, sans-serif" font-size="28" fill="#93A1B3">Operadoras, juegos, streaming o USDT.</text>
+              </g>
+              <!-- Paso 2 -->
+              <g transform="translate(110, 715)">
+                <rect width="860" height="205" rx="30" fill="#131C2A" stroke="rgba(16,185,129,0.4)" stroke-width="2"/>
+                <circle cx="95" cy="102" r="46" fill="#10B981"/>
+                <text x="95" y="120" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="52" fill="#070B11">2</text>
+                <text x="180" y="92" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="40" fill="#F4F6F9">Paga en Bs. o USDT</text>
+                <text x="180" y="142" font-family="DM Sans, Arial, sans-serif" font-size="28" fill="#93A1B3">Pago Móvil, Transferencia BDV o Cripto.</text>
+              </g>
+              <!-- Paso 3 -->
+              <g transform="translate(110, 960)">
+                <rect width="860" height="205" rx="30" fill="#131C2A" stroke="rgba(229,181,79,0.4)" stroke-width="2"/>
+                <circle cx="95" cy="102" r="46" fill="url(#cr1)"/>
+                <text x="95" y="120" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="52" fill="#070B11">3</text>
+                <text x="180" y="92" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="40" fill="#F4F6F9">Recibe de inmediato</text>
+                <text x="180" y="142" font-family="DM Sans, Arial, sans-serif" font-size="28" fill="#93A1B3">Confirmación real en servidor vía Telegram.</text>
+              </g>
+              <text x="540" y="1250" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="28" fill="#E5B54F">@Rcarvene_app_bot · TeraVen</text>
+            </svg>`
+          }
+        ]
+      },
+      {
+        id: '03',
+        title: 'CARPETA 03: PUBLICIDAD Y MERCADEO',
+        subtitle: 'MARKETING & ADVERTISING · Banners web, tarjetas y material promocional',
+        assets: [
+          {
+            id: 'banner-web',
+            name: '03_banner_web_horizontal_1920x1080',
+            desc: 'Hero banner Full HD 16:9 para campañas, web y pantallas.',
+            w: 1920, h: 1080,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+              ${goldDefs('bw1')}
+              <defs>
+                <radialGradient id="bwGlow" cx="75%" cy="45%" r="50%">
+                  <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+                  <stop offset="60%" stop-color="#E5B54F" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#070B11" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="1920" height="1080" fill="#070B11"/>
+              <rect width="1920" height="1080" fill="url(#bwGlow)"/>
+              <g transform="translate(120, 140)">
+                <g transform="scale(1.1)">${isotipoPaths('url(#bw1)')}</g>
+                <text x="130" y="82" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="74" fill="#F4F6F9">Tera<tspan fill="url(#bw1)">Ven</tspan></text>
+              </g>
+              <text x="120" y="425" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="88" fill="#F4F6F9">Todas tus recargas</text>
+              <text x="120" y="525" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="88" fill="url(#bw1)">en un solo lugar</text>
+              <text x="120" y="610" font-family="DM Sans, Arial, sans-serif" font-size="34" fill="#C7D0DC">Operadores · Videojuegos · Streaming · Exchange USDT · Gift Cards</text>
+              <g transform="translate(120, 690)">
+                <rect width="460" height="96" rx="48" fill="url(#bw1)"/>
+                <text x="230" y="60" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="34" fill="#070B11">INICIAR EN TELEGRAM</text>
+                <text x="500" y="60" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="32" fill="#10B981">@Rcarvene_app_bot</text>
+              </g>
+              <!-- Mockup Card Right -->
+              <g transform="translate(1220, 165)">
+                <rect width="540" height="750" rx="56" fill="#0E1520" stroke="url(#bw1)" stroke-width="4"/>
+                <rect x="38" y="60" width="464" height="100" rx="22" fill="#131C2A"/>
+                <text x="68" y="102" font-family="IBM Plex Mono, monospace" font-size="22" fill="#E5B54F">TASA EN VIVO</text>
+                <text x="68" y="138" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="30" fill="#F4F6F9">1 USD = Bs. [TASA]</text>
+                <rect x="38" y="195" width="464" height="92" rx="20" fill="#131C2A" stroke="rgba(255,255,255,0.08)"/>
+                <text x="68" y="252" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="28" fill="#F4F6F9">Digitel · Movistar · Inter</text>
+                <rect x="38" y="310" width="464" height="92" rx="20" fill="#131C2A" stroke="rgba(255,255,255,0.08)"/>
+                <text x="68" y="367" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="28" fill="#F4F6F9">Free Fire · PUBG · Robux</text>
+                <rect x="38" y="425" width="464" height="92" rx="20" fill="#131C2A" stroke="rgba(255,255,255,0.08)"/>
+                <text x="68" y="482" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="28" fill="#F4F6F9">Netflix · Prime · Max</text>
+                <rect x="38" y="540" width="464" height="92" rx="20" fill="#131C2A" stroke="#10B981" stroke-width="2" stroke-opacity="0.6"/>
+                <text x="68" y="597" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="28" fill="#10B981">Exchange USDT / Binance</text>
+                <text x="270" y="695" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-weight="600" font-size="22" fill="#93A1B3">Verificación real en servidor</text>
+              </g>
+            </svg>`
+          },
+          {
+            id: 'flyer-pago-movil',
+            name: '02_flyer_digital_pago_movil_1080x1350',
+            desc: 'Flyer comercial enfocado en Pago Móvil, Bs. y USDT.',
+            w: 1080, h: 1350,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">
+              ${goldDefs('fp1')}
+              <rect width="1080" height="1350" fill="#070B11"/>
+              <path d="M0 0 H1080 V430 Q540 530 0 430 Z" fill="#0E1520"/>
+              <g transform="translate(468, 70) scale(1.45)">${isotipoPaths('url(#fp1)')}</g>
+              <text x="540" y="295" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="76" fill="#F4F6F9">PAGA EN <tspan fill="#E5B54F">BS.</tspan> O <tspan fill="#10B981">USDT</tspan></text>
+              <text x="540" y="365" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="32" fill="#C7D0DC">Sin comisiones ocultas · Atención directa</text>
+              <g transform="translate(110, 520)">
+                <rect width="860" height="190" rx="28" fill="#0E1520" stroke="#E5B54F" stroke-width="2.5"/>
+                <text x="60" y="78" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="40" fill="#E5B54F">Pago Móvil &amp; Transferencia</text>
+                <text x="60" y="132" font-family="IBM Plex Mono, monospace" font-size="28" fill="#F4F6F9">Banco de Venezuela (0102) · VES</text>
+              </g>
+              <g transform="translate(110, 745)">
+                <rect width="860" height="190" rx="28" fill="#0E1520" stroke="#10B981" stroke-width="2.5"/>
+                <text x="60" y="78" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="40" fill="#10B981">Cripto / Billetera USDT</text>
+                <text x="60" y="132" font-family="IBM Plex Mono, monospace" font-size="28" fill="#F4F6F9">TRC-20 · EVM · Solana · TON · BTC</text>
+              </g>
+              <g transform="translate(110, 1020)">
+                <rect width="860" height="180" rx="34" fill="url(#fp1)"/>
+                <text x="430" y="82" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="44" fill="#070B11">INICIA TU ORDEN AHORA</text>
+                <text x="430" y="138" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="34" fill="#070B11">@Rcarvene_app_bot</text>
+              </g>
+              <text x="540" y="1285" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="26" fill="#93A1B3">TeraVen · El Kiosco Digital Oficial en Venezuela</text>
+            </svg>`
+          },
+          {
+            id: 'tarjeta-digital',
+            name: '04_tarjeta_presentacion_digital',
+            desc: 'Tarjeta corporativa digital (1050×600 px) lista para compartir.',
+            w: 1050, h: 600,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 600" width="1050" height="600">
+              ${goldDefs('td1')}
+              <rect width="1050" height="600" rx="36" fill="#070B11"/>
+              <rect x="16" y="16" width="1018" height="568" rx="28" fill="#0E1520" stroke="url(#td1)" stroke-width="3"/>
+              <line x1="510" y1="90" x2="510" y2="510" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <g transform="translate(170, 145) scale(1.7)">${isotipoPaths('url(#td1)')}</g>
+              <text x="255" y="385" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="68" fill="#F4F6F9">Tera<tspan fill="url(#td1)">Ven</tspan></text>
+              <text x="255" y="432" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-weight="600" font-size="18" fill="#E5B54F" letter-spacing="3.5">SALDO &amp; RECARGAS</text>
+              <g transform="translate(565, 195)">
+                <text y="0" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="38" fill="#F4F6F9">Soporte &amp; Órdenes</text>
+                <text y="45" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#93A1B3">Mini App Oficial en Telegram</text>
+                <rect y="85" width="380" height="66" rx="18" fill="#131C2A" stroke="#E5B54F" stroke-width="1.5"/>
+                <text x="26" y="128" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="26" fill="#E5B54F">@Rcarvene_app_bot</text>
+                <text y="210" font-family="DM Sans, Arial, sans-serif" font-size="24" fill="#C7D0DC">Venezuela · VES · USDT</text>
+                <text y="248" font-family="DM Sans, Arial, sans-serif" font-size="20" fill="#10B981">● Operación rápida y verificada</text>
+              </g>
+            </svg>`
+          },
+          {
+            id: 'stickers-pop',
+            name: '05_stickers_mercadeo_pop',
+            desc: 'Pack de sellos y stickers promocionales para estados y empaques.',
+            w: 1000, h: 420,
+            ext: 'SVG / PNG',
+            getSvg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420">
+              ${goldDefs('sk1')}
+              <rect width="1000" height="420" rx="28" fill="#070B11"/>
+              <!-- Sticker 1 -->
+              <circle cx="170" cy="210" r="122" fill="#0E1520" stroke="#F4F6F9" stroke-width="10"/>
+              <circle cx="170" cy="210" r="106" fill="none" stroke="url(#sk1)" stroke-width="4"/>
+              <g transform="translate(105, 130) scale(1.3)">${isotipoPaths('url(#sk1)')}</g>
+              <text x="170" y="286" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="26" fill="#E5B54F">VERIFICADO</text>
+              <!-- Sticker 2 -->
+              <g transform="translate(500, 210)">
+                <rect x="-145" y="-105" width="290" height="210" rx="34" fill="#10B981" stroke="#F4F6F9" stroke-width="10"/>
+                <text y="-12" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="42" fill="#070B11">TASA EN</text>
+                <text y="38" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="52" fill="#070B11">VIVO</text>
+                <text y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="18" fill="#070B11">TERAVEN VE</text>
+              </g>
+              <!-- Sticker 3 -->
+              <g transform="translate(830, 210)">
+                <circle r="118" fill="url(#sk1)" stroke="#F4F6F9" stroke-width="10"/>
+                <text y="-18" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="800" font-size="36" fill="#070B11">PAGA EN</text>
+                <text y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="44" fill="#070B11">Bs/USDT</text>
+                <text y="66" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-weight="700" font-size="18" fill="#070B11">15 MIN FIJA</text>
+              </g>
+            </svg>`
+          }
+        ]
+      }
+    ];
+
+    let activeFolder = 'ALL';
+    let currentModalAsset = null;
+
+    /* =========================================================================
+       2. RENDERIZADO DE CARPETAS Y ARCHIVOS
+       ========================================================================= */
+    function renderPortfolio() {
+      const container = document.getElementById('portfolioContainer');
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      let html = '';
+
+      // Render Folders 01, 02, 03
+      FOLDERS.forEach(folder => {
+        if (activeFolder !== 'ALL' && activeFolder !== folder.id) return;
+        const filtered = folder.assets.filter(a =>
+          !query ||
+          a.name.toLowerCase().includes(query) ||
+          a.desc.toLowerCase().includes(query) ||
+          folder.title.toLowerCase().includes(query)
+        );
+        if (!filtered.length) return;
+
+        html += `
+          <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-tvGold/15 border border-tvGold/40 flex items-center justify-center text-tvGold shrink-0">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base sm:text-lg text-tvText">${folder.title}</h3>
+                  <p class="text-xs text-tvMuted">${folder.subtitle}</p>
+                </div>
+              </div>
+              <span class="font-mono text-xs text-tvGold bg-tvGold/10 border border-tvGold/30 px-2.5 py-1 rounded-full self-start sm:self-auto">${filtered.length} archivos</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${filtered.map(asset => `
+                <article class="group rounded-2xl bg-tvBg/70 border border-white/10 hover:border-tvGold/50 overflow-hidden flex flex-col transition duration-200">
+                  <button onclick="openPreview('${asset.id}')" class="asset-preview-bg h-44 w-full p-3 flex items-center justify-center overflow-hidden relative cursor-pointer" aria-label="Previsualizar ${asset.name}">
+                    <div class="w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+                      ${asset.getSvg().replace('<svg ', '<svg class="max-w-full max-h-full w-auto h-auto rounded-lg shadow-lg" ')}
+                    </div>
+                  </button>
+                  <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="font-mono text-xs font-semibold text-tvText truncate" title="${asset.name}">${asset.name}</div>
+                      <p class="text-[11px] text-tvMuted mt-1 leading-snug line-clamp-2">${asset.desc}</p>
+                    </div>
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between text-[10px] font-mono text-tvMuted">
+                        <span>${asset.w}×${asset.h}px</span>
+                        <span class="text-tvGold">${asset.ext}</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2 no-print">
+                        <button onclick="downloadSvg('${asset.id}')" class="py-1.5 rounded-lg text-[11px] font-bold bg-white/5 hover:bg-white/15 border border-white/10 text-tvText transition">
+                          ↓ .SVG
+                        </button>
+                        <button onclick="downloadPng('${asset.id}')" class="py-1.5 rounded-lg text-[11px] font-bold bg-tvGold hover:bg-tvGoldHover text-tvBg transition">
+                          ↓ .PNG
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      // Render Folder 04: Brand Manual & Resources
+      if (activeFolder === 'ALL' || activeFolder === '04') {
+        const match04 = !query || 'manual marca paleta colores tipografia outfit dm sans ibm plex mono'.includes(query);
+        if (match04) {
+          html += `
+            <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-tvGold/15 border border-tvGold/40 flex items-center justify-center text-tvGold shrink-0">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-tvText">CARPETA 04: MANUAL DE MARCA &amp; RECURSOS</h3>
+                    <p class="text-xs text-tvMuted">BRAND MANUAL &amp; SPECIFICATIONS · Paleta HEX/RGB, tipografías y tokens listos</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                  <button onclick="downloadAllColorTokens('css')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white/5 hover:bg-white/15 border border-white/10 text-tvText transition">↓ paleta.css</button>
+                  <button onclick="downloadAllColorTokens('json')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-tvGold hover:bg-tvGoldHover text-tvBg transition">↓ paleta.json</button>
+                </div>
+              </div>
+
+              <!-- Paleta Oficial -->
+              <div>
+                <h4 class="font-display font-semibold text-sm text-tvGold mb-3">01 · Paleta de Colores Oficial (Haz clic para copiar HEX)</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  ${BRAND_COLORS.map(c => `
+                    <button onclick="copyToClipboard('${c.hex}', 'Color ${c.hex} copiado')" class="group text-left rounded-2xl bg-tvBg/70 border border-white/10 hover:border-tvGold/60 p-2.5 transition">
+                      <div class="h-16 w-full rounded-xl border border-white/10 mb-2.5 transition-transform group-hover:scale-[1.03]" style="background:${c.hex}"></div>
+                      <div class="font-mono text-xs font-bold text-tvText">${c.hex}</div>
+                      <div class="text-[11px] font-semibold text-tvSoft mt-0.5 truncate">${c.name}</div>
+                      <div class="text-[10px] text-tvMuted mt-0.5 line-clamp-2">${c.role}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Tipografía Oficial -->
+              <div>
+                <h4 class="font-display font-semibold text-sm text-tvGold mb-3">02 · Tipografía Oficial (Google Fonts)</h4>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                  ${TYPOGRAPHY.map(t => `
+                    <div class="rounded-2xl bg-tvBg/70 border border-white/10 p-4 flex flex-col justify-between gap-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="font-display font-bold text-base text-tvText">${t.family}</div>
+                          <div class="text-[11px] text-tvMuted">${t.role}</div>
+                        </div>
+                        <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-tvSoft">${t.weights}</span>
+                      </div>
+                      <div class="${t.class} text-lg leading-snug pt-2 border-t border-white/10">${t.sample}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+          `;
+        }
+      }
+
+      if (!html) {
+        html = `<div class="glass-card rounded-3xl p-10 text-center text-tvMuted text-sm">No se encontraron archivos que coincidan con tu búsqueda.</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function setFolderFilter(id) {
+      activeFolder = id;
+      document.querySelectorAll('.folder-pill').forEach(btn => {
+        const isActive = btn.dataset.folderFilter === id;
+        btn.className = isActive
+          ? 'folder-pill active px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-tvGold text-tvBg border-tvGold'
+          : 'folder-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-white/5 text-tvSoft border-white/10 hover:border-tvGold/50';
+      });
+      renderPortfolio();
+    }
+
+    function filterAssets() {
+      renderPortfolio();
+    }
+
+    /* =========================================================================
+       3. UTILIDADES DE PREVISUALIZACIÓN Y DESCARGA (SVG, PNG, CSS, JSON)
+       ========================================================================= */
+    function findAssetById(id) {
+      for (const f of FOLDERS) {
+        const found = f.assets.find(a => a.id === id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function openPreview(id) {
+      const asset = findAssetById(id);
+      if (!asset) return;
+      currentModalAsset = asset;
+      document.getElementById('modalTitle').textContent = asset.name;
+      document.getElementById('modalMeta').textContent = `${asset.w} × ${asset.h} px · ${asset.desc}`;
+      document.getElementById('modalPreviewBody').innerHTML = asset.getSvg().replace('<svg ', '<svg class="max-w-full max-h-[58vh] w-auto h-auto rounded-xl shadow-2xl" ');
+      document.getElementById('modalFooter').innerHTML = `
+        <span class="text-xs text-tvMuted">Listo para redes sociales, Telegram y mercadeo.</span>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadSvg('${asset.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 text-tvText transition">Descargar .SVG</button>
+          <button onclick="downloadPng('${asset.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-tvGold hover:bg-tvGoldHover text-tvBg transition">Descargar .PNG (${asset.w}×${asset.h})</button>
+        </div>
+      `;
+      const modal = document.getElementById('previewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePreviewModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('previewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadSvg(id) {
+      const asset = findAssetById(id);
+      if (!asset) return;
+      const svgText = asset.getSvg();
+      const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      triggerDownload(blob, `${asset.name}.svg`);
+      showToast(`Descargado: ${asset.name}.svg`);
+    }
+
+    function downloadPng(id) {
+      const asset = findAssetById(id);
+      if (!asset) return;
+      const svgText = asset.getSvg();
+      const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = asset.w;
+        canvas.height = asset.h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, asset.w, asset.h);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(blob => {
+          if (blob) {
+            triggerDownload(blob, `${asset.name}.png`);
+            showToast(`Descargado: ${asset.name}.png`);
+          }
+        }, 'image/png');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('No se pudo renderizar el PNG. Descarga el .SVG.');
+      };
+      img.src = url;
+    }
+
+    function downloadAllColorTokens(format) {
+      if (format === 'css') {
+        const css = `/* TeraVen · Paleta y Tipografía Oficial */\n:root {\n` +
+          BRAND_COLORS.map(c => `  --tv-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}: ${c.hex}; /* ${c.role} */`).join('\n') +
+          `\n  --font-display: 'Outfit', system-ui, sans-serif;\n  --font-body: 'DM Sans', system-ui, sans-serif;\n  --font-mono: 'IBM Plex Mono', monospace;\n}\n`;
+        triggerDownload(new Blob([css], { type: 'text/css;charset=utf-8' }), 'teraven_paleta_colores.css');
+        showToast('Descargado: teraven_paleta_colores.css');
+      } else {
+        const json = JSON.stringify({ brand: 'TeraVen', colors: BRAND_COLORS, typography: TYPOGRAPHY }, null, 2);
+        triggerDownload(new Blob([json], { type: 'application/json;charset=utf-8' }), 'teraven_paleta_colores.json');
+        showToast('Descargado: teraven_paleta_colores.json');
+      }
+    }
+
+    function copyToClipboard(text, message) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(message || 'Copiado');
+      } catch {
+        showToast(text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = text;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2600);
+    }
+
+    // Cerrar modal con Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closePreviewModal();
+    });
+
+    // Inicializar portafolio
+    renderPortfolio();
+  </script>
+</body>
+</html>

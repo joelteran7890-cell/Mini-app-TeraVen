@@ -116,12 +116,37 @@ async function readTermuxBattery() {
 
 async function handleCallbackQuery(cb) {
   const senderId = String(cb.from?.id || '');
+  const data = String(cb.data || '');
+
+  // Safe read-only public rate lookup (no internal FX config or admin data)
+  if (data === 'pub:rate') {
+    const snap = getRateSnapshot(loadCatalogSafe());
+    const chatId = String(cb.message?.chat?.id || senderId);
+    const lines = [
+      '<b>TeraVen · Tasa vigente</b>',
+      `Tasa efectiva: <b>Bs. ${fmtBs(snap.effectiveRate)} / USD</b>`,
+      snap.bcvRate ? `Referencia BCV: Bs. ${fmtBs(snap.bcvRate)}` : '',
+      '',
+      'Los precios en bolívares mantienen tasa fija durante 15 minutos al crear tu orden.'
+    ].filter(Boolean);
+    await answerTelegramCallbackQuery(cb.id, `Tasa: Bs. ${fmtBs(snap.effectiveRate)} / USD`);
+    await tgCall('sendMessage', {
+      chat_id: chatId,
+      text: lines.join('\n'),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: HAS_HTTPS_APP_URL ? {
+        inline_keyboard: [[{ text: 'Abrir tienda TeraVen', web_app: { url: PUBLIC_BASE_URL } }]]
+      } : undefined
+    });
+    return;
+  }
+
   if (!safeEqual(senderId, ADMIN_CHAT_ID)) {
     await answerTelegramCallbackQuery(cb.id, 'No autorizado.');
     return;
   }
 
-  const data = String(cb.data || '');
   if (data === 'fx:refresh') {
     const res = await refreshAutoRate(loadCatalogSafe(), { forceRecord: true });
     await answerTelegramCallbackQuery(cb.id, res.ok ? `Tasa: Bs. ${fmtBs(res.snapshot.effectiveRate)}` : 'Error consultando tasa');
@@ -182,25 +207,57 @@ async function handleCallbackQuery(cb) {
 }
 
 async function sendCustomerWelcome(chatId) {
-  const payload = {
-    chat_id: chatId,
-    text: [
-      '<b>¡Bienvenido a TeraVen!</b>',
-      'Recargas móviles, streaming, gaming, gift cards y más en Venezuela con tasa actualizada y soporte directo.',
-      '',
-      HAS_HTTPS_APP_URL
-        ? 'Pulsa el botón para abrir la tienda de forma segura dentro de Telegram:'
-        : 'La tienda está en mantenimiento en este momento. Escríbenos aquí si necesitas ayuda.'
-    ].join('\n'),
-    parse_mode: 'HTML',
-    disable_web_page_preview: true
-  };
+  const lines = [
+    '<b>¡Bienvenido a TeraVen!</b>',
+    'Recargas móviles, videojuegos, streaming, gift cards, software y cambio USDT en Venezuela.',
+    '',
+    '<b>Cómo comprar en 3 pasos:</b>',
+    '1. Abre <b>TeraVen</b> y elige tu servicio y monto.',
+    '2. Verifica bien tu número, contrato, ID o red cripto.',
+    '3. Paga (tasa fija por 15 min), coloca tu referencia y sube tu comprobante.',
+    '',
+    '<b>Entrega y soporte:</b>',
+    '• Al confirmar tu pago procesamos tu orden y te avisamos aquí mismo.',
+    '• Tus comprobantes son privados. <b>Nunca</b> pedimos claves bancarias ni códigos de Telegram.',
+    '• ¿Dudas o reclamos? Escribe aquí con tu código <code>RV-XXXXXX</code>.',
+    '',
+    HAS_HTTPS_APP_URL
+      ? 'Toca el botón de abajo para entrar de forma segura:'
+      : 'La tienda está en actualización temporal. Escríbenos aquí si necesitas atención.'
+  ];
+  const buttons = [];
   if (HAS_HTTPS_APP_URL) {
-    payload.reply_markup = {
-      inline_keyboard: [[{ text: 'Abrir tienda TeraVen', web_app: { url: PUBLIC_BASE_URL } }]]
-    };
+    buttons.push([{ text: 'Abrir tienda TeraVen', web_app: { url: PUBLIC_BASE_URL } }]);
   }
-  return tgCall('sendMessage', payload);
+  buttons.push([{ text: 'Ver tasa actual', callback_data: 'pub:rate' }]);
+
+  return tgCall('sendMessage', {
+    chat_id: chatId,
+    text: lines.join('\n'),
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: buttons }
+  });
+}
+
+async function sendPublicRate(chatId) {
+  const snap = getRateSnapshot(loadCatalogSafe());
+  const lines = [
+    '<b>TeraVen · Tasa vigente</b>',
+    `Tasa efectiva: <b>Bs. ${fmtBs(snap.effectiveRate)} / USD</b>`,
+    snap.bcvRate ? `Referencia BCV: Bs. ${fmtBs(snap.bcvRate)}` : '',
+    '',
+    'Los precios en bolívares mantienen tasa fija durante 15 minutos al crear tu orden.'
+  ].filter(Boolean);
+  return tgCall('sendMessage', {
+    chat_id: chatId,
+    text: lines.join('\n'),
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: HAS_HTTPS_APP_URL ? {
+      inline_keyboard: [[{ text: 'Abrir tienda TeraVen', web_app: { url: PUBLIC_BASE_URL } }]]
+    } : undefined
+  });
 }
 
 async function syncChatMenuButton() {
@@ -219,6 +276,29 @@ async function syncChatMenuButton() {
   }
 }
 
+async function syncBotCommands() {
+  await tgCall('setMyCommands', {
+    scope: { type: 'default' },
+    commands: [
+      { command: 'start', description: 'Bienvenida y guía rápida' },
+      { command: 'tienda', description: 'Abrir tienda TeraVen' },
+      { command: 'tasa', description: 'Ver tasa vigente en Bs.' },
+      { command: 'ayuda', description: 'Cómo comprar y soporte' }
+    ]
+  });
+  await tgCall('setMyCommands', {
+    scope: { type: 'chat', chat_id: ADMIN_CHAT_ID },
+    commands: [
+      { command: 'pendientes', description: 'Órdenes por atender' },
+      { command: 'resumen', description: 'Resumen de hoy' },
+      { command: 'tasa', description: 'Tasa y botón de refresco' },
+      { command: 'nota', description: 'Enviar PIN o nota a una orden' },
+      { command: 'bateria', description: 'Estado de batería Termux' },
+      { command: 'ayuda', description: 'Panel de comandos admin' }
+    ]
+  });
+}
+
 async function handleIncomingMessage(msg) {
   const senderId = String(msg.from?.id || '');
   const chatId = String(msg.chat?.id || '');
@@ -230,8 +310,12 @@ async function handleIncomingMessage(msg) {
 
   const isAdmin = safeEqual(senderId, ADMIN_CHAT_ID) && safeEqual(chatId, ADMIN_CHAT_ID);
   if (!isAdmin) {
-    if (msg.chat?.type === 'private' && (cmd === '/start' || cmd === '/tienda' || cmd === '/comprar')) {
-      await sendCustomerWelcome(chatId);
+    if (msg.chat?.type === 'private') {
+      if (cmd === '/start' || cmd === '/tienda' || cmd === '/comprar' || cmd === '/ayuda' || cmd === '/help' || cmd === '/como') {
+        await sendCustomerWelcome(chatId);
+      } else if (cmd === '/tasa') {
+        await sendPublicRate(chatId);
+      }
     }
     return;
   }
@@ -359,6 +443,7 @@ async function handleIncomingMessage(msg) {
 async function main() {
   console.log('TeraVen Telegram long-polling bot iniciado (sin webhook ni suscripciones).');
   await syncChatMenuButton().catch(() => {});
+  await syncBotCommands().catch(() => {});
   let offset = 0;
 
   while (true) {
