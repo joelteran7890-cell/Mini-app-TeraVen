@@ -11,16 +11,16 @@ cd ~/teraven
 bash setup-termux.sh
 ```
 
-**Cada vez que se cierre Termux o quieras encender todo automático (servidor + túnel HTTPS + botón de Telegram + bot + monitor de pagos):**
+**Cada vez que se cierre Termux o quieras encender todo automático (servidor + túnel HTTPS + botón de Telegram + bot + monitor de pagos + vigilante 24/7):**
 ```bash
 cd ~/teraven
 python iniciar_teraven.py
 ```
-No necesitas abrir `@BotFather` ni cambiar la URL a mano: `iniciar_teraven.py` obtiene la nueva URL HTTPS de `cloudflared`, actualiza tu `.env` de forma privada (`chmod 600`) y vincula el botón **TeraVen** en Telegram automáticamente.
+No necesitas abrir `@BotFather` ni cambiar la URL a mano: `iniciar_teraven.py` obtiene la URL HTTPS de `cloudflared`, actualiza tu `.env` (`chmod 600`), vincula el botón **TeraVen** en Telegram y deja activo un **vigilante 24/7** que reconecta automáticamente el túnel o cualquier servicio si cae y te avisa por Telegram.
 
 Otros comandos útiles:
 ```bash
-python iniciar_teraven.py --status   # Ver si todo está activo
+python iniciar_teraven.py --status   # Ver si todo está activo (incluido guardian 24/7)
 python iniciar_teraven.py --stop     # Detener todos los servicios
 ```
 

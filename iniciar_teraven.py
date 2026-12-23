@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
-TeraVen — Lanzador automático todo-en-uno para Termux (Android).
+TeraVen — Lanzador y vigilante 24/7 automático para Termux (Android).
 
-Un solo comando deja todo en línea de nuevo (sin abrir @BotFather):
-  python iniciar_teraven.py           -> Inicia todo, abre túnel HTTPS y vincula Telegram
-  python iniciar_teraven.py --status  -> Revisa qué procesos están activos
-  python iniciar_teraven.py --stop    -> Detiene todos los servicios
+Un solo comando deja todo en línea y lo mantiene activo automáticamente:
+  python iniciar_teraven.py           -> Inicia todo + túnel HTTPS + vigilante 24/7
+  python iniciar_teraven.py --status  -> Revisa estado de cada proceso y del túnel
+  python iniciar_teraven.py --stop    -> Detiene todos los servicios (incluido el vigilante)
 
 No requiere librerías externas (solo Python 3 estándar).
 """
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -33,12 +34,19 @@ LOCAL_CATALOG = BASE_DIR / "catalogo_recarven-v4.json"
 LEGACY_CATALOG = Path.home() / "recarven_bot" / "data" / "catalogo_recarven-v4.json"
 
 TRYCLOUDFLARE_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com", re.IGNORECASE)
-PROCS_ORDER_STOP = ("cloudflared", "watcher", "bot", "server")
+# guardian siempre se detiene primero para no reanimar procesos durante --stop
+PROCS_ORDER_STOP = ("guardian", "cloudflared", "watcher", "bot", "server")
+_STOP_REQUESTED = False
+
+
+def _on_sigterm(_signum: int, _frame: object) -> None:
+    global _STOP_REQUESTED
+    _STOP_REQUESTED = True
 
 
 def print_banner() -> None:
     print("========================================")
-    print("  TeraVen · Inicio automático (Termux)")
+    print("  TeraVen · Inicio automático 24/7")
     print("========================================")
 
 
@@ -125,7 +133,7 @@ def is_alive(pid: int | None) -> bool:
         return False
 
 
-def stop_proc(name: str) -> None:
+def stop_proc(name: str, quiet: bool = False) -> None:
     pid = read_pid(name)
     if pid and is_alive(pid):
         try:
@@ -141,8 +149,9 @@ def stop_proc(name: str) -> None:
                 os.kill(pid, signal.SIGKILL)
             except OSError:
                 pass
-        print(f"- {name} detenido (PID {pid})")
-    else:
+        if not quiet:
+            print(f"- {name} detenido (PID {pid})")
+    elif not quiet:
         print(f"- {name} no estaba activo")
     try:
         pid_file(name).unlink(missing_ok=True)
@@ -239,10 +248,24 @@ def wait_for_health(port: int, timeout_sec: float = 20.0) -> bool:
     return False
 
 
+def check_public_tunnel_ok(public_url: str, timeout_sec: float = 8.0) -> bool:
+    if not public_url.startswith("https://"):
+        return False
+    url = f"{public_url.rstrip('/')}/api/health"
+    req = urllib.request.Request(url, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
 def wait_for_cloudflared_url(timeout_sec: float = 40.0) -> str | None:
     lf = log_file("cloudflared")
     deadline = time.monotonic() + timeout_sec
     while time.monotonic() < deadline:
+        if _STOP_REQUESTED:
+            return None
         if lf.is_file():
             try:
                 content = lf.read_text(encoding="utf-8", errors="ignore")
@@ -257,20 +280,11 @@ def wait_for_cloudflared_url(timeout_sec: float = 40.0) -> str | None:
     return None
 
 
-def set_telegram_menu_button(bot_token: str, public_url: str) -> tuple[bool, str]:
-    api_url = f"https://api.telegram.org/bot{bot_token}/setChatMenuButton"
-    payload = json.dumps(
-        {
-            "menu_button": {
-                "type": "web_app",
-                "text": "TeraVen",
-                "web_app": {"url": public_url},
-            }
-        }
-    ).encode("utf-8")
+def tg_post(bot_token: str, method: str, payload: dict) -> tuple[bool, str]:
+    api_url = f"https://api.telegram.org/bot{bot_token}/{method}"
     req = urllib.request.Request(
         api_url,
-        data=payload,
+        data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
@@ -278,12 +292,201 @@ def set_telegram_menu_button(bot_token: str, public_url: str) -> tuple[bool, str
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="ignore"))
             if data.get("ok"):
-                return True, "Botón 'TeraVen' vinculado en Telegram"
+                return True, "ok"
             return False, str(data.get("description") or "respuesta no válida")
     except urllib.error.HTTPError as err:
         return False, f"HTTP {err.code} al llamar a Telegram"
     except Exception as err:
         return False, str(err)
+
+
+def set_telegram_menu_button(bot_token: str, public_url: str) -> tuple[bool, str]:
+    ok, msg = tg_post(
+        bot_token,
+        "setChatMenuButton",
+        {
+            "menu_button": {
+                "type": "web_app",
+                "text": "TeraVen",
+                "web_app": {"url": public_url},
+            }
+        },
+    )
+    return (True, "Botón 'TeraVen' vinculado en Telegram") if ok else (False, msg)
+
+
+def send_admin_alert(bot_token: str, admin_chat_id: str, text: str, web_app_url: str | None = None) -> None:
+    if not bot_token or not admin_chat_id:
+        return
+    payload: dict = {
+        "chat_id": admin_chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if web_app_url and web_app_url.startswith("https://"):
+        payload["reply_markup"] = {
+            "inline_keyboard": [[{"text": "Abrir tienda TeraVen", "web_app": {"url": web_app_url}}]]
+        }
+    tg_post(bot_token, "sendMessage", payload)
+
+
+def start_tunnel_and_bind(port: int, bot_token: str) -> str | None:
+    if not shutil.which("cloudflared"):
+        return None
+    stop_proc("cloudflared", quiet=True)
+    spawn_bg(
+        "cloudflared",
+        ["cloudflared", "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"],
+        truncate_log=True,
+    )
+    detected_url = wait_for_cloudflared_url(timeout_sec=40.0)
+    if not detected_url:
+        return None
+    update_env_key(ENV_FILE, "PUBLIC_BASE_URL", detected_url)
+    set_telegram_menu_button(bot_token, detected_url)
+    return detected_url
+
+
+def log_guardian(msg: str) -> None:
+    ts = time.strftime("%Y-%m-%d %H:%M:%S")
+    print(f"[{ts}] {msg}", flush=True)
+
+
+def cmd_guardian() -> int:
+    signal.signal(signal.SIGTERM, _on_sigterm)
+    signal.signal(signal.SIGINT, _on_sigterm)
+
+    env = load_env(ENV_FILE)
+    bot_token = env.get("BOT_TOKEN", "").strip()
+    admin_chat_id = env.get("ADMIN_CHAT_ID", "").strip()
+    port_raw = env.get("PORT", "3000").strip()
+    port = int(port_raw) if port_raw.isdigit() else 3000
+    public_url = env.get("PUBLIC_BASE_URL", "").strip()
+    has_cf = shutil.which("cloudflared") is not None
+
+    log_guardian("Vigilante 24/7 TeraVen iniciado.")
+    server_fail_streak = 0
+    tunnel_fail_streak = 0
+    last_tunnel_check = time.monotonic()
+    tunnel_backoff_until = 0.0
+    pending_outage_notice = False
+
+    while not _STOP_REQUESTED:
+        for _ in range(15):
+            if _STOP_REQUESTED:
+                break
+            time.sleep(1)
+        if _STOP_REQUESTED:
+            break
+
+        # 1. Vigilar servidor HTTP/SQLite
+        srv_alive = is_alive(read_pid("server"))
+        srv_healthy = wait_for_health(port, timeout_sec=3.0) if srv_alive else False
+        if srv_alive and srv_healthy:
+            server_fail_streak = 0
+        else:
+            server_fail_streak += 1
+            if not srv_alive or server_fail_streak >= 3:
+                log_guardian("Servidor caído o sin respuesta. Reiniciando server.js...")
+                stop_proc("server", quiet=True)
+                new_pid = spawn_bg("server", ["node", "server.js"])
+                if wait_for_health(port, timeout_sec=15.0):
+                    server_fail_streak = 0
+                    log_guardian(f"Servidor recuperado (PID {new_pid}).")
+                    send_admin_alert(
+                        bot_token,
+                        admin_chat_id,
+                        "⚠️ <b>TeraVen · Servidor reiniciado</b>\nEl servidor local dejó de responder y fue restaurado automáticamente.",
+                        public_url or None,
+                    )
+
+        # 2. Vigilar bot de Telegram (Long Polling)
+        if not is_alive(read_pid("bot")):
+            log_guardian("Bot de Telegram detenido. Reiniciando...")
+            bot_pid = spawn_bg(
+                "bot",
+                ["node", "termux-polling-bot.js"],
+                extra_env={"PUBLIC_BASE_URL": public_url} if public_url else None,
+            )
+            log_guardian(f"Bot reiniciado (PID {bot_pid}).")
+            send_admin_alert(
+                bot_token,
+                admin_chat_id,
+                "⚠️ <b>TeraVen · Bot reiniciado</b>\nEl proceso de notificaciones y botones de Telegram fue restaurado.",
+            )
+
+        # 3. Vigilar monitor de pagos (Termux:API)
+        if not is_alive(read_pid("watcher")):
+            log_guardian("Watcher de pagos detenido. Reiniciando...")
+            w_pid = spawn_bg("watcher", ["node", "termux-payment-watcher.js"])
+            log_guardian(f"Watcher reiniciado (PID {w_pid}).")
+            send_admin_alert(
+                bot_token,
+                admin_chat_id,
+                "⚠️ <b>TeraVen · Monitor de pagos reiniciado</b>\nEl lector de notificaciones Termux:API volvió a quedar activo.",
+            )
+
+        # 4. Vigilar túnel HTTPS cloudflared y auto-reconectar si cae
+        if has_cf:
+            now = time.monotonic()
+            cf_alive = is_alive(read_pid("cloudflared"))
+            need_probe = (now - last_tunnel_check) >= 45.0
+            tunnel_broken = not cf_alive
+
+            if cf_alive and need_probe:
+                last_tunnel_check = now
+                if check_public_tunnel_ok(public_url, timeout_sec=8.0):
+                    tunnel_fail_streak = 0
+                else:
+                    tunnel_fail_streak += 1
+                    log_guardian(f"Fallo de verificación pública del túnel ({tunnel_fail_streak}/2).")
+                    if tunnel_fail_streak >= 2:
+                        tunnel_broken = True
+
+            if tunnel_broken and now >= tunnel_backoff_until:
+                acquire_wake_lock()
+                log_guardian("Túnel HTTPS caído. Reconectando cloudflared...")
+                new_url = start_tunnel_and_bind(port, bot_token)
+                if new_url:
+                    public_url = new_url
+                    tunnel_fail_streak = 0
+                    last_tunnel_check = time.monotonic()
+                    tunnel_backoff_until = 0.0
+
+                    # Reiniciar el bot para que el botón /start apunte al nuevo HTTPS
+                    stop_proc("bot", quiet=True)
+                    spawn_bg(
+                        "bot",
+                        ["node", "termux-polling-bot.js"],
+                        extra_env={"PUBLIC_BASE_URL": public_url},
+                    )
+                    reason = "tras corte de red" if pending_outage_notice else "automáticamente"
+                    pending_outage_notice = False
+                    log_guardian(f"Túnel HTTPS reconectado: {public_url}")
+                    send_admin_alert(
+                        bot_token,
+                        admin_chat_id,
+                        (
+                            f"🔄 <b>TeraVen · Túnel HTTPS reconectado</b>\n"
+                            f"El enlace anterior cayó y se restauró {reason}.\n\n"
+                            f"Nueva URL activa:\n<code>{html.escape(public_url)}</code>"
+                        ),
+                        public_url,
+                    )
+                else:
+                    tunnel_backoff_until = time.monotonic() + 45.0
+                    if not pending_outage_notice:
+                        pending_outage_notice = True
+                        log_guardian("No se pudo abrir nuevo túnel (posible falta de internet). Reintentando en 45s...")
+                        send_admin_alert(
+                            bot_token,
+                            admin_chat_id,
+                            "⚠️ <b>TeraVen · Túnel HTTPS desconectado</b>\nNo se pudo obtener enlace de Cloudflare. El vigilante seguirá reintentando automáticamente.",
+                        )
+
+    log_guardian("Vigilante 24/7 TeraVen detenido limpiamente.")
+    return 0
 
 
 def cmd_stop() -> int:
@@ -299,7 +502,7 @@ def cmd_status() -> int:
     print_banner()
     env = load_env(ENV_FILE)
     port = int(env.get("PORT", "3000") or "3000")
-    for name in ("server", "bot", "watcher", "cloudflared"):
+    for name in ("server", "bot", "watcher", "cloudflared", "guardian"):
         pid = read_pid(name)
         state = f"ACTIVO (PID {pid})" if is_alive(pid) else "detenido"
         print(f"• {name:<12}: {state}")
@@ -338,13 +541,13 @@ def cmd_start() -> int:
     sync_legacy_catalog()
     acquire_wake_lock()
 
-    # Reinicio limpio de los 4 procesos para evitar instancias duplicadas o URL vieja
-    print("[1/5] Limpiando procesos anteriores...")
+    # Reinicio limpio de todos los procesos para evitar instancias duplicadas o URL vieja
+    print("[1/6] Limpiando procesos anteriores...")
     for name in PROCS_ORDER_STOP:
         stop_proc(name)
 
     # 1. Servidor local + SQLite + tasa automática
-    print(f"\n[2/5] Iniciando servidor local en puerto {port}...")
+    print(f"\n[2/6] Iniciando servidor local en puerto {port}...")
     srv_pid = spawn_bg("server", ["node", "server.js"])
     if wait_for_health(port, timeout_sec=20.0):
         print(f"+ server activo (PID {srv_pid}) -> http://localhost:{port}")
@@ -354,35 +557,29 @@ def cmd_start() -> int:
     # 2. Túnel HTTPS gratuito con cloudflared
     public_url = env.get("PUBLIC_BASE_URL", "").strip()
     if shutil.which("cloudflared"):
-        print("\n[3/5] Abriendo túnel HTTPS gratis con cloudflared...")
-        cf_pid = spawn_bg(
-            "cloudflared",
-            ["cloudflared", "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"],
-            truncate_log=True,
-        )
-        detected_url = wait_for_cloudflared_url(timeout_sec=40.0)
+        print("\n[3/6] Abriendo túnel HTTPS gratis con cloudflared...")
+        detected_url = start_tunnel_and_bind(port, bot_token)
         if detected_url:
             public_url = detected_url
-            update_env_key(ENV_FILE, "PUBLIC_BASE_URL", public_url)
             env["PUBLIC_BASE_URL"] = public_url
-            print(f"+ Túnel activo (PID {cf_pid}): {public_url}")
+            print(f"+ Túnel activo (PID {read_pid('cloudflared')}): {public_url}")
         else:
             print("AVISO: No se detectó URL HTTPS en 40s. Revisa: tail -n 30 data/logs/cloudflared.log")
     else:
-        print("\n[3/5] AVISO: 'cloudflared' no está instalado.")
+        print("\n[3/6] AVISO: 'cloudflared' no está instalado.")
         print("Instálalo con: pkg install cloudflared -y")
         print("Se conserva la PUBLIC_BASE_URL actual del .env.")
 
     # 3. Vincular botón de menú en Telegram automáticamente (sin usar @BotFather)
     if public_url.startswith("https://"):
-        print("\n[4/5] Vinculando Mini App al botón de menú de Telegram...")
+        print("\n[4/6] Vinculando Mini App al botón de menú de Telegram...")
         ok, msg = set_telegram_menu_button(bot_token, public_url)
         print(("+ " if ok else "AVISO: ") + msg)
     else:
-        print("\n[4/5] Omitido enlace automático en Telegram (falta URL HTTPS).")
+        print("\n[4/6] Omitido enlace automático en Telegram (falta URL HTTPS).")
 
     # 4. Iniciar bot de Telegram y detector de notificaciones Termux:API
-    print("\n[5/5] Iniciando bot de Telegram y monitor de pagos...")
+    print("\n[5/6] Iniciando bot de Telegram y monitor de pagos...")
     bot_pid = spawn_bg(
         "bot",
         ["node", "termux-polling-bot.js"],
@@ -392,15 +589,20 @@ def cmd_start() -> int:
     print(f"+ bot activo (PID {bot_pid})")
     print(f"+ watcher activo (PID {watcher_pid})")
 
+    # 5. Iniciar vigilante 24/7 automático en segundo plano
+    print("\n[6/6] Activando vigilante 24/7 de auto-reconexión...")
+    guard_pid = spawn_bg("guardian", [sys.executable, str(Path(__file__).resolve()), "--guardian"], truncate_log=True)
+    print(f"+ guardian 24/7 activo (PID {guard_pid}) -> data/logs/guardian.log")
+
     print("\n========================================")
-    print("  ¡TeraVen está en línea!")
+    print("  ¡TeraVen está en línea 24/7!")
     print("========================================")
     if public_url:
         print(f"• Mini App HTTPS : {public_url}")
     print(f"• Panel admin    : http://localhost:{port}/admin")
     print("• Ver estado     : python iniciar_teraven.py --status")
     print("• Detener todo   : python iniciar_teraven.py --stop")
-    print("• Ver registros  : tail -f data/logs/server.log data/logs/bot.log data/logs/cloudflared.log")
+    print("• Ver registros  : tail -f data/logs/guardian.log data/logs/server.log data/logs/bot.log")
     print("")
     return 0
 
@@ -411,6 +613,8 @@ def main() -> int:
         return cmd_stop()
     if arg in ("--status", "status", "estado"):
         return cmd_status()
+    if arg == "--guardian":
+        return cmd_guardian()
     return cmd_start()
 
 

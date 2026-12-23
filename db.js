@@ -76,6 +76,12 @@ db.exec(`
     hash TEXT PRIMARY KEY,
     created_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS catalog_overrides (
+    product TEXT PRIMARY KEY,
+    paused INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+  );
 `);
 
 // Safe forward migration for existing SQLite databases created before proof/note columns
@@ -91,6 +97,14 @@ ensureOrderColumn('admin_note', 'TEXT');
 ensureOrderColumn('dispatch_status', "TEXT DEFAULT 'READY'");
 ensureOrderColumn('dispatched_at', 'TEXT');
 ensureOrderColumn('dispatch_note', 'TEXT');
+
+function ensureCatalogColumn(columnName, sqlType) {
+  const cols = db.prepare('PRAGMA table_info(catalog_overrides)').all();
+  if (!cols.some(c => c.name === columnName)) {
+    db.exec(`ALTER TABLE catalog_overrides ADD COLUMN ${columnName} ${sqlType}`);
+  }
+}
+ensureCatalogColumn('margin_pct', 'REAL');
 
 const stmtInsertOrder = db.prepare(`
   INSERT INTO orders (
@@ -369,6 +383,96 @@ export function markBankAlertSeen(hash) {
 
 export function listOpenOrdersForMatching() {
   return stmtOpenOrders.all();
+}
+
+const stmtListCatalogOverrides = db.prepare(`
+  SELECT product, paused, margin_pct, updated_at FROM catalog_overrides
+`);
+const stmtUpsertCatalogPaused = db.prepare(`
+  INSERT INTO catalog_overrides (product, paused, updated_at)
+  VALUES (?, ?, ?)
+  ON CONFLICT(product) DO UPDATE SET paused = excluded.paused, updated_at = excluded.updated_at
+`);
+const stmtUpsertCatalogMargin = db.prepare(`
+  INSERT INTO catalog_overrides (product, paused, margin_pct, updated_at)
+  VALUES (?, 0, ?, ?)
+  ON CONFLICT(product) DO UPDATE SET margin_pct = excluded.margin_pct, updated_at = excluded.updated_at
+`);
+const stmtClearAllProductMargins = db.prepare(`
+  UPDATE catalog_overrides SET margin_pct = NULL, updated_at = ? WHERE margin_pct IS NOT NULL
+`);
+
+export function getPausedProductsMap() {
+  const map = {};
+  for (const row of stmtListCatalogOverrides.all()) {
+    if (row.paused) map[row.product] = true;
+  }
+  return map;
+}
+
+export function getProductMarginsMap() {
+  const map = {};
+  for (const row of stmtListCatalogOverrides.all()) {
+    if (row.margin_pct !== null && row.margin_pct !== undefined) {
+      const n = Number(row.margin_pct);
+      if (Number.isFinite(n) && n >= 0 && n <= 60) {
+        map[row.product] = Number(n.toFixed(2));
+      }
+    }
+  }
+  return map;
+}
+
+export function setProductPaused(productName, paused) {
+  const now = new Date().toISOString();
+  stmtUpsertCatalogPaused.run(String(productName), paused ? 1 : 0, now);
+  return { product: String(productName), paused: Boolean(paused), updatedAt: now };
+}
+
+export function setProductMargin(productName, marginPct) {
+  const now = new Date().toISOString();
+  const clean = marginPct === null || marginPct === undefined || marginPct === ''
+    ? null
+    : Number(Number(marginPct).toFixed(2));
+  stmtUpsertCatalogMargin.run(String(productName), clean, now);
+  return { product: String(productName), marginPct: clean, updatedAt: now };
+}
+
+export function clearAllProductMargins() {
+  stmtClearAllProductMargins.run(new Date().toISOString());
+}
+
+export function getCategoryMargins() {
+  const row = getSetting('category_margins');
+  if (!row || !row.value) return {};
+  try {
+    const parsed = JSON.parse(row.value);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0 && n <= 60) {
+        out[k] = Number(n.toFixed(2));
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function setCategoryMargins(marginsObj) {
+  const clean = {};
+  if (marginsObj && typeof marginsObj === 'object' && !Array.isArray(marginsObj)) {
+    for (const [k, v] of Object.entries(marginsObj)) {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0 && n <= 60) {
+        clean[String(k)] = Number(n.toFixed(2));
+      }
+    }
+  }
+  setSetting('category_margins', JSON.stringify(clean));
+  return clean;
 }
 
 export function getDbPath() {

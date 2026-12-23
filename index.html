@@ -494,6 +494,20 @@
       letter-spacing: -0.025em;
       text-wrap: balance;
       margin-bottom: 6px;
+      animation: heroTitleIn 680ms var(--ease-out) both;
+    }
+
+    @keyframes heroTitleIn {
+      from {
+        opacity: 0;
+        letter-spacing: 0.015em;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        letter-spacing: -0.025em;
+        transform: translateY(0);
+      }
     }
 
     .hero-desc {
@@ -1150,6 +1164,16 @@
     }
 
     .catalog-item:active { transform: scale(0.985); }
+
+    .catalog-item.is-paused,
+    .preview-card.is-paused {
+      opacity: 0.56;
+      border-color: rgba(248, 113, 113, 0.28);
+    }
+    .catalog-item.is-paused .catalog-item-price strong,
+    .preview-card.is-paused .preview-price {
+      color: var(--danger);
+    }
 
     .catalog-item-info {
       flex: 1;
@@ -3660,6 +3684,10 @@
         openCatalogSheet('ALL');
         return;
       }
+      if (prod.paused) {
+        openProductSheet(prod);
+        return;
+      }
       const variant = (prod.variants || []).find(v => v.label === order.variant) || prod.variants?.[0];
       if (!variant) return;
       selectedProduct = prod;
@@ -3931,12 +3959,12 @@
       items.forEach(item => {
         const pMin = Math.min(...item.variants.map(v => Number(v.ref_total_with_iva_bs)));
         const card = document.createElement('button');
-        card.className = 'preview-card';
+        card.className = 'preview-card' + (item.paused ? ' is-paused' : '');
         card.innerHTML = `
           <div class="prod-logo">${getProductLogoSvg(item)}</div>
           <div>
             <div class="preview-name">${esc(item.product)}</div>
-            <div class="preview-price tabular">Desde Bs. ${fmtBs(pMin)}</div>
+            <div class="preview-price tabular">${item.paused ? 'Agotado' : `Desde Bs. ${fmtBs(pMin)}`}</div>
           </div>
         `;
         card.onclick = () => openProductSheet(item);
@@ -4091,7 +4119,7 @@
       items.forEach(item => {
         const minBs = Math.min(...item.variants.map(v => Number(v.ref_total_with_iva_bs)));
         const btn = document.createElement('button');
-        btn.className = 'catalog-item';
+        btn.className = 'catalog-item' + (item.paused ? ' is-paused' : '');
         btn.innerHTML = `
           <div class="prod-logo">${getProductLogoSvg(item)}</div>
           <div class="catalog-item-info">
@@ -4099,8 +4127,8 @@
             <div class="catalog-item-meta">${esc(CAT_META[item.category]?.short || item.category)} · ${esc(deliveryLabel(item.delivery_type))}</div>
           </div>
           <div class="catalog-item-price">
-            <strong class="tabular">Bs. ${fmtBs(minBs)}</strong>
-            <span>${item.variants.length} op.</span>
+            <strong class="tabular">${item.paused ? 'Agotado' : `Bs. ${fmtBs(minBs)}`}</strong>
+            <span>${item.paused ? 'Pausado' : `${item.variants.length} op.`}</span>
           </div>
         `;
         btn.onclick = () => {
@@ -4118,9 +4146,10 @@
       sheetMode = 'detail';
       if (!preserveStack) sheetBackStack = [];
 
+      const isPaused = Boolean(item.paused);
       openSheetContainer({
         title: item.product,
-        subtitle: `${item.category} · ${deliveryLabel(item.delivery_type)}`,
+        subtitle: `${item.category} · ${isPaused ? 'Temporalmente agotado' : deliveryLabel(item.delivery_type)}`,
         wide: false,
         showBack: sheetBackStack.length > 0
       });
@@ -4129,6 +4158,9 @@
       const footer = document.getElementById('sheet-footer');
 
       const warnings = (item.warnings || []).filter(Boolean);
+      const pausedBanner = isPaused
+        ? `<div class="notice-box" style="border-color:rgba(248,113,113,0.45);background:rgba(239,68,68,0.12)"><strong style="color:#FCA5A5">Servicio temporalmente agotado</strong><ul><li>Este servicio se encuentra pausado en este momento. Vuelve a revisar más tarde o consúltanos por Telegram.</li></ul></div>`
+        : '';
       const noticeHtml = warnings.length
         ? `<div class="notice-box"><strong>Antes de confirmar</strong><ul>${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`
         : '';
@@ -4138,9 +4170,10 @@
           <div class="prod-logo">${getProductLogoSvg(item)}</div>
           <div>
             <div class="detail-name">${esc(item.product)}</div>
-            <div class="detail-meta">${esc(item.category)} · Entrega ${esc(deliveryLabel(item.delivery_type).toLowerCase())}</div>
+            <div class="detail-meta">${esc(item.category)} · ${isPaused ? 'Pausado' : `Entrega ${esc(deliveryLabel(item.delivery_type).toLowerCase())}`}</div>
           </div>
         </div>
+        ${pausedBanner}
         ${noticeHtml}
         <div class="section-label">
           <h3>Elige el monto o plan</h3>
@@ -4156,6 +4189,11 @@
         row.className = 'radio-row';
         row.setAttribute('role', 'radio');
         row.setAttribute('aria-checked', 'false');
+        if (isPaused) {
+          row.disabled = true;
+          row.style.opacity = '0.5';
+          row.style.cursor = 'not-allowed';
+        }
         row.innerHTML = `
           <span class="radio-circle" aria-hidden="true">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -4170,6 +4208,7 @@
           </span>
         `;
         row.onclick = () => {
+          if (isPaused) return;
           haptic('select');
           list.querySelectorAll('.radio-row').forEach(r => {
             r.classList.remove('selected');
@@ -4192,7 +4231,11 @@
         list.appendChild(row);
       });
 
-      if (useNativeMainBtn) {
+      if (isPaused) {
+        syncMainButton({ visible: false });
+        footer.style.display = 'block';
+        footer.innerHTML = `<button class="btn btn-glass btn-full" onclick="openSupport()">Consultar disponibilidad en Telegram</button>`;
+      } else if (useNativeMainBtn) {
         footer.style.display = 'none';
         syncMainButton({ visible: true, text: 'Selecciona un monto', disabled: true });
       } else {
@@ -5465,12 +5508,14 @@
     async function init() {
       initConsentBanner();
       updateOrdersBadge();
-      const candidates = ['catalogo_recarven-v4.json', '../data/catalogo_recarven-v4.json'];
+      const candidates = ['/api/catalog', 'catalogo_recarven-v4.json', '../data/catalogo_recarven-v4.json'];
+      let loadedLiveCatalog = false;
       for (const path of candidates) {
         try {
           const res = await fetch(path, { cache: 'no-store' });
           if (res.ok) {
             catalog = await res.json();
+            loadedLiveCatalog = path === '/api/catalog';
             break;
           }
         } catch {}
@@ -5481,31 +5526,33 @@
         return;
       }
 
-      // Apply live server-side FX rate across every catalog variant so UI matches server pricing
-      let fxMeta = null;
-      try {
-        const hRes = await fetch('/api/health', { cache: 'no-store' });
-        if (hRes.ok) {
-          const health = await hRes.json();
-          fxMeta = health.rate || null;
-          const liveRate = Number(health.effectiveRate || fxMeta?.effectiveRate || 0);
-          if (liveRate > 0) {
-            const baseCatRate = Number(catalog.effective_rate_bs_per_usd || catalog.exchange_rate_bs_per_usd || liveRate);
-            if (Math.abs(liveRate - baseCatRate) >= 0.01) {
-              (catalog.categories || []).forEach(p => {
-                (p.variants || []).forEach(v => {
-                  const usdTotal = Number(v.base_price_usd || 0) + Number(v.iva_16_usd || 0);
-                  if (usdTotal > 0) {
-                    v.ref_total_with_iva_bs = Number((usdTotal * liveRate).toFixed(2));
-                  }
+      // Apply live server-side FX rate across every catalog variant (skipped if /api/catalog already computed it)
+      let fxMeta = loadedLiveCatalog ? (catalog.rate || null) : null;
+      if (!loadedLiveCatalog) {
+        try {
+          const hRes = await fetch('/api/health', { cache: 'no-store' });
+          if (hRes.ok) {
+            const health = await hRes.json();
+            fxMeta = health.rate || null;
+            const liveRate = Number(health.effectiveRate || fxMeta?.effectiveRate || 0);
+            if (liveRate > 0) {
+              const baseCatRate = Number(catalog.effective_rate_bs_per_usd || catalog.exchange_rate_bs_per_usd || liveRate);
+              if (Math.abs(liveRate - baseCatRate) >= 0.01) {
+                (catalog.categories || []).forEach(p => {
+                  (p.variants || []).forEach(v => {
+                    const usdTotal = Number(v.base_price_usd || 0) + Number(v.iva_16_usd || 0);
+                    if (usdTotal > 0) {
+                      v.ref_total_with_iva_bs = Number((usdTotal * liveRate).toFixed(2));
+                    }
+                  });
                 });
-              });
+              }
+              catalog.effective_rate_bs_per_usd = liveRate;
+              if (health.updatedAt) catalog.updated_at = health.updatedAt;
             }
-            catalog.effective_rate_bs_per_usd = liveRate;
-            if (health.updatedAt) catalog.updated_at = health.updatedAt;
           }
-        }
-      } catch {}
+        } catch {}
+      }
 
       const eff = catalog.effective_rate_bs_per_usd || catalog.exchange_rate_bs_per_usd;
       document.getElementById('rate-display').textContent = `Bs. ${fmtBs(eff)} / USD`;

@@ -14,6 +14,13 @@ import {
   updateOrderDispatch,
   listAdminOrders,
   getSetting,
+  getPausedProductsMap,
+  getProductMarginsMap,
+  setProductPaused,
+  setProductMargin,
+  clearAllProductMargins,
+  getCategoryMargins,
+  setCategoryMargins,
   serializePublicOrder,
   proofsDir
 } from './db.js';
@@ -93,6 +100,106 @@ function loadCatalog() {
 
 function getEffectiveRate(cat) {
   return getRateSnapshot(cat).effectiveRate;
+}
+
+function getBaseMarkupForProduct(cat, product) {
+  const map = cat?.markup_pct_by_category || {};
+  if (typeof map[product?.category] === 'number') return Number(map[product.category]);
+  return Number(product?.markup_pct || 0);
+}
+
+function computeVariantPricing(cat, product, variant, effRate, categoryMargins = {}, productMargins = {}) {
+  const baseMarkup = getBaseMarkupForProduct(cat, product);
+  const hasProdCustom = Object.prototype.hasOwnProperty.call(productMargins, product.product);
+  const hasCatCustom = Object.prototype.hasOwnProperty.call(categoryMargins, product.category);
+  const targetMarkup = hasProdCustom
+    ? Number(productMargins[product.product])
+    : (hasCatCustom ? Number(categoryMargins[product.category]) : baseMarkup);
+
+  const origCostUsd = Number(variant.cost_usd || 0);
+  const origBaseUsd = Number(variant.base_price_usd || 0);
+  const origIvaUsd = Number(variant.iva_16_usd || 0);
+  const origIgtfUsd = Number(variant.igtf_if_usd || 0);
+
+  let baseUsd = origBaseUsd;
+  let ivaUsd = origIvaUsd;
+  let igtfUsd = origIgtfUsd;
+
+  if (Math.abs(targetMarkup - baseMarkup) >= 0.001) {
+    if (origCostUsd > 0) {
+      baseUsd = Number((origCostUsd * (1 + targetMarkup / 100)).toFixed(2));
+    } else if (baseMarkup > -99) {
+      baseUsd = Number((origBaseUsd * ((1 + targetMarkup / 100) / (1 + baseMarkup / 100))).toFixed(2));
+    }
+    ivaUsd = origIvaUsd > 0 ? Number((baseUsd * 0.16).toFixed(2)) : 0;
+    igtfUsd = origIgtfUsd > 0 ? Number(((baseUsd + ivaUsd) * 0.03).toFixed(2)) : 0;
+  }
+
+  const catalogRate = Number(cat?.effective_rate_bs_per_usd || cat?.exchange_rate_bs_per_usd || effRate);
+  const totalBs = Math.abs(targetMarkup - baseMarkup) < 0.001 && Math.abs(effRate - catalogRate) < 0.01 && Number(variant.ref_total_with_iva_bs) > 0
+    ? Number(Number(variant.ref_total_with_iva_bs).toFixed(2))
+    : Number(((baseUsd + ivaUsd) * effRate).toFixed(2));
+
+  return {
+    baseUsd,
+    ivaUsd,
+    igtfUsd,
+    totalBs,
+    targetMarkup,
+    isProductMarginOverridden: hasProdCustom
+  };
+}
+
+function buildEffectiveCatalog(cat) {
+  const pausedMap = getPausedProductsMap();
+  const categoryMargins = getCategoryMargins();
+  const productMargins = getProductMarginsMap();
+  const fx = getRateSnapshot(cat);
+  const effRate = fx.effectiveRate;
+
+  const baseMarkups = { ...(cat?.markup_pct_by_category || {}) };
+  const effectiveMarkups = { ...baseMarkups, ...categoryMargins };
+
+  const categories = (cat?.categories || []).map(prod => {
+    const paused = Boolean(pausedMap[prod.product]);
+    const hasProdCustom = Object.prototype.hasOwnProperty.call(productMargins, prod.product);
+    const hasCatCustom = Object.prototype.hasOwnProperty.call(categoryMargins, prod.category);
+    const markupPct = hasProdCustom
+      ? productMargins[prod.product]
+      : (hasCatCustom ? categoryMargins[prod.category] : getBaseMarkupForProduct(cat, prod));
+    const variants = (prod.variants || []).map(v => {
+      const p = computeVariantPricing(cat, prod, v, effRate, categoryMargins, productMargins);
+      return {
+        label: v.label,
+        base_price_usd: p.baseUsd,
+        iva_16_usd: p.ivaUsd,
+        igtf_if_usd: p.igtfUsd,
+        ref_total_with_iva_bs: p.totalBs
+      };
+    });
+    return {
+      ...prod,
+      markup_pct: markupPct,
+      paused,
+      variants
+    };
+  });
+
+  return {
+    currency: cat.currency,
+    updated_at: fx.updatedAt || cat.updated_at,
+    exchange_rate_bs_per_usd: fx.effectiveRate,
+    effective_rate_bs_per_usd: fx.effectiveRate,
+    markup_pct_by_category: effectiveMarkups,
+    base_markup_pct_by_category: baseMarkups,
+    rate: {
+      effectiveRate: fx.effectiveRate,
+      source: fx.source,
+      bcvRate: fx.bcvRate,
+      updatedAt: fx.updatedAt
+    },
+    categories
+  };
 }
 
 function formatBs(num) {
@@ -366,6 +473,12 @@ app.get('/api/rate', (_req, res) => {
   });
 });
 
+app.get('/api/catalog', (_req, res) => {
+  const cat = loadCatalog();
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(buildEffectiveCatalog(cat));
+});
+
 app.post('/api/orders', orderRateLimit, async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -404,6 +517,10 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
     if (!product) {
       return res.status(400).json({ ok: false, error: 'Producto no encontrado en el catálogo.' });
     }
+    const pausedMap = getPausedProductsMap();
+    if (pausedMap[product.product]) {
+      return res.status(400).json({ ok: false, error: 'Este servicio está temporalmente agotado o pausado.' });
+    }
     const variant = (product.variants || []).find(v => v.label === body.variant);
     if (!variant) {
       return res.status(400).json({ ok: false, error: 'Opción no válida para este producto.' });
@@ -425,17 +542,16 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
       }
     }
 
-    // Authoritative server-side price calculation (never trust client amounts!)
+    // Authoritative server-side price calculation (live FX + live admin category & product margins)
     const effRate = getEffectiveRate(cat);
-    const baseUsd = Number(variant.base_price_usd || 0);
-    const ivaUsd = Number(variant.iva_16_usd || 0);
-    const igtfUsd = paymentMethod === 'USDT' ? Number(variant.igtf_if_usd || 0) : 0;
+    const categoryMargins = getCategoryMargins();
+    const productMargins = getProductMarginsMap();
+    const priced = computeVariantPricing(cat, product, variant, effRate, categoryMargins, productMargins);
+    const baseUsd = priced.baseUsd;
+    const ivaUsd = priced.ivaUsd;
+    const igtfUsd = paymentMethod === 'USDT' ? priced.igtfUsd : 0;
     const totalUsd = Number((baseUsd + ivaUsd + igtfUsd).toFixed(2));
-    const catalogRate = Number(cat.effective_rate_bs_per_usd || cat.exchange_rate_bs_per_usd || effRate);
-    const computedBs = catalogRate && Math.abs(effRate - catalogRate) < 0.01
-      ? Number(variant.ref_total_with_iva_bs || 0)
-      : Number(((baseUsd + ivaUsd) * effRate).toFixed(2));
-    const totalBs = Number(computedBs.toFixed(2));
+    const totalBs = priced.totalBs;
 
     const totalDisplay = paymentMethod === 'USDT'
       ? `$${totalUsd.toFixed(2)} USDT`
@@ -821,6 +937,106 @@ app.post('/api/admin/rate/refresh', requireAdmin, async (_req, res) => {
     rate: result.snapshot,
     history: getRateHistory(15)
   });
+});
+
+function buildAdminCatalogPayload(cat) {
+  const pausedMap = getPausedProductsMap();
+  const customMargins = getCategoryMargins();
+  const productMargins = getProductMarginsMap();
+  const baseMarkups = { ...(cat?.markup_pct_by_category || {}) };
+  const effRate = getEffectiveRate(cat);
+
+  const categoriesMeta = Object.keys(baseMarkups).map(name => ({
+    category: name,
+    baseMarginPct: Number(baseMarkups[name]),
+    currentMarginPct: Object.prototype.hasOwnProperty.call(customMargins, name)
+      ? customMargins[name]
+      : Number(baseMarkups[name]),
+    isOverridden: Object.prototype.hasOwnProperty.call(customMargins, name)
+  }));
+
+  const products = (cat?.categories || []).map(p => {
+    const firstVar = p.variants?.[0] || null;
+    const priced = firstVar ? computeVariantPricing(cat, p, firstVar, effRate, customMargins, productMargins) : null;
+    const catMargin = Object.prototype.hasOwnProperty.call(customMargins, p.category)
+      ? customMargins[p.category]
+      : getBaseMarkupForProduct(cat, p);
+    const hasProdMargin = Object.prototype.hasOwnProperty.call(productMargins, p.product);
+    return {
+      product: p.product,
+      category: p.category,
+      deliveryType: p.delivery_type || 'inmediata',
+      paused: Boolean(pausedMap[p.product]),
+      variantsCount: (p.variants || []).length,
+      categoryMarginPct: catMargin,
+      marginPct: hasProdMargin ? productMargins[p.product] : catMargin,
+      isMarginOverridden: hasProdMargin,
+      minBs: priced ? priced.totalBs : 0,
+      minUsd: priced ? Number((priced.baseUsd + priced.ivaUsd).toFixed(2)) : 0
+    };
+  });
+
+  return {
+    categories: categoriesMeta,
+    products
+  };
+}
+
+app.get('/api/admin/catalog', requireAdmin, (_req, res) => {
+  const cat = loadCatalog();
+  res.json({ ok: true, ...buildAdminCatalogPayload(cat) });
+});
+
+app.patch('/api/admin/catalog/product', requireAdmin, (req, res) => {
+  const cat = loadCatalog();
+  const productName = String(req.body?.product || '').trim();
+  const exists = (cat?.categories || []).some(p => p.product === productName);
+  if (!exists) {
+    return res.status(404).json({ ok: false, error: 'Servicio no encontrado en el catálogo.' });
+  }
+  const updates = {};
+  if (req.body?.paused !== undefined) {
+    updates.paused = setProductPaused(productName, Boolean(req.body.paused));
+  }
+  if (req.body?.marginPct !== undefined) {
+    const raw = req.body.marginPct;
+    if (raw === null || raw === '') {
+      updates.margin = setProductMargin(productName, null);
+    } else {
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0 || n > 60) {
+        return res.status(400).json({ ok: false, error: 'Porcentaje de ganancia inválido (usa 0% a 60%).' });
+      }
+      updates.margin = setProductMargin(productName, n);
+    }
+  }
+  res.json({ ok: true, updated: updates, ...buildAdminCatalogPayload(cat) });
+});
+
+app.post('/api/admin/catalog/margins', requireAdmin, (req, res) => {
+  const cat = loadCatalog();
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  if (body.reset === true) {
+    setCategoryMargins({});
+    clearAllProductMargins();
+    return res.json({ ok: true, ...buildAdminCatalogPayload(cat) });
+  }
+  const incoming = body.margins && typeof body.margins === 'object' ? body.margins : {};
+  const validCats = new Set(Object.keys(cat?.markup_pct_by_category || {}));
+  const nextMargins = {};
+  for (const [catName, rawVal] of Object.entries(incoming)) {
+    if (!validCats.has(catName)) continue;
+    const n = Number(rawVal);
+    if (!Number.isFinite(n) || n < 0 || n > 60) {
+      return res.status(400).json({ ok: false, error: `Porcentaje de ganancia inválido para ${catName} (usa 0% a 60%).` });
+    }
+    const baseVal = Number(cat.markup_pct_by_category[catName]);
+    if (Math.abs(n - baseVal) >= 0.01) {
+      nextMargins[catName] = Number(n.toFixed(2));
+    }
+  }
+  setCategoryMargins(nextMargins);
+  res.json({ ok: true, ...buildAdminCatalogPayload(cat) });
 });
 
 // Static assets

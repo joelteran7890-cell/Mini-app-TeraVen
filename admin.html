@@ -257,6 +257,113 @@
     .tag-stale { background: var(--red-soft); color: #FCA5A5; }
     .tag-ok { background: var(--green-soft); color: #6EE7B7; }
 
+    .margins-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 640px) {
+      .margins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .margin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .margin-row-info { min-width: 0; }
+    .margin-row-info strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .margin-row-info span { font-size: 11px; color: var(--muted); }
+    .margin-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .margin-input-wrap input {
+      width: 68px;
+      min-height: 36px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #080C14;
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      text-align: right;
+    }
+    .cat-prod-list {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    @media (min-width: 640px) {
+      .cat-prod-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .cat-prod-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cat-prod-row.is-overridden {
+      border-color: rgba(229, 181, 79, 0.4);
+    }
+    .cat-prod-row.is-paused {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.06);
+    }
+    .cat-prod-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cat-prod-info { min-width: 0; }
+    .cat-prod-info strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-prod-info span { font-size: 11px; color: var(--muted); display: block; }
+    .cat-prod-margin-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+    .cat-prod-margin-bar label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cat-prod-margin-bar input {
+      width: 66px;
+      min-height: 32px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #080C14;
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      text-align: right;
+    }
+    .cat-prod-margin-bar .btn-sm {
+      min-height: 32px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+
     .toolbar {
       display: flex;
       flex-direction: column;
@@ -503,7 +610,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="fx-buffer">Margen (%)</label>
+            <label for="fx-buffer">Protección FX (%)</label>
             <input id="fx-buffer" type="number" step="0.1" min="0" max="25" value="2" />
           </div>
           <div class="field">
@@ -515,6 +622,37 @@
         <div id="fx-err" class="err" role="alert"></div>
 
         <div class="history-list" id="fx-history"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>Porcentaje de ganancia (%) y disponibilidad</span>
+          <span class="tag tag-ok" id="cat-status-badge">Cargando...</span>
+        </div>
+
+        <form id="margins-form">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">Porcentaje de ganancia por categoría (%)</div>
+          <div class="margins-grid" id="margins-grid"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn btn-sm btn-gold" type="submit" id="save-margins-btn">Guardar ganancias por categoría</button>
+            <button class="btn btn-sm" type="button" onclick="resetMargins()">Restaurar porcentajes base</button>
+          </div>
+          <div id="margins-err" class="err" role="alert"></div>
+        </form>
+
+        <div class="toolbar" style="padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:12px;color:var(--muted);font-weight:600">Porcentaje de ganancia individual y disponibilidad por servicio</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="cat-prod-search" type="search" style="flex:1;min-width:180px" placeholder="Buscar servicio para ajustar ganancia (%) o pausar (ej. Digitel, Netflix...)" />
+            <select id="cat-prod-filter" style="min-width:160px">
+              <option value="">Todas las categorías</option>
+              <option value="__PAUSED__">Solo pausados</option>
+            </select>
+          </div>
+        </div>
+        <div class="cat-prod-list" id="cat-prod-list">
+          <div class="empty">Cargando servicios...</div>
+        </div>
       </section>
 
       <section class="card">
@@ -655,7 +793,7 @@
         input.value = '';
         showApp();
         renderSummary(data);
-        await loadOrders();
+        await Promise.all([loadOrders(), loadAdminCatalog()]);
       } catch {
         err.textContent = 'Error de conexión con el servidor.';
         err.classList.add('show');
@@ -728,7 +866,107 @@
         const res = await api('/api/admin/summary');
         const data = await res.json();
         if (res.ok && data.ok) renderSummary(data);
-        await loadOrders();
+        await Promise.all([loadOrders(), loadAdminCatalog()]);
+      } catch {}
+    }
+
+    let adminCatalogData = { categories: [], products: [] };
+
+    async function loadAdminCatalog() {
+      try {
+        const res = await api('/api/admin/catalog');
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          adminCatalogData = data;
+          renderAdminCatalog();
+        }
+      } catch {}
+    }
+
+    function renderAdminCatalog() {
+      const cats = adminCatalogData.categories || [];
+      const prods = adminCatalogData.products || [];
+      const pausedCnt = prods.filter(p => p.paused).length;
+      const badge = document.getElementById('cat-status-badge');
+      badge.className = pausedCnt > 0 ? 'tag tag-VERIFYING' : 'tag tag-ok';
+      badge.textContent = `${prods.length - pausedCnt} activos · ${pausedCnt} pausados`;
+
+      const mGrid = document.getElementById('margins-grid');
+      mGrid.innerHTML = cats.map(c => `
+        <div class="margin-row">
+          <div class="margin-row-info">
+            <strong title="${esc(c.category)}">${esc(c.category)}</strong>
+            <span>Base: ${esc(c.baseMarginPct)}% ${c.isOverridden ? '· Ajustado' : ''}</span>
+          </div>
+          <div class="margin-input-wrap">
+            <input type="number" step="0.5" min="0" max="60" data-margin-cat="${esc(c.category)}" value="${esc(c.currentMarginPct)}" aria-label="Margen para ${esc(c.category)}" />
+            <span style="font-size:12px;color:var(--muted)">%</span>
+          </div>
+        </div>
+      `).join('');
+
+      const sel = document.getElementById('cat-prod-filter');
+      const prevFilter = sel.value;
+      const baseOpts = `<option value="">Todas las categorías (${prods.length})</option><option value="__PAUSED__">Solo pausados (${pausedCnt})</option>`;
+      sel.innerHTML = baseOpts + cats.map(c => `<option value="${esc(c.category)}">${esc(c.category)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prevFilter)) sel.value = prevFilter;
+
+      renderAdminProductsList();
+    }
+
+    function renderAdminProductsList() {
+      const list = document.getElementById('cat-prod-list');
+      const q = (document.getElementById('cat-prod-search').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('cat-prod-filter').value;
+
+      const filtered = (adminCatalogData.products || []).filter(p => {
+        if (catFilter === '__PAUSED__' && !p.paused) return false;
+        if (catFilter && catFilter !== '__PAUSED__' && p.category !== catFilter) return false;
+        if (q && !p.product.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty" style="grid-column:1/-1">No hay servicios con ese filtro.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => `
+        <div class="cat-prod-row ${p.paused ? 'is-paused' : ''} ${p.isMarginOverridden ? 'is-overridden' : ''}">
+          <div class="cat-prod-top">
+            <div class="cat-prod-info">
+              <strong title="${esc(p.product)}">${esc(p.product)}</strong>
+              <span>${esc(p.category)} · Ganancia: ${esc(p.marginPct)}%${p.isMarginOverridden ? ' (propio)' : ''} · Desde Bs. ${fmtBs(p.minBs)} ($${fmtUsd(p.minUsd)})</span>
+            </div>
+            <button type="button" class="btn btn-sm ${p.paused ? 'btn-green' : 'btn-red'}" data-toggle-prod="${esc(p.product)}" data-next-paused="${p.paused ? '0' : '1'}">
+              ${p.paused ? 'Activar' : 'Pausar'}
+            </button>
+          </div>
+          <div class="cat-prod-margin-bar">
+            <label>Ganancia:</label>
+            <input type="number" step="0.5" min="0" max="60" data-prod-margin-input="${esc(p.product)}" value="${esc(p.marginPct)}" aria-label="Porcentaje de ganancia para ${esc(p.product)}" />
+            <span style="font-size:12px;color:var(--muted)">%</span>
+            <button type="button" class="btn btn-sm btn-gold" data-save-prod-margin="${esc(p.product)}">Guardar %</button>
+            ${p.isMarginOverridden ? `<button type="button" class="btn btn-sm" data-reset-prod-margin="${esc(p.product)}" title="Volver al porcentaje de la categoría">Usar cat. (${esc(p.categoryMarginPct)}%)</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function resetMargins() {
+      try {
+        const res = await api('/api/admin/catalog/margins', {
+          method: 'POST',
+          body: JSON.stringify({ reset: true })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          toast(data.error || 'No se pudieron restaurar los márgenes.');
+          return;
+        }
+        adminCatalogData = data;
+        renderAdminCatalog();
+        toast('Márgenes restaurados al valor base.');
       } catch {}
     }
 
@@ -916,6 +1154,7 @@
           err.classList.add('show');
         } else {
           renderRateBlock(data.rate, data.history);
+          await loadAdminCatalog();
           toast(`Tasa actualizada: Bs. ${fmtBs(data.rate.effectiveRate)}`);
         }
       } catch {}
@@ -946,8 +1185,124 @@
           return;
         }
         renderRateBlock(data.rate, data.history);
+        await loadAdminCatalog();
         toast('Configuración de tasa guardada.');
       } catch {}
+    });
+
+    document.getElementById('margins-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('margins-err');
+      err.classList.remove('show');
+      const margins = {};
+      document.querySelectorAll('input[data-margin-cat]').forEach(inp => {
+        margins[inp.dataset.marginCat] = Number(inp.value);
+      });
+      try {
+        const res = await api('/api/admin/catalog/margins', {
+          method: 'POST',
+          body: JSON.stringify({ margins })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          err.textContent = data.error || 'No se pudieron guardar los márgenes.';
+          err.classList.add('show');
+          return;
+        }
+        adminCatalogData = data;
+        renderAdminCatalog();
+        toast('Márgenes actualizados en la tienda.');
+      } catch {}
+    });
+
+    document.getElementById('cat-prod-search').addEventListener('input', renderAdminProductsList);
+    document.getElementById('cat-prod-filter').addEventListener('change', renderAdminProductsList);
+    document.getElementById('cat-prod-list').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const inp = e.target.closest('input[data-prod-margin-input]');
+      if (!inp) return;
+      e.preventDefault();
+      const saveBtn = inp.closest('.cat-prod-row')?.querySelector('button[data-save-prod-margin]');
+      if (saveBtn) saveBtn.click();
+    });
+    document.getElementById('cat-prod-list').addEventListener('click', async (e) => {
+      const saveMarginBtn = e.target.closest('button[data-save-prod-margin]');
+      if (saveMarginBtn) {
+        const product = saveMarginBtn.dataset.saveProdMargin;
+        const row = saveMarginBtn.closest('.cat-prod-row');
+        const inp = row?.querySelector('input[data-prod-margin-input]');
+        const marginPct = Number(inp?.value);
+        if (!Number.isFinite(marginPct) || marginPct < 0 || marginPct > 60) {
+          toast('Ingresa un porcentaje válido entre 0% y 60%.');
+          return;
+        }
+        saveMarginBtn.disabled = true;
+        try {
+          const res = await api('/api/admin/catalog/product', {
+            method: 'PATCH',
+            body: JSON.stringify({ product, marginPct })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            toast(data.error || 'No se pudo actualizar el porcentaje.');
+            saveMarginBtn.disabled = false;
+            return;
+          }
+          adminCatalogData = data;
+          renderAdminCatalog();
+          toast(`Ganancia de ${product} actualizada a ${marginPct}%.`);
+        } catch {
+          saveMarginBtn.disabled = false;
+        }
+        return;
+      }
+
+      const resetMarginBtn = e.target.closest('button[data-reset-prod-margin]');
+      if (resetMarginBtn) {
+        const product = resetMarginBtn.dataset.resetProdMargin;
+        resetMarginBtn.disabled = true;
+        try {
+          const res = await api('/api/admin/catalog/product', {
+            method: 'PATCH',
+            body: JSON.stringify({ product, marginPct: null })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            toast(data.error || 'No se pudo restaurar el porcentaje.');
+            resetMarginBtn.disabled = false;
+            return;
+          }
+          adminCatalogData = data;
+          renderAdminCatalog();
+          toast(`${product} ahora usa el porcentaje de su categoría.`);
+        } catch {
+          resetMarginBtn.disabled = false;
+        }
+        return;
+      }
+
+      const btn = e.target.closest('button[data-toggle-prod]');
+      if (!btn) return;
+      const product = btn.dataset.toggleProd;
+      const paused = btn.dataset.nextPaused === '1';
+      btn.disabled = true;
+      try {
+        const res = await api('/api/admin/catalog/product', {
+          method: 'PATCH',
+          body: JSON.stringify({ product, paused })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          toast(data.error || 'No se pudo actualizar el servicio.');
+          btn.disabled = false;
+          return;
+        }
+        adminCatalogData = data;
+        renderAdminCatalog();
+        toast(paused ? `${product} pausado (agotado).` : `${product} reactivado.`);
+      } catch {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('status-chips').addEventListener('click', (e) => {
