@@ -3,23 +3,30 @@
 Todo el flujo funciona **sin suscripciones ni planes de pago**: servidor local con SQLite nativo (`node:sqlite`), bot de Telegram por **Long Polling** (no necesitas webhook de pago) y lector local de notificaciones bancarias usando **Termux:API**.
 
 ## Inicio rápido (un solo comando)
-Si ya tienes tu bot anterior en `~/recarven_bot` (con `bot_recarven.py`, `verificador_pagos.py`, `miniapp/` y `data/catalogo_recarven-v4.json`), pon TeraVen en una carpeta aparte (por ejemplo `~/recarven_bot/teraven` o `~/teraven`) para no borrar nada:
+Si ya tienes tu bot anterior en `~/recarven_bot` (con `bot_recarven.py`, `verificador_pagos.py`, `miniapp/` y `data/catalogo_recarven-v4.json`), pon TeraVen en una carpeta aparte (por ejemplo `~/teraven`) para no borrar nada.
 
+**Primera vez:**
 ```bash
 cd ~/teraven
 bash setup-termux.sh
 ```
-Antes de encender TeraVen, detén tu sesión `tmux` anterior si usa el mismo `@Rcarvene_app_bot` (así evitas error `409 Conflict` en Telegram):
-```bash
-tmux kill-session -t recarven
-./start-teraven.sh
-```
-Tanto `setup-termux.sh` como `start-teraven.sh` sincronizan automáticamente `~/recarven_bot/data/catalogo_recarven-v4.json` si es válido y más reciente, sin tocar tus archivos anteriores.
 
-Para detener los 3 procesos:
+**Cada vez que se cierre Termux o quieras encender todo automático (servidor + túnel HTTPS + botón de Telegram + bot + monitor de pagos):**
 ```bash
-./stop-teraven.sh
+cd ~/teraven
+python iniciar_teraven.py
 ```
+No necesitas abrir `@BotFather` ni cambiar la URL a mano: `iniciar_teraven.py` obtiene la nueva URL HTTPS de `cloudflared`, actualiza tu `.env` de forma privada (`chmod 600`) y vincula el botón **TeraVen** en Telegram automáticamente.
+
+Otros comandos útiles:
+```bash
+python iniciar_teraven.py --status   # Ver si todo está activo
+python iniciar_teraven.py --stop     # Detener todos los servicios
+```
+
+*(Antes de encender TeraVen por primera vez, detén tu sesión `tmux` anterior si usa el mismo `@Rcarvene_app_bot` con `tmux kill-session -t recarven` para evitar el error `409 Conflict` en Telegram).*
+
+Tanto `setup-termux.sh` como `iniciar_teraven.py` y `start-teraven.sh` sincronizan automáticamente `~/recarven_bot/data/catalogo_recarven-v4.json` si es válido y más reciente, sin tocar tus archivos anteriores.
 
 ## 1. Requisitos gratuitos en tu Android
 1. Instala **Termux** y **Termux:API** desde **F-Droid** (mismo origen para que se comuniquen correctamente).

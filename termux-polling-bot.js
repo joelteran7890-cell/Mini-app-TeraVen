@@ -43,6 +43,8 @@ if (fs.existsSync(envPath)) {
 
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
+const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '');
+const HAS_HTTPS_APP_URL = /^https:\/\/[a-z0-9.-]+/i.test(PUBLIC_BASE_URL);
 const RECARVEN_URL = 'https://www.recarvenca.com/';
 
 if (!BOT_TOKEN || !ADMIN_CHAT_ID) {
@@ -179,18 +181,60 @@ async function handleCallbackQuery(cb) {
   }
 }
 
-async function handleAdminCommand(msg) {
+async function sendCustomerWelcome(chatId) {
+  const payload = {
+    chat_id: chatId,
+    text: [
+      '<b>¡Bienvenido a TeraVen!</b>',
+      'Recargas móviles, streaming, gaming, gift cards y más en Venezuela con tasa actualizada y soporte directo.',
+      '',
+      HAS_HTTPS_APP_URL
+        ? 'Pulsa el botón para abrir la tienda de forma segura dentro de Telegram:'
+        : 'La tienda está en mantenimiento en este momento. Escríbenos aquí si necesitas ayuda.'
+    ].join('\n'),
+    parse_mode: 'HTML',
+    disable_web_page_preview: true
+  };
+  if (HAS_HTTPS_APP_URL) {
+    payload.reply_markup = {
+      inline_keyboard: [[{ text: 'Abrir tienda TeraVen', web_app: { url: PUBLIC_BASE_URL } }]]
+    };
+  }
+  return tgCall('sendMessage', payload);
+}
+
+async function syncChatMenuButton() {
+  if (!HAS_HTTPS_APP_URL) return;
+  const res = await tgCall('setChatMenuButton', {
+    menu_button: {
+      type: 'web_app',
+      text: 'TeraVen',
+      web_app: { url: PUBLIC_BASE_URL }
+    }
+  });
+  if (res?.ok) {
+    console.log(`Botón de menú de Telegram vinculado a: ${PUBLIC_BASE_URL}`);
+  } else {
+    console.warn('No se pudo configurar el botón de menú de Telegram:', res?.description || 'error');
+  }
+}
+
+async function handleIncomingMessage(msg) {
   const senderId = String(msg.from?.id || '');
   const chatId = String(msg.chat?.id || '');
-  if (!safeEqual(senderId, ADMIN_CHAT_ID) || !safeEqual(chatId, ADMIN_CHAT_ID)) {
-    return;
-  }
-
   const text = String(msg.text || '').trim();
   if (!text.startsWith('/')) return;
 
   const [rawCmd, ...rest] = text.split(/\s+/);
   const cmd = rawCmd.toLowerCase().split('@')[0];
+
+  const isAdmin = safeEqual(senderId, ADMIN_CHAT_ID) && safeEqual(chatId, ADMIN_CHAT_ID);
+  if (!isAdmin) {
+    if (msg.chat?.type === 'private' && (cmd === '/start' || cmd === '/tienda' || cmd === '/comprar')) {
+      await sendCustomerWelcome(chatId);
+    }
+    return;
+  }
 
   if (cmd === '/start' || cmd === '/ayuda' || cmd === '/help') {
     await sendAdmin([
@@ -200,8 +244,11 @@ async function handleAdminCommand(msg) {
       '• /resumen — ventas y órdenes de hoy',
       '• /tasa — tasa efectiva, BCV y Paralelo + botón de refresco',
       '• /nota RV-XXXXXX texto — guarda PIN/nota y avisa al cliente',
-      '• /bateria — estado del teléfono servidor (Termux:API)'
-    ].join('\n'));
+      '• /bateria — estado del teléfono servidor (Termux:API)',
+      HAS_HTTPS_APP_URL ? `\nMini App activa: ${escapeHtml(PUBLIC_BASE_URL)}` : '\nConfigura PUBLIC_BASE_URL en .env para activar el botón de la tienda.'
+    ].join('\n'), HAS_HTTPS_APP_URL ? {
+      inline_keyboard: [[{ text: 'Abrir tienda TeraVen', web_app: { url: PUBLIC_BASE_URL } }]]
+    } : undefined);
     return;
   }
 
@@ -311,6 +358,7 @@ async function handleAdminCommand(msg) {
 
 async function main() {
   console.log('TeraVen Telegram long-polling bot iniciado (sin webhook ni suscripciones).');
+  await syncChatMenuButton().catch(() => {});
   let offset = 0;
 
   while (true) {
@@ -329,7 +377,7 @@ async function main() {
         if (upd.callback_query) {
           await handleCallbackQuery(upd.callback_query).catch(() => {});
         } else if (upd.message) {
-          await handleAdminCommand(upd.message).catch(() => {});
+          await handleIncomingMessage(upd.message).catch(() => {});
         }
       }
     } catch {
