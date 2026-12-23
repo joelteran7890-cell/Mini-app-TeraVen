@@ -17,6 +17,8 @@
       --accent-soft: rgba(0, 200, 117, 0.14);
       --warn: #F5B727;
       --warn-soft: rgba(245, 183, 39, 0.14);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --copper: #D97736;
       --radius: 18px;
     }
@@ -28,7 +30,7 @@
       background: radial-gradient(circle at top, #122133 0%, var(--bg) 52%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 104px;
+      padding-bottom: 108px;
       overflow-x: hidden;
     }
 
@@ -40,7 +42,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
@@ -52,16 +54,40 @@
     }
     .brand-title { font-size: 15px; font-weight: 700; line-height: 1.1; }
     .brand-sub { font-size: 11px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
     .rate-pill {
       background: rgba(19, 30, 43, 0.9);
       border: 1px solid var(--border);
       padding: 6px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--warn);
       white-space: nowrap;
     }
+    .rate-pill.stale {
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--danger-soft);
+    }
+
+    /* Stale rate alert banner */
+    .stale-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FECACA;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+    .stale-banner.show { display: flex; }
+    .stale-banner b { color: #FFFFFF; }
+    .stale-banner .ico { font-size: 16px; line-height: 1.2; flex: 0 0 auto; }
 
     /* Screens */
     .screen { display: none; animation: fadeIn 0.22s ease; }
@@ -78,9 +104,9 @@
       overflow: hidden;
       background: linear-gradient(160deg, #16263A 0%, #0D1724 65%, #0A111A 100%);
       border: 1px solid var(--border);
-      padding: 28px 20px 22px;
+      padding: 26px 20px 22px;
       text-align: center;
-      margin-top: 8px;
+      margin-top: 6px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
     }
     .hero-badge {
@@ -90,10 +116,10 @@
       font-size: 11px; font-weight: 700; padding: 5px 12px;
       border-radius: 999px; margin-bottom: 14px;
     }
-    .hero h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 10px; }
-    .hero p { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 20px; }
+    .hero h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 10px; }
+    .hero p { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 18px; }
     .hero-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;
     }
     .stat-box {
       background: rgba(255, 255, 255, 0.04);
@@ -102,13 +128,15 @@
     }
     .stat-box b { display: block; font-size: 15px; color: var(--text); }
     .stat-box span { font-size: 11px; color: var(--muted); }
+    .hero-actions { display: flex; flex-direction: column; gap: 10px; }
 
     /* Buttons */
     .btn {
       width: 100%; border: none; border-radius: 999px;
-      padding: 14px 18px; font-size: 15px; font-weight: 700;
+      padding: 13px 18px; font-size: 15px; font-weight: 700;
       cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
@@ -118,6 +146,14 @@
     }
     .btn-secondary {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      font-size: 13px; padding: 11px 16px;
+    }
+    .btn-support {
+      background: rgba(42, 171, 238, 0.14);
+      color: #7DD3FC;
+      border: 1px solid rgba(42, 171, 238, 0.35);
+      font-size: 13px;
+      padding: 11px 16px;
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
@@ -155,17 +191,23 @@
       padding: 13px 12px;
       cursor: pointer;
       display: flex; flex-direction: column; justify-content: space-between;
-      min-height: 122px;
+      min-height: 124px;
       transition: border-color 0.15s ease, transform 0.12s ease;
     }
     .prod-card:active { transform: scale(0.97); }
     .prod-card:hover { border-color: rgba(0, 200, 117, 0.45); }
     .prod-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .prod-icon {
-      width: 34px; height: 34px; border-radius: 11px;
-      background: rgba(255, 255, 255, 0.06);
-      display: grid; place-items: center; font-size: 18px;
+
+    /* Custom Brand SVG Logos */
+    .prod-logo {
+      width: 36px; height: 36px; border-radius: 11px;
+      display: grid; place-items: center;
+      overflow: hidden;
+      flex: 0 0 auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
+    .prod-logo svg { width: 100%; height: 100%; display: block; }
+
     .badge {
       font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
       text-transform: uppercase; letter-spacing: 0.3px;
@@ -185,7 +227,7 @@
       margin-bottom: 12px;
     }
     .detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .detail-header .prod-icon { width: 46px; height: 46px; font-size: 23px; border-radius: 14px; }
+    .detail-header .prod-logo { width: 46px; height: 46px; border-radius: 14px; }
     .detail-title { font-size: 18px; font-weight: 800; line-height: 1.2; }
     .detail-cat { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
@@ -221,14 +263,27 @@
     .variant-bs { font-size: 14px; font-weight: 800; color: var(--accent); }
     .variant-usd { font-size: 11px; color: var(--muted); }
 
-    /* Form inputs */
+    /* Form inputs & validation */
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
     .field input[type="text"], .field input[type="tel"] {
-      width: 100%; background: var(--card-2); border: 1px solid var(--border);
+      width: 100%; background: var(--card-2); border: 1.5px solid var(--border);
       color: var(--text); border-radius: 14px; padding: 12px 14px; font-size: 15px; outline: none;
+      transition: border-color 0.14s ease;
     }
     .field input:focus { border-color: var(--accent); }
+    .field input.invalid { border-color: var(--danger); background: rgba(239, 68, 68, 0.07); }
+    .field input.valid { border-color: rgba(0, 200, 117, 0.65); }
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 5px; display: block; }
+    .field-error {
+      display: none;
+      font-size: 11px;
+      color: #FCA5A5;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+    .field-error.show { display: block; }
+
     .checkbox-row {
       display: flex; align-items: center; gap: 10px;
       background: var(--card-2); border: 1px solid var(--border);
@@ -257,7 +312,7 @@
     /* Confirmation */
     .confirm-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 24px; padding: 26px 18px; text-align: center; margin-top: 8px;
+      border-radius: 24px; padding: 24px 18px; text-align: center; margin-top: 8px;
     }
     .check-circle {
       width: 68px; height: 68px; border-radius: 50%;
@@ -270,10 +325,11 @@
     .ticket-box {
       background: var(--bg); border: 1px dashed rgba(255,255,255,0.2);
       border-radius: 16px; padding: 13px; text-align: left; font-size: 13px;
-      margin-bottom: 18px;
+      margin-bottom: 14px; line-height: 1.5;
     }
+    .confirm-actions { display: flex; flex-direction: column; gap: 9px; }
 
-    /* Bottom Dock (inspired by the video) */
+    /* Bottom Dock */
     .dock-wrap {
       position: fixed; left: 0; right: 0; bottom: 12px;
       display: flex; justify-content: center; padding: 0 10px; z-index: 50;
@@ -281,8 +337,8 @@
     }
     .dock {
       pointer-events: auto;
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(15, 25, 37, 0.86);
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(15, 25, 37, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -296,15 +352,20 @@
     .dock::-webkit-scrollbar { display: none; }
     .dock-item {
       flex: 0 0 auto;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 5px;
       background: transparent; border: 1px solid transparent;
       color: var(--muted); padding: 8px 11px; border-radius: 999px;
       font-size: 12px; font-weight: 600; cursor: pointer;
       transition: all 0.15s ease;
     }
-    .dock-item .ico { font-size: 15px; }
+    .dock-item .ico { font-size: 14px; }
     .dock-item.active {
       background: var(--text); color: #09111A; font-weight: 800;
+    }
+    .dock-item.support-btn {
+      color: #7DD3FC;
+      border-color: rgba(42, 171, 238, 0.28);
+      background: rgba(42, 171, 238, 0.1);
     }
   </style>
 </head>
@@ -318,7 +379,18 @@
           <div class="brand-sub" id="updated-text">Cargando catálogo...</div>
         </div>
       </div>
-      <div class="rate-pill" id="rate-pill">Bs. -- / USD</div>
+      <div class="topbar-right">
+        <div class="rate-pill" id="rate-pill">Bs. -- / USD</div>
+      </div>
+    </div>
+
+    <!-- Alerta de tasa desactualizada -->
+    <div id="stale-banner" class="stale-banner" role="alert">
+      <div class="ico">⚠️</div>
+      <div>
+        <b>Tasa posiblemente desactualizada</b><br />
+        <span id="stale-detail">Esta tasa tiene más de 60 minutos sin actualizarse. Confirma el monto vigente con soporte antes de pagar.</span>
+      </div>
     </div>
 
     <!-- SCREEN 1: Welcome -->
@@ -332,7 +404,10 @@
           <div class="stat-box"><b id="stat-skus">309</b><span>Opciones</span></div>
           <div class="stat-box"><b>15 min</b><span>Tasa fija</span></div>
         </div>
-        <button class="btn btn-primary" onclick="openCatalog('ALL')">Entrar a la tienda →</button>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="openCatalog('ALL')">Entrar a la tienda →</button>
+          <button class="btn btn-support" onclick="openSupport()">💬 Soporte en Telegram</button>
+        </div>
       </div>
     </section>
 
@@ -397,7 +472,11 @@
         <h2>¡Orden lista!</h2>
         <p id="confirm-sub">Tu solicitud fue enviada al bot de Telegram con el monto exacto y los datos de pago.</p>
         <div class="ticket-box" id="ticket-box"></div>
-        <button class="btn btn-primary" id="confirm-action-btn" onclick="closeOrReturn()">Volver a la tienda</button>
+        <div class="confirm-actions">
+          <button class="btn btn-secondary" id="copy-total-btn" onclick="copyOrderAmount()">📋 Copiar monto exacto</button>
+          <button class="btn btn-primary" id="confirm-action-btn" onclick="closeOrReturn()">Volver a la tienda</button>
+          <button class="btn btn-support" onclick="openSupport()">💬 ¿Necesitas ayuda? Contactar soporte</button>
+        </div>
       </div>
     </section>
   </div>
@@ -408,6 +487,12 @@
   </div>
 
   <script>
+    // 🔧 CONFIGURACIÓN RÁPIDA: cambia SUPPORT_USERNAME por tu usuario real de Telegram (sin @)
+    const CONFIG = {
+      SUPPORT_USERNAME: 'RecargasVenezuelaSoporte', // ej: 'tu_usuario_telegram'
+      MAX_RATE_AGE_MINUTES: 60
+    };
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -427,19 +512,54 @@
     };
 
     const FIELD_LABELS = {
-      'numero_telefono': { label: 'Número de teléfono', placeholder: 'Ej: 04121234567', type: 'tel' },
-      'numero_contrato': { label: 'Número de contrato Inter', placeholder: 'Ej: 12345678', type: 'text' },
-      'email_o_binance_id': { label: 'Correo o Binance ID', placeholder: 'usuario@correo.com o ID', type: 'text' },
-      'id_usuario': { label: 'ID / UID del jugador', placeholder: 'Ingresa tu ID exacto', type: 'text' },
-      'nombre_cliente': { label: 'Nombre del cliente', placeholder: 'Ej: Carlos Pérez', type: 'text' },
-      'es_renovacion': { label: 'Es una renovación de cuenta existente', type: 'checkbox' }
+      'numero_telefono': {
+        label: 'Número de teléfono (Venezuela)',
+        placeholder: 'Ej: 04121234567',
+        type: 'tel',
+        numeric: true,
+        maxLength: 11,
+        hint: '11 dígitos sin espacios ni guiones (0412, 0414, 0424, 0416, 0426).'
+      },
+      'numero_contrato': {
+        label: 'Número de contrato Inter',
+        placeholder: 'Ej: 12345678',
+        type: 'tel',
+        numeric: true,
+        maxLength: 14,
+        hint: 'Solo números, tal como aparece en tu factura.'
+      },
+      'email_o_binance_id': {
+        label: 'Correo o Binance ID',
+        placeholder: 'usuario@correo.com o ID',
+        type: 'text',
+        hint: 'Verifica que el correo o ID sea exacto.'
+      },
+      'id_usuario': {
+        label: 'ID / UID del jugador',
+        placeholder: 'Ingresa tu ID exacto',
+        type: 'text',
+        hint: 'Copia tu ID directo desde el perfil del juego.'
+      },
+      'nombre_cliente': {
+        label: 'Nombre del cliente',
+        placeholder: 'Ej: Carlos Pérez',
+        type: 'text'
+      },
+      'es_renovacion': {
+        label: 'Es una renovación de cuenta existente',
+        type: 'checkbox'
+      }
     };
+
+    // Prefijos válidos de telefonía móvil en Venezuela
+    const VE_PHONE_REGEX = /^(0412|0414|0424|0416|0426)\d{7}$/;
 
     let catalog = null;
     let activeCategory = 'ALL';
     let selectedProduct = null;
     let selectedVariant = null;
     let payMethod = 'PAGO_MOVIL';
+    let lastOrderCopyText = '';
 
     function fmtBs(val) {
       return Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -448,10 +568,135 @@
       return Number(val || 0).toFixed(2);
     }
 
+    function openSupport() {
+      const user = (CONFIG.SUPPORT_USERNAME || '').replace(/^@/, '').trim();
+      const url = user ? `https://t.me/${user}` : 'https://t.me/';
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener');
+      }
+    }
+
     function showScreen(name) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('screen-' + name).classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Genera un logo SVG nítido y ligero para cada marca/servicio (sin depender de imágenes externas)
+    function getProductLogoSvg(item) {
+      const n = (item.product || '').toLowerCase();
+      const makeBadge = (bg, fg, text, size = 14) =>
+        `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="${bg}"/>
+          <text x="20" y="25.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="${size}" fill="${fg}">${text}</text>
+        </svg>`;
+
+      if (n.includes('digitel')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#1E1B4B"/>
+          <circle cx="20" cy="20" r="11" fill="#8B5CF6"/>
+          <text x="20" y="25" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#FFFFFF">d</text>
+        </svg>`;
+      }
+      if (n.includes('movistar')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#019DF4"/>
+          <path d="M10 26 C12 13, 17 13, 20 22 C23 13, 28 13, 30 26" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (n.includes('movilnet')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#EA580C"/>
+          <path d="M11 25 C15 16, 25 16, 29 25" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="20" cy="14" r="3.2" fill="#FDE047"/>
+        </svg>`;
+      }
+      if (n.includes('inter')) {
+        return makeBadge('#DC2626', '#FFFFFF', 'inter', 11);
+      }
+      if (n.includes('binance') || n.includes('usdt')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#181A20"/>
+          <path d="M20 9 L29 18 L20 27 L11 18 Z" fill="none" stroke="#F0B90B" stroke-width="2.8"/>
+          <rect x="17.5" y="15.5" width="5" height="5" transform="rotate(45 20 18)" fill="#F0B90B"/>
+        </svg>`;
+      }
+      if (n.includes('free fire')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#111827"/>
+          <path d="M21 8 C23 14, 29 16, 27 24 C25.5 29, 21 31, 17 29 C13 27, 13 21, 17 17 C17 20, 19 20, 19 16 C19 12, 20 10, 21 8 Z" fill="#F97316"/>
+          <path d="M21 17 C22.5 20, 24 22, 22.5 26 C21.5 28, 19 28, 18.5 25 C18 22, 19.5 20, 21 17 Z" fill="#FDE047"/>
+        </svg>`;
+      }
+      if (n.includes('netflix')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#141414"/>
+          <path d="M13 30 V10 H17.5 L22.5 24 V10 H27 V30 H22.5 L17.5 16 V30 Z" fill="#E50914"/>
+        </svg>`;
+      }
+      if (n.includes('roblox') || n.includes('robux')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#0F172A"/>
+          <g transform="rotate(14 20 20)">
+            <rect x="10" y="10" width="20" height="20" rx="3" fill="#FFFFFF"/>
+            <rect x="17" y="17" width="6" height="6" rx="1" fill="#0F172A"/>
+          </g>
+        </svg>`;
+      }
+      if (n.includes('playstation') || n.includes('psn')) {
+        return makeBadge('#003087', '#FFFFFF', 'PSN', 12);
+      }
+      if (n.includes('xbox') || n.includes('grand theft')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#107C10"/>
+          <path d="M13 13 L27 27 M27 13 L13 27" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (n.includes('steam')) {
+        return makeBadge('#171A21', '#66C0F4', 'ST', 14);
+      }
+      if (n.includes('amazon')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#232F3E"/>
+          <text x="20" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#FFFFFF">a</text>
+          <path d="M12 27 Q20 32 28 26" fill="none" stroke="#FF9900" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (n.includes('chatgpt') || n.includes('openai')) {
+        return makeBadge('#10A37F', '#FFFFFF', 'AI', 14);
+      }
+      if (n.includes('windows') || n.includes('office')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#0F172A"/>
+          <rect x="10" y="10" width="9" height="9" rx="1.5" fill="#00A4EF"/>
+          <rect x="21" y="10" width="9" height="9" rx="1.5" fill="#7FBA00"/>
+          <rect x="10" y="21" width="9" height="9" rx="1.5" fill="#F25022"/>
+          <rect x="21" y="21" width="9" height="9" rx="1.5" fill="#FFB900"/>
+        </svg>`;
+      }
+      if (n.includes('disney')) {
+        return makeBadge('#113CCF', '#FFFFFF', 'D+', 14);
+      }
+      if (n.includes('spotify')) {
+        return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="11" fill="#1DB954"/>
+          <path d="M12 16 Q20 13 28 16 M13 21 Q20 18.5 27 21 M14.5 26 Q20 24 25.5 26" fill="none" stroke="#04150E" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      // Fallback elegante con iniciales del servicio
+      const initials = (item.product || 'RV')
+        .replace(/[^A-Za-z0-9 ]/g, '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('') || 'RV';
+      const colors = ['#0EA5E9', '#8B5CF6', '#10B981', '#D97736', '#EC4899'];
+      const bg = colors[initials.charCodeAt(0) % colors.length];
+      return makeBadge(bg, '#FFFFFF', initials, 14);
     }
 
     function buildDock() {
@@ -474,6 +719,12 @@
         btn.onclick = () => openCatalog(cat);
         dock.appendChild(btn);
       });
+
+      const supBtn = document.createElement('button');
+      supBtn.className = 'dock-item support-btn';
+      supBtn.innerHTML = '<span class="ico">💬</span><span>Soporte</span>';
+      supBtn.onclick = openSupport;
+      dock.appendChild(supBtn);
     }
 
     function openCatalog(cat) {
@@ -485,23 +736,6 @@
         cat === 'ALL' ? 'Todos los servicios' : cat;
       renderProducts();
       showScreen('catalog');
-    }
-
-    function getProductIcon(item) {
-      const n = item.product.toLowerCase();
-      if (n.includes('digitel') || n.includes('movistar') || n.includes('movilnet')) return '📱';
-      if (n.includes('inter')) return '📡';
-      if (n.includes('binance') || n.includes('usdt')) return '💰';
-      if (n.includes('free fire')) return '🔥';
-      if (n.includes('netflix')) return '🎬';
-      if (n.includes('roblox') || n.includes('robux')) return '🧱';
-      if (n.includes('playstation') || n.includes('psn')) return '🎮';
-      if (n.includes('xbox') || n.includes('grand theft')) return '🟩';
-      if (n.includes('steam')) return '🎯';
-      if (n.includes('amazon')) return '📦';
-      if (n.includes('chatgpt') || n.includes('openai')) return '🤖';
-      if (n.includes('windows') || n.includes('office')) return '💻';
-      return (CAT_META[item.category] || { icon: '⚡' }).icon;
     }
 
     function renderProducts() {
@@ -524,7 +758,7 @@
         card.innerHTML = `
           <div>
             <div class="prod-top">
-              <div class="prod-icon">${getProductIcon(item)}</div>
+              <div class="prod-logo">${getProductLogoSvg(item)}</div>
               <span class="badge ${isFast ? 'badge-fast' : 'badge-manual'}">${isFast ? 'Rápida' : 'Manual'}</span>
             </div>
             <div class="prod-name">${item.product}</div>
@@ -548,7 +782,7 @@
 
       document.getElementById('detail-info').innerHTML = `
         <div class="detail-header">
-          <div class="prod-icon">${getProductIcon(item)}</div>
+          <div class="prod-logo">${getProductLogoSvg(item)}</div>
           <div>
             <div class="detail-title">${item.product}</div>
             <div class="detail-cat">${item.category} • <span class="badge ${isFast ? 'badge-fast' : 'badge-manual'}">${isFast ? 'Inmediata' : item.delivery_type}</span></div>
@@ -561,7 +795,7 @@
       document.getElementById('variant-count').textContent = `${item.variants.length} opciones`;
       list.innerHTML = '';
 
-      item.variants.forEach((v, idx) => {
+      item.variants.forEach(v => {
         const totalUsd = Number(v.base_price_usd) + Number(v.iva_16_usd);
         const row = document.createElement('div');
         row.className = 'variant-row';
@@ -604,10 +838,16 @@
           if (meta.type === 'checkbox') {
             return `<label class="checkbox-row"><input type="checkbox" id="fld-${f}"><span>${meta.label}</span></label>`;
           }
+          const extraAttrs = [
+            meta.numeric ? 'inputmode="numeric" pattern="[0-9]*"' : '',
+            meta.maxLength ? `maxlength="${meta.maxLength}"` : ''
+          ].join(' ');
           return `
             <div class="field">
               <label for="fld-${f}">${meta.label}</label>
-              <input id="fld-${f}" type="${meta.type}" placeholder="${meta.placeholder}" />
+              <input id="fld-${f}" type="${meta.type}" placeholder="${meta.placeholder}" ${extraAttrs} oninput="handleFieldInput('${f}', this)" />
+              ${meta.hint ? `<span class="field-hint">${meta.hint}</span>` : ''}
+              <span class="field-error" id="err-${f}"></span>
             </div>
           `;
         }).join('');
@@ -615,6 +855,40 @@
 
       renderSummary();
       showScreen('checkout');
+    }
+
+    function handleFieldInput(fieldName, el) {
+      const meta = FIELD_LABELS[fieldName] || {};
+      if (meta.numeric) {
+        el.value = el.value.replace(/\D/g, '');
+      }
+      validateSingleField(fieldName, el, false);
+    }
+
+    function validateSingleField(fieldName, el, showRequiredError = true) {
+      const errEl = document.getElementById('err-' + fieldName);
+      const val = (el.value || '').trim();
+      let errorMsg = '';
+
+      if (!val) {
+        if (showRequiredError) errorMsg = 'Este campo es obligatorio.';
+      } else if (fieldName === 'numero_telefono') {
+        if (!VE_PHONE_REGEX.test(val)) {
+          errorMsg = 'Ingresa un número VE válido de 11 dígitos (0412, 0414, 0424, 0416 o 0426).';
+        }
+      } else if (fieldName === 'numero_contrato') {
+        if (!/^\d{5,14}$/.test(val)) {
+          errorMsg = 'El contrato debe contener solo números (5 a 14 dígitos).';
+        }
+      }
+
+      if (errEl) {
+        errEl.textContent = errorMsg;
+        errEl.classList.toggle('show', Boolean(errorMsg));
+      }
+      el.classList.toggle('invalid', Boolean(errorMsg));
+      el.classList.toggle('valid', Boolean(val) && !errorMsg);
+      return !errorMsg && Boolean(val);
     }
 
     function setPayMethod(method) {
@@ -648,21 +922,28 @@
     function confirmOrder() {
       const fieldsData = {};
       const required = selectedProduct.fields_required || [];
+      let allValid = true;
+      let firstInvalid = null;
+
       for (const f of required) {
         const el = document.getElementById('fld-' + f);
         if (!el) continue;
         if (el.type === 'checkbox') {
           fieldsData[f] = el.checked;
         } else {
-          const val = el.value.trim();
-          if (!val) {
-            el.focus();
-            el.style.borderColor = '#EF4444';
-            return;
+          const ok = validateSingleField(f, el, true);
+          if (!ok) {
+            allValid = false;
+            if (!firstInvalid) firstInvalid = el;
+          } else {
+            fieldsData[f] = el.value.trim();
           }
-          el.style.borderColor = '';
-          fieldsData[f] = val;
         }
+      }
+
+      if (!allValid) {
+        if (firstInvalid) firstInvalid.focus();
+        return;
       }
 
       const payload = {
@@ -677,14 +958,18 @@
       const totalText = payMethod === 'PAGO_MOVIL'
         ? `Bs. ${fmtBs(v.ref_total_with_iva_bs)}`
         : `$${totalUsd} USDT`;
+      lastOrderCopyText = payMethod === 'PAGO_MOVIL'
+        ? Number(v.ref_total_with_iva_bs).toFixed(2)
+        : totalUsd;
 
       document.getElementById('ticket-box').innerHTML = `
         <div><b>Producto:</b> ${selectedProduct.product}</div>
         <div><b>Opción:</b> ${selectedVariant.label}</div>
         <div><b>Método:</b> ${payMethod === 'PAGO_MOVIL' ? 'Pago Móvil' : 'USDT'}</div>
         <div><b>Total:</b> ${totalText}</div>
-        ${Object.keys(fieldsData).length ? `<div style="margin-top:6px;"><b>Datos:</b> ${Object.entries(fieldsData).map(([k,val]) => `${val}`).join(' • ')}</div>` : ''}
+        ${Object.keys(fieldsData).length ? `<div style="margin-top:6px;"><b>Datos:</b> ${Object.values(fieldsData).join(' • ')}</div>` : ''}
       `;
+      document.getElementById('copy-total-btn').textContent = `📋 Copiar monto (${lastOrderCopyText})`;
 
       if (tg && tg.initData) {
         tg.sendData(JSON.stringify(payload));
@@ -700,11 +985,57 @@
       showScreen('confirm');
     }
 
+    async function copyOrderAmount() {
+      const btn = document.getElementById('copy-total-btn');
+      if (!lastOrderCopyText) return;
+      try {
+        await navigator.clipboard.writeText(lastOrderCopyText);
+        btn.textContent = '✓ Monto copiado';
+        setTimeout(() => {
+          btn.textContent = `📋 Copiar monto (${lastOrderCopyText})`;
+        }, 1800);
+      } catch (e) {
+        btn.textContent = `Monto: ${lastOrderCopyText}`;
+      }
+    }
+
     function closeOrReturn() {
       if (tg && tg.initData) {
         tg.close();
       } else {
         showScreen('catalog');
+      }
+    }
+
+    function parseCatalogDate(updatedAtStr) {
+      if (!updatedAtStr) return null;
+      // Soporta "2026-12-23 04:37 UTC" o ISO 8601
+      const normalized = String(updatedAtStr).trim().replace(' UTC', 'Z').replace(' ', 'T');
+      const d = new Date(normalized);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function checkStaleRate(updatedAtStr) {
+      const updatedDate = parseCatalogDate(updatedAtStr);
+      const banner = document.getElementById('stale-banner');
+      const pill = document.getElementById('rate-pill');
+      const detail = document.getElementById('stale-detail');
+      if (!updatedDate) return;
+
+      const ageMinutes = Math.floor((Date.now() - updatedDate.getTime()) / 60000);
+      if (ageMinutes > CONFIG.MAX_RATE_AGE_MINUTES) {
+        banner.classList.add('show');
+        pill.classList.add('stale');
+        const hrs = Math.floor(ageMinutes / 60);
+        const ageLabel = hrs >= 24
+          ? `${Math.floor(hrs / 24)} día(s)`
+          : hrs >= 1
+            ? `${hrs} hora(s) y ${ageMinutes % 60} min`
+            : `${ageMinutes} minutos`;
+        detail.textContent = `Última actualización hace ${ageLabel}. Confirma la tasa vigente con soporte antes de realizar el pago.`;
+      } else {
+        banner.classList.remove('show');
+        pill.classList.remove('stale');
       }
     }
 
@@ -727,6 +1058,7 @@
       const eff = catalog.effective_rate_bs_per_usd || catalog.exchange_rate_bs_per_usd;
       document.getElementById('rate-pill').textContent = `Bs. ${fmtBs(eff)} / USD`;
       document.getElementById('updated-text').textContent = `Act: ${catalog.updated_at}`;
+      checkStaleRate(catalog.updated_at);
 
       const prods = catalog.categories || [];
       const skus = prods.reduce((acc, p) => acc + (p.variants ? p.variants.length : 0), 0);
