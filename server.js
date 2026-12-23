@@ -337,23 +337,33 @@ app.post('/api/orders/:code/proof', express.json({ limit: '3mb' }), orderRateLim
 
 app.use('/api', express.json({ limit: '32kb' }));
 
-// Public API routes
+// Public API routes (minimal info only — no internal stack or secret-state leaks)
 app.get('/api/health', (_req, res) => {
   const cat = loadCatalog();
   const fx = getRateSnapshot(cat);
   res.json({
     ok: true,
-    db: 'sqlite',
-    botConfigured: isBotNotificationConfigured(),
     effectiveRate: fx.effectiveRate,
     updatedAt: fx.updatedAt,
-    rate: fx
+    rate: {
+      effectiveRate: fx.effectiveRate,
+      source: fx.source,
+      bcvRate: fx.bcvRate,
+      updatedAt: fx.updatedAt
+    }
   });
 });
 
 app.get('/api/rate', (_req, res) => {
   const cat = loadCatalog();
-  res.json({ ok: true, ...getRateSnapshot(cat) });
+  const fx = getRateSnapshot(cat);
+  res.json({
+    ok: true,
+    effectiveRate: fx.effectiveRate,
+    source: fx.source,
+    bcvRate: fx.bcvRate,
+    updatedAt: fx.updatedAt
+  });
 });
 
 app.post('/api/orders', orderRateLimit, async (req, res) => {
@@ -842,11 +852,14 @@ app.get(['/', '/index.html'], (_req, res) => {
 });
 
 app.use((req, res) => {
+  const isDotPath = /(^|\/)\./.test(req.path);
   if (
     req.method === 'GET' &&
+    !isDotPath &&
     !path.extname(req.path) &&
     !req.path.startsWith('/api/') &&
-    !req.path.startsWith('/data/')
+    !req.path.startsWith('/data/') &&
+    !req.path.startsWith('/src/')
   ) {
     res.setHeader('Cache-Control', 'no-cache');
     return res.sendFile(path.join(__dirname, 'index.html'));

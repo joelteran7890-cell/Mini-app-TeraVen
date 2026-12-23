@@ -7,7 +7,7 @@
   <link rel="icon" type="image/jpeg" href="/assets/images/teraven_logo_emblem_1798019800113.jpg" />
   <meta name="description" content="TeraVen: plataforma venezolana de recargas, streaming, videojuegos, exchange USDT y gift cards con tasa en vivo y verificación real en servidor." />
   <meta property="og:title" content="TeraVen · Recargas y Saldo Digital en Venezuela" />
-  <meta property="og:description" content="Creada en Venezuela por Joel Alexander Terán Terán. Precios verificados en servidor, tasa BCV y Paralelo en vivo y comprobantes privados." />
+  <meta property="og:description" content="Plataforma venezolana de recargas, streaming, videojuegos, exchange USDT y gift cards con tasa en vivo y verificación real." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -1720,11 +1720,12 @@
       .hotspot-layer {
         order: 2;
         flex: 1;
-        align-self: stretch;
+        align-self: flex-end;
         position: relative;
         display: block;
         margin: 0;
-        min-height: 360px;
+        min-height: 320px;
+        height: min(68vh, 520px);
       }
 
       .hotspot {
@@ -1738,14 +1739,47 @@
       }
 
       .hotspot-sub { display: block; }
-      .hotspot[data-spot="ops"] { left: 8%; bottom: 40%; }
-      .hotspot[data-spot="games"] { left: 38%; top: 26%; }
-      .hotspot[data-spot="stream"] { right: 6%; bottom: 28%; }
+      .hotspot[data-spot="ops"] { left: 6%; bottom: 36%; }
+      .hotspot[data-spot="games"] { left: 34%; top: 18%; }
+      .hotspot[data-spot="stream"] { right: 4%; bottom: 16%; }
 
       .home-panel {
         order: 1;
         flex: 0 0 430px;
         padding: 24px 26px;
+      }
+
+      @media (min-height: 1080px) {
+        .home-scene {
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 20px;
+          padding: 36px 28px 28px;
+        }
+        .hotspot-layer {
+          order: 1;
+          flex: none;
+          align-self: center;
+          width: 100%;
+          max-width: 720px;
+          height: auto;
+          min-height: 0;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 12px;
+        }
+        .hotspot {
+          position: relative;
+          inset: auto !important;
+          width: 100%;
+        }
+        .home-panel {
+          order: 2;
+          flex: none;
+          width: 100%;
+          max-width: 560px;
+        }
       }
 
       .category-scene {
@@ -2987,7 +3021,7 @@
           <div class="stale-note" id="stale-note" role="alert"></div>
 
           <h1 class="hero-title">Recargas y saldo digital en Venezuela, con verificación real</h1>
-          <p class="hero-desc">Operadoras, videojuegos, streaming, exchange USDT y gift cards con tasa en vivo en bolívares. Desarrollado en Venezuela por Joel Alexander Terán Terán.</p>
+          <p class="hero-desc">Operadoras, videojuegos, streaming, exchange USDT y gift cards con tasa en vivo en bolívares y atención directa.</p>
 
           <div class="hero-metrics">
             <span><strong class="tabular" id="stat-prods">39</strong>servicios</span>
@@ -4338,7 +4372,7 @@
               <div class="payment-row-meta"><span>Teléfono</span><strong class="tabular">${esc(pm.phone)}</strong></div>
               ${copyBtn(pm.phone, 'Copiar', 'Listo')}
             </div>
-            <div class="payment-note"><span>Verifica banco 0102 y titular Joel Alexander Teran Teran antes de enviar.</span></div>
+            <div class="payment-note"><span>Verifica banco 0102 y los datos mostrados antes de confirmar el envío.</span></div>
           </div>
         `;
       } else if (payMethod === 'TRANSFERENCIA') {
@@ -4625,7 +4659,7 @@
       const syncMsg = order.savedOnServer
         ? (order.botNotified
             ? 'Guardada en el servidor y notificada al bot oficial.'
-            : 'Guardada en el servidor SQLite. Pendiente de notificación al bot.')
+            : 'Orden registrada correctamente. En breve recibirás confirmación en Telegram.')
         : 'Guardada en este dispositivo.';
 
       const body = document.getElementById('sheet-body');
@@ -5165,9 +5199,9 @@
     }
 
     const TRUST_MESSAGES = [
-      'Precios recalculados en servidor con tasa en vivo · Sin alteraciones',
+      'Precios verificados automáticamente con tasa en vivo · Sin alteraciones',
       'Comprobantes privados y protegidos · Verificación real de formato',
-      'Creada en Venezuela por Joel Alexander Terán Terán · Atención directa',
+      'Operación verificada en Venezuela · Atención directa por Telegram',
       'Sin rastreadores ni cookies publicitarias · Tus datos bajo tu control',
       'Sesión firmada por Telegram y aviso instantáneo en cada cambio de estado'
     ];
@@ -5215,13 +5249,13 @@
         </div>
 
         <p class="brand-story-block">
-          <strong>¿Por qué TeraVen?</strong> El nombre une el apellido de su creador (<strong>Terán</strong>) con <strong>Venezuela</strong>. Nació para ofrecer una forma más clara, rápida y confiable de recargar líneas, videojuegos, streaming, software y cambio USDT directamente desde Telegram, sin intermediarios opacos.
+          <strong>¿Por qué TeraVen?</strong> Una marca creada para ofrecer en Venezuela una experiencia más clara, rápida y confiable al recargar líneas móviles, videojuegos, streaming, software y cambio USDT directamente desde Telegram, sin intermediarios opacos.
         </p>
 
         <div class="brand-pillars">
           <div class="brand-pillar">
             <h4>Precios verificados en el servidor</h4>
-            <p>Cada monto en bolívares y USDT se recalcula en el servidor con la tasa activa antes de registrar tu orden, evitando manipulaciones o sorpresas.</p>
+            <p>Cada monto en bolívares y USDT se recalcula automáticamente con la tasa activa antes de registrar tu orden, evitando manipulaciones o sorpresas.</p>
           </div>
           <div class="brand-pillar">
             <h4>Autenticación real con Telegram</h4>
@@ -5229,7 +5263,7 @@
           </div>
           <div class="brand-pillar">
             <h4>Comprobantes privados y revisados</h4>
-            <p>Las capturas de pago se validan por su archivo real, se guardan fuera del acceso público y solo pueden consultarse desde la administración autorizada.</p>
+            <p>Las capturas de pago se validan por su archivo real, se guardan fuera del acceso público y solo pueden consultarse por personal autorizado.</p>
           </div>
           <div class="brand-pillar">
             <h4>Privacidad y control total</h4>
@@ -5238,9 +5272,8 @@
         </div>
 
         <div class="brand-origin-meta">
-          <div><span>Creador y desarrollo</span><strong>Joel Alexander Terán Terán</strong></div>
-          <div><span>Origen y operación</span><strong>Venezuela (VES · USDT)</strong></div>
-          <div><span>Arquitectura</span><strong>Telegram Mini App · Node.js · SQLite</strong></div>
+          <div><span>Operación</span><strong>Venezuela (VES · USDT)</strong></div>
+          <div><span>Plataforma</span><strong>Mini App oficial en Telegram</strong></div>
           <div><span>Tasa de cambio</span><strong>Actualización automática BCV y Paralelo</strong></div>
           <div><span>Canal oficial</span><strong>@Rcarvene_app_bot</strong></div>
         </div>
@@ -5291,12 +5324,12 @@
             <p>Solo los datos estrictamente necesarios para procesar tu pedido: número de línea/contrato, ID de jugador, correo/Binance ID, nombre opcional y referencia de pago. No solicitamos contraseñas bancarias ni datos de tarjetas.</p>
           </div>
           <div class="legal-section">
-            <h4>2. Uso y conservación</h4>
-            <p>La tienda procesa tu pedido de forma local y, si la abres desde Telegram, envía el resumen al bot oficial <strong>@Rcarvene_app_bot</strong>. No vendemos ni cedemos tus datos a terceros con fines publicitarios.</p>
+            <h4>2. Uso, resguardo y retención</h4>
+            <p>Los datos y comprobantes de pago se usan únicamente para validar y entregar tu pedido, prevenir fraude y atender soporte a través de <strong>@Rcarvene_app_bot</strong>. Los comprobantes se almacenan fuera de acceso público y no vendemos ni cedemos tus datos a terceros con fines publicitarios.</p>
           </div>
           <div class="legal-section">
             <h4>3. Derechos del usuario</h4>
-            <p>Puedes consultar, corregir o eliminar tus datos en cualquier momento escribiendo a <strong>@Rcarvene_app_bot</strong> o borrando tu historial local en la pestaña <em>Cookies</em>.</p>
+            <p>Puedes consultar, rectificar o solicitar la eliminación de tus datos en cualquier momento escribiendo a <strong>@Rcarvene_app_bot</strong>, o borrar tu historial local en la pestaña <em>Cookies</em>.</p>
           </div>
         `;
       } else if (activeLegalTab === 'cookies') {
@@ -5319,24 +5352,24 @@
       } else {
         content = `
           <div class="legal-section">
-            <h4>1. Naturaleza del servicio</h4>
-            <p><strong>TeraVen</strong> (creada y operada por Joel Alexander Terán Terán en Venezuela) ofrece intermediación y venta de recargas digitales, gift cards, pines y licencias de software. Las marcas y logotipos pertenecen a sus respectivos titulares y se muestran únicamente para identificar cada producto (sin implicar afiliación ni patrocinio oficial).</p>
+            <h4>1. Naturaleza del servicio y marcas</h4>
+            <p><strong>TeraVen</strong> es una plataforma digital que opera en Venezuela para la intermediación y venta de recargas, gift cards, pines y licencias de software. Todas las marcas, nombres comerciales y logotipos pertenecen exclusivamente a sus respectivos titulares y se muestran únicamente para identificar cada producto (sin implicar afiliación, representación ni patrocinio oficial).</p>
           </div>
           <div class="legal-section">
             <h4>2. Responsabilidad sobre datos y redes</h4>
-            <p>El cliente es responsable de verificar el número, contrato, ID/UID y la <strong>red cripto exacta</strong> antes de pagar o confirmar. Las recargas o transferencias enviadas a un destino o red incorrecta suelen ser irreversibles.</p>
+            <p>El cliente es responsable de verificar el número, contrato, ID/UID y la <strong>red cripto exacta</strong> antes de pagar o confirmar. Las recargas digitales o transferencias enviadas a un destino o red incorrecta suelen ser irreversibles.</p>
           </div>
           <div class="legal-section">
             <h4>3. Cotizaciones, pagos y antifraude</h4>
             <ul>
-              <li>Los precios en bolívares tienen vigencia referencial de <strong>15 minutos</strong> según la tasa efectiva publicada.</li>
-              <li>Toda orden se entrega únicamente tras verificar el ingreso efectivo en cuenta o blockchain (<strong>Banco de Venezuela 0102 · Joel Alexander Teran Teran</strong> o billeteras oficiales listadas en checkout).</li>
-              <li>Comprobantes falsos, alterados o intentos de fraude serán rechazados y reportados. No se aceptan pagos de terceros no autorizados ni custodia prolongada de fondos.</li>
+              <li>Los precios en bolívares tienen vigencia referencial de <strong>15 minutos</strong> según la tasa efectiva publicada al momento de crear la orden.</li>
+              <li>Toda orden se entrega únicamente tras verificar el ingreso efectivo en la cuenta bancaria o billetera oficial mostrada durante el proceso de pago.</li>
+              <li>El usuario declara utilizar fondos de origen lícito. Comprobantes falsos, alterados o intentos de fraude serán rechazados sin derecho a reembolso.</li>
             </ul>
           </div>
           <div class="legal-section">
-            <h4>4. Reembolsos y garantías</h4>
-            <p>Solo procede reembolso o reposición si el pago fue efectivamente recibido y el servicio no pudo entregarse por causas atribuibles al proveedor.</p>
+            <h4>4. Reembolsos, garantías y soporte</h4>
+            <p>Solo procede reembolso o reposición si el pago fue efectivamente recibido y el servicio no pudo entregarse por causas no atribuibles al cliente. Para reclamos o aclaraciones escribe a <strong>@Rcarvene_app_bot</strong> con tu código de orden.</p>
           </div>
         `;
       }
@@ -5381,7 +5414,7 @@
       }
 
       if (!catalog) {
-        document.getElementById('updated-display').textContent = 'No se pudo cargar catalogo_recarven-v4.json';
+        document.getElementById('updated-display').textContent = 'No se pudo cargar el catálogo. Intenta recargar.';
         return;
       }
 
