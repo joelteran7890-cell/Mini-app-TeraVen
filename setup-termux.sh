@@ -111,7 +111,7 @@ echo "  Configuracion lista!"
 echo "========================================"
 if command -v tmux >/dev/null 2>&1 && tmux has-session -t recarven 2>/dev/null; then
   echo "IMPORTANTE: Tienes activa la sesion tmux 'recarven'."
-  echo "Si usa el mismo BOT_TOKEN (@Rcargavene_bot), detenla antes de iniciar TeraVen"
+  echo "Si usa el mismo BOT_TOKEN (@Rcarvene_app_bot), detenla antes de iniciar TeraVen"
   echo "para evitar error 409 Conflict en Telegram:"
   echo "     tmux kill-session -t recarven"
   echo ""

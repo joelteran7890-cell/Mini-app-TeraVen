@@ -9,7 +9,7 @@ Si ya tienes tu bot anterior en `~/recarven_bot` (con `bot_recarven.py`, `verifi
 cd ~/teraven
 bash setup-termux.sh
 ```
-Antes de encender TeraVen, detén tu sesión `tmux` anterior si usa el mismo `@Rcargavene_bot` (así evitas error `409 Conflict` en Telegram):
+Antes de encender TeraVen, detén tu sesión `tmux` anterior si usa el mismo `@Rcarvene_app_bot` (así evitas error `409 Conflict` en Telegram):
 ```bash
 tmux kill-session -t recarven
 ./start-teraven.sh
