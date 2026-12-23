@@ -1,0 +1,341 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import {
+  getOrderByCode,
+  listAdminOrders,
+  listOpenOrdersForMatching,
+  updateOrderDispatch,
+  updateOrderStatus,
+  serializePublicOrder
+} from './db.js';
+import {
+  answerTelegramCallbackQuery,
+  sendCustomerStatusNotification
+} from './telegram.js';
+import { getRateSnapshot, refreshAutoRate } from './fx.js';
+
+const execFileAsync = promisify(execFile);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Lightweight .env loader (zero external dependencies)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  try {
+    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq <= 0) continue;
+      const k = t.slice(0, eq).trim();
+      let v = t.slice(eq + 1).trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+        v = v.slice(1, -1);
+      }
+      if (!(k in process.env)) process.env[k] = v;
+    }
+  } catch {}
+}
+
+const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
+const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
+const RECARVEN_URL = 'https://www.recarvenca.com/';
+
+if (!BOT_TOKEN || !ADMIN_CHAT_ID) {
+  console.error('Faltan BOT_TOKEN o ADMIN_CHAT_ID en .env. Configúralos antes de iniciar el bot.');
+  process.exit(1);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a || ''));
+  const bb = Buffer.from(String(b || ''));
+  if (!ba.length || ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function loadCatalogSafe() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'catalogo_recarven-v4.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function fmtBs(n) {
+  return Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+async function tgCall(method, body) {
+  const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(BOT_TOKEN)}/${method}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(35000)
+  });
+  return res.json().catch(() => ({ ok: false }));
+}
+
+async function sendAdmin(text, replyMarkup = undefined) {
+  const payload = {
+    chat_id: ADMIN_CHAT_ID,
+    text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true
+  };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  return tgCall('sendMessage', payload);
+}
+
+async function readTermuxBattery() {
+  try {
+    const { stdout } = await execFileAsync('termux-battery-status', [], { timeout: 5000 });
+    const data = JSON.parse(stdout);
+    const pct = Number(data?.percentage);
+    const status = String(data?.status || 'desconocido');
+    const plugged = String(data?.plugged || '');
+    return Number.isFinite(pct)
+      ? `Batería: <b>${pct}%</b> · Estado: ${escapeHtml(status)}${plugged ? ` (${escapeHtml(plugged)})` : ''}`
+      : 'No se pudo leer el estado de batería.';
+  } catch {
+    return 'Termux:API no detectado en este equipo (instálalo desde F-Droid + pkg install termux-api).';
+  }
+}
+
+async function handleCallbackQuery(cb) {
+  const senderId = String(cb.from?.id || '');
+  if (!safeEqual(senderId, ADMIN_CHAT_ID)) {
+    await answerTelegramCallbackQuery(cb.id, 'No autorizado.');
+    return;
+  }
+
+  const data = String(cb.data || '');
+  if (data === 'fx:refresh') {
+    const res = await refreshAutoRate(loadCatalogSafe(), { forceRecord: true });
+    await answerTelegramCallbackQuery(cb.id, res.ok ? `Tasa: Bs. ${fmtBs(res.snapshot.effectiveRate)}` : 'Error consultando tasa');
+    await sendAdmin(
+      res.ok
+        ? `💱 <b>TeraVen · Tasa actualizada</b>\nEfectiva: <b>Bs. ${fmtBs(res.snapshot.effectiveRate)}</b>\nBCV: Bs. ${fmtBs(res.snapshot.bcvRate)}\nParalelo: Bs. ${fmtBs(res.snapshot.paraleloRate)}`
+        : `No se pudo actualizar la tasa (${escapeHtml(res.error || 'red')}). Se conserva la última válida.`
+    );
+    return;
+  }
+
+  const parts = data.split(':');
+  if (parts.length !== 3 || parts[0] !== 'dsp') {
+    await answerTelegramCallbackQuery(cb.id, 'Acción no reconocida.');
+    return;
+  }
+
+  const action = parts[1].toUpperCase();
+  const code = parts[2].toUpperCase();
+  const existing = getOrderByCode(code);
+  if (!existing) {
+    await answerTelegramCallbackQuery(cb.id, 'Orden no encontrada.');
+    return;
+  }
+
+  if (action === 'PROCESSING') {
+    if (existing.dispatch_status === 'DONE') {
+      await answerTelegramCallbackQuery(cb.id, `${code} ya fue despachada.`);
+      return;
+    }
+    const updated = updateOrderDispatch(code, 'PROCESSING', existing.dispatch_note);
+    await sendCustomerStatusNotification(
+      { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
+      updated.admin_note || ''
+    );
+    await answerTelegramCallbackQuery(cb.id, `${code} en proceso Recarven.`);
+  } else if (action === 'DONE') {
+    if (existing.dispatch_status === 'DONE') {
+      await answerTelegramCallbackQuery(cb.id, `${code} ya estaba completada.`);
+      return;
+    }
+    const updated = updateOrderDispatch(code, 'DONE', existing.dispatch_note || existing.admin_note);
+    const notice = await sendCustomerStatusNotification(
+      { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
+      updated.dispatch_note || updated.admin_note || ''
+    );
+    await answerTelegramCallbackQuery(cb.id, notice.sent ? `${code} completada y cliente avisado.` : `${code} completada.`);
+  } else if (action === 'REJECT') {
+    const updated = updateOrderStatus(code, 'REJECTED', existing.admin_note);
+    const notice = await sendCustomerStatusNotification(
+      { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
+      updated.admin_note || ''
+    );
+    await answerTelegramCallbackQuery(cb.id, notice.sent ? `${code} rechazada y cliente avisado.` : `${code} rechazada.`);
+  } else {
+    await answerTelegramCallbackQuery(cb.id, 'Acción inválida.');
+  }
+}
+
+async function handleAdminCommand(msg) {
+  const senderId = String(msg.from?.id || '');
+  const chatId = String(msg.chat?.id || '');
+  if (!safeEqual(senderId, ADMIN_CHAT_ID) || !safeEqual(chatId, ADMIN_CHAT_ID)) {
+    return;
+  }
+
+  const text = String(msg.text || '').trim();
+  if (!text.startsWith('/')) return;
+
+  const [rawCmd, ...rest] = text.split(/\s+/);
+  const cmd = rawCmd.toLowerCase().split('@')[0];
+
+  if (cmd === '/start' || cmd === '/ayuda' || cmd === '/help') {
+    await sendAdmin([
+      '<b>TeraVen · Control gratuito en Termux</b>',
+      '',
+      '• /pendientes — órdenes por atender con datos copiables',
+      '• /resumen — ventas y órdenes de hoy',
+      '• /tasa — tasa efectiva, BCV y Paralelo + botón de refresco',
+      '• /nota RV-XXXXXX texto — guarda PIN/nota y avisa al cliente',
+      '• /bateria — estado del teléfono servidor (Termux:API)'
+    ].join('\n'));
+    return;
+  }
+
+  if (cmd === '/pendientes') {
+    const open = listOpenOrdersForMatching().slice(0, 8);
+    if (!open.length) {
+      await sendAdmin('No hay órdenes pendientes en este momento.');
+      return;
+    }
+    for (const row of open) {
+      let fields = {};
+      try { fields = JSON.parse(row.fields_json || '{}'); } catch {}
+      const lines = [
+        `<code>${escapeHtml(row.code)}</code> · <b>${escapeHtml(row.product)}</b>`,
+        `${escapeHtml(row.variant)} · ${escapeHtml(row.total_display)} (<code>${escapeHtml(row.copy_amount || '')}</code>)`,
+        `Estado: ${escapeHtml(row.status)}${row.reference ? ` · Ref: <code>${escapeHtml(row.reference)}</code>` : ''}`
+      ];
+      for (const [k, v] of Object.entries(fields)) {
+        if (typeof v === 'boolean') continue;
+        lines.push(`• ${escapeHtml(k)}: <code>${escapeHtml(v)}</code>`);
+      }
+      await sendAdmin(lines.join('\n'), {
+        inline_keyboard: [
+          [
+            { text: 'En proceso', callback_data: `dsp:PROCESSING:${row.code}` },
+            { text: 'Completar', callback_data: `dsp:DONE:${row.code}` },
+            { text: 'Rechazar', callback_data: `dsp:REJECT:${row.code}` }
+          ],
+          [{ text: 'Abrir Recarven', url: RECARVEN_URL }]
+        ]
+      });
+    }
+    return;
+  }
+
+  if (cmd === '/resumen') {
+    const all = listAdminOrders('');
+    const today = new Date().toISOString().slice(0, 10);
+    let todayCount = 0;
+    let todayUsd = 0;
+    let todayBs = 0;
+    let openCount = 0;
+    for (const r of all) {
+      if (r.status === 'PENDING' || r.status === 'VERIFYING') openCount += 1;
+      if (String(r.created_at || '').startsWith(today)) {
+        todayCount += 1;
+        if (r.status === 'COMPLETED') {
+          todayUsd += Number(r.total_usd || 0);
+          todayBs += Number(r.total_bs || 0);
+        }
+      }
+    }
+    await sendAdmin([
+      '<b>TeraVen · Resumen de hoy</b>',
+      `Órdenes hoy: <b>${todayCount}</b>`,
+      `Por atender: <b>${openCount}</b>`,
+      `Completadas hoy: <b>$${todayUsd.toFixed(2)} USD</b> · <b>Bs. ${fmtBs(todayBs)}</b>`
+    ].join('\n'));
+    return;
+  }
+
+  if (cmd === '/tasa') {
+    const snap = getRateSnapshot(loadCatalogSafe());
+    await sendAdmin(
+      [
+        '<b>TeraVen · Tasa actual</b>',
+        `Efectiva: <b>Bs. ${fmtBs(snap.effectiveRate)}</b> (+${snap.bufferPct}%)`,
+        `BCV Oficial: Bs. ${fmtBs(snap.bcvRate)}`,
+        `Paralelo: Bs. ${fmtBs(snap.paraleloRate)}`,
+        `Modo: ${escapeHtml(snap.mode)} (${escapeHtml(snap.source)})`
+      ].join('\n'),
+      { inline_keyboard: [[{ text: 'Actualizar ahora', callback_data: 'fx:refresh' }]] }
+    );
+    return;
+  }
+
+  if (cmd === '/nota') {
+    const code = String(rest.shift() || '').trim().toUpperCase();
+    const note = rest.join(' ').trim().slice(0, 300);
+    if (!/^RV-[A-Z0-9]{4,12}$/.test(code) || !note) {
+      await sendAdmin('Uso: <code>/nota RV-123456 PIN o mensaje</code>');
+      return;
+    }
+    const existing = getOrderByCode(code);
+    if (!existing) {
+      await sendAdmin(`Orden <code>${escapeHtml(code)}</code> no encontrada.`);
+      return;
+    }
+    const updated = updateOrderDispatch(code, existing.dispatch_status === 'DONE' ? 'DONE' : 'PROCESSING', note);
+    const notice = await sendCustomerStatusNotification(
+      { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
+      note
+    );
+    await sendAdmin(
+      notice.sent
+        ? `Nota guardada en <code>${escapeHtml(code)}</code> y enviada al cliente.`
+        : `Nota guardada en <code>${escapeHtml(code)}</code>.`
+    );
+    return;
+  }
+
+  if (cmd === '/bateria') {
+    const info = await readTermuxBattery();
+    await sendAdmin(`📱 <b>Termux</b>\n${info}`);
+  }
+}
+
+async function main() {
+  console.log('TeraVen Telegram long-polling bot iniciado (sin webhook ni suscripciones).');
+  let offset = 0;
+
+  while (true) {
+    try {
+      const data = await tgCall('getUpdates', {
+        offset,
+        timeout: 25,
+        allowed_updates: ['message', 'callback_query']
+      });
+      if (!data.ok || !Array.isArray(data.result)) {
+        await new Promise(r => setTimeout(r, 3000));
+        continue;
+      }
+      for (const upd of data.result) {
+        offset = Math.max(offset, Number(upd.update_id) + 1);
+        if (upd.callback_query) {
+          await handleCallbackQuery(upd.callback_query).catch(() => {});
+        } else if (upd.message) {
+          await handleAdminCommand(upd.message).catch(() => {});
+        }
+      }
+    } catch {
+      await new Promise(r => setTimeout(r, 4000));
+    }
+  }
+}
+
+main();

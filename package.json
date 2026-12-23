@@ -1,0 +1,18 @@
+{
+  "name": "mini-app-recargasven",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "bot": "node termux-polling-bot.js",
+    "watcher": "node termux-payment-watcher.js",
+    "build": "node --check server.js && node --check db.js && node --check telegram.js && node --check fx.js && node --check termux-polling-bot.js && node --check termux-payment-watcher.js",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check db.js && node --check telegram.js && node --check fx.js && node --check termux-polling-bot.js && node --check termux-payment-watcher.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "simple-icons": "^16.41.0"
+  }
+}
