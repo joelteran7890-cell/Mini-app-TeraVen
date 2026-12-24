@@ -7,9 +7,9 @@
     "dev": "node server.js",
     "bot": "node termux-polling-bot.js",
     "watcher": "node termux-payment-watcher.js",
-    "build": "node --check server.js && node --check db.js && node --check telegram.js && node --check fx.js && node --check termux-polling-bot.js && node --check termux-payment-watcher.js",
+    "build": "node --check server.js && node --check db.js && node --check telegram.js && node --check fx.js && node --check termux-polling-bot.js && node --check termux-payment-watcher.js && node --check termux-automation-utils.js && node --check termux-dispatch-helper.js",
     "start": "node server.js",
-    "lint": "node --check server.js && node --check db.js && node --check telegram.js && node --check fx.js && node --check termux-polling-bot.js && node --check termux-payment-watcher.js"
+    "lint": "node --check server.js && node --check db.js && node --check telegram.js && node --check fx.js && node --check termux-polling-bot.js && node --check termux-payment-watcher.js && node --check termux-automation-utils.js && node --check termux-dispatch-helper.js"
   },
   "dependencies": {
     "express": "^5.3.0",

@@ -1,0 +1,216 @@
+import { execFile } from 'node:child_process';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const RECARVEN_URL = 'https://www.recarvenca.com/';
+
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+const DISPATCH_FIELD_PRIORITY = [
+  'numero_telefono',
+  'numero_contrato',
+  'uid',
+  'id_jugador',
+  'player_id',
+  'usuario',
+  'binance_id',
+  'correo',
+  'email',
+  'cuenta',
+  'wallet'
+];
+
+export function extractDispatchTarget(order) {
+  let fields = {};
+  try {
+    fields = typeof order?.fields_json === 'string'
+      ? JSON.parse(order.fields_json || '{}')
+      : (order?.fields || {});
+  } catch {
+    fields = {};
+  }
+
+  const entries = Object.entries(fields).filter(([, v]) => typeof v !== 'boolean' && String(v ?? '').trim() !== '');
+  let primaryKey = '';
+  let primaryValue = '';
+
+  for (const key of DISPATCH_FIELD_PRIORITY) {
+    const found = entries.find(([k]) => k === key);
+    if (found) {
+      primaryKey = found[0];
+      primaryValue = String(found[1]).trim();
+      break;
+    }
+  }
+
+  if (!primaryValue && entries.length) {
+    primaryKey = entries[0][0];
+    primaryValue = String(entries[0][1]).trim();
+  }
+
+  const summaryParts = entries.map(([k, v]) => `${k}: ${String(v).trim()}`);
+  return {
+    fields,
+    primaryKey,
+    primaryValue,
+    summaryText: summaryParts.join(' · ')
+  };
+}
+
+export async function setTermuxClipboard(text) {
+  const value = String(text || '').trim();
+  if (!value) return false;
+  try {
+    await execFileAsync('termux-clipboard-set', [value], { timeout: 4000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function getTermuxClipboard() {
+  try {
+    const { stdout } = await execFileAsync('termux-clipboard-get', [], { timeout: 4000 });
+    return String(stdout || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export async function showTermuxToast(message) {
+  try {
+    await execFileAsync('termux-toast', ['-g', 'bottom', String(message || '').slice(0, 140)], { timeout: 3500 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function openRecarvenTarget(appPackage = '') {
+  const pkg = String(appPackage || process.env.RECARVEN_APP_PACKAGE || '').trim();
+  if (pkg && /^[a-zA-Z0-9._]+$/.test(pkg)) {
+    try {
+      await execFileAsync('monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1'], { timeout: 5000 });
+      return true;
+    } catch {}
+  }
+  try {
+    await execFileAsync('termux-open-url', [RECARVEN_URL], { timeout: 5000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function showDispatchNotification(order, dispatchTarget) {
+  if (!order?.code || !/^RV-[A-Z0-9]{4,12}$/i.test(order.code)) return false;
+  const helperPath = path.join(__dirname, 'termux-dispatch-helper.js');
+  const nodeBin = process.execPath || 'node';
+  const copyVal = dispatchTarget?.primaryValue || '';
+  const title = `Pago OK · ${order.code} (${order.product})`;
+  const body = copyVal
+    ? `Copiado: ${copyVal} · ${order.variant}\nPega en Recarven y luego toca "Completar".`
+    : `${order.variant} · Abre Recarven para despachar.`;
+
+  const notifId = `teraven_dsp_${order.code}`;
+  const args = [
+    '--id', notifId,
+    '--title', title,
+    '--content', body,
+    '--priority', 'high',
+    '--button1', 'Copiar dato',
+    '--button1-action', `${nodeBin} ${helperPath} copy ${order.code}`,
+    '--button2', 'Abrir Recarven',
+    '--button2-action', `${nodeBin} ${helperPath} open ${order.code}`,
+    '--button3', 'Completar',
+    '--button3-action', `${nodeBin} ${helperPath} complete ${order.code}`
+  ];
+
+  try {
+    await execFileAsync('termux-notification', args, { timeout: 5000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function removeDispatchNotification(code) {
+  if (!code || !/^RV-[A-Z0-9]{4,12}$/i.test(code)) return;
+  try {
+    await execFileAsync('termux-notification-remove', [`teraven_dsp_${code}`], { timeout: 3000 });
+  } catch {}
+}
+
+/**
+ * Extracts only the customer-safe confirmation details (Tx/Ref, PIN/Serial, summary)
+ * from a Recarven notification or copied receipt without exposing admin wallet balances.
+ */
+export function extractRecarvenReceipt(rawText, order = null) {
+  const cleaned = String(rawText || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\u0000/g, '')
+    .trim();
+  if (!cleaned) return 'Pedido despachado en Recarven.';
+
+  const txMatch = cleaned.match(/(?:transacci[oó]n|referencia|ref\.?|nro\.?\s*op(?:eraci[oó]n)?|comprobante|autorizaci[oó]n|ticket|id)[:\s#-]*([A-Za-z0-9-]{4,28})/i);
+  const pinMatch = cleaned.match(/(?:pin|c[oó]digo|serial|clave|voucher|tarjeta|token)[:\s#-]*([A-Za-z0-9-]{4,40})/i);
+
+  const parts = [];
+  if (txMatch?.[1]) parts.push(`Recarven Ref/Tx: ${txMatch[1].trim()}`);
+  if (pinMatch?.[1] && pinMatch[1].trim() !== txMatch?.[1]?.trim()) {
+    parts.push(`PIN/Código: ${pinMatch[1].trim()}`);
+  }
+
+  const target = order ? extractDispatchTarget(order) : { primaryValue: '' };
+  if (target.primaryValue && cleaned.toLowerCase().includes(target.primaryValue.toLowerCase())) {
+    parts.push(`Destino: ${target.primaryValue}`);
+  }
+
+  if (parts.length) {
+    return parts.join(' · ').slice(0, 290);
+  }
+
+  // Fallback: keep short non-sensitive lines only (filter out account balance lines)
+  const safeLines = cleaned
+    .split(/\n+/)
+    .map(l => l.trim())
+    .filter(l => l && !/(saldo\s*(?:actual|disponible|restante)|mi\s*balance|ganancia)/i.test(l));
+  const compact = safeLines.join(' · ').replace(/\s+/g, ' ').trim();
+  return (compact || 'Recarga/servicio procesado en Recarven.').slice(0, 290);
+}
+
+export async function sendAdminTelegramNotice(text, replyToMsgId = null) {
+  const token = (process.env.BOT_TOKEN || '').trim();
+  const chatId = (process.env.ADMIN_CHAT_ID || '').trim();
+  if (!token || !chatId) return false;
+  const payload = {
+    chat_id: chatId,
+    text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true
+  };
+  if (Number.isInteger(Number(replyToMsgId)) && Number(replyToMsgId) > 0) {
+    payload.reply_to_message_id = Number(replyToMsgId);
+  }
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000)
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

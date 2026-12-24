@@ -440,7 +440,7 @@
       width: 100%;
       min-width: 0;
       max-width: 520px;
-      padding: 16px;
+      padding: 13px 14px;
       border-radius: 18px;
       background: var(--glass);
       backdrop-filter: blur(22px);
@@ -2946,10 +2946,10 @@
       margin: -2px 0 10px;
     }
 
-    /* Interactive Home FAQ Accordion */
+    /* Interactive Home FAQ Accordion (compact so opened items stay within viewport) */
     .home-faq {
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
@@ -2957,8 +2957,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
-      font-size: 10.5px;
+      margin-bottom: 5px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.07em;
       text-transform: uppercase;
@@ -2974,11 +2974,11 @@
 
     .home-faq-list {
       display: grid;
-      gap: 6px;
+      gap: 4px;
     }
 
     .faq-item {
-      border-radius: 11px;
+      border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(255, 255, 255, 0.03);
       transition: border-color 180ms ease, background 180ms ease;
@@ -2991,20 +2991,20 @@
 
     .faq-trigger {
       width: 100%;
-      min-height: 40px;
-      padding: 8px 10px;
+      min-height: 31px;
+      padding: 5px 9px;
       background: none;
       border: none;
       color: var(--text);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.2px;
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.25;
       text-align: left;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
     }
 
@@ -3015,12 +3015,12 @@
     .faq-trigger:focus-visible {
       outline: 2px solid var(--gold);
       outline-offset: -2px;
-      border-radius: 10px;
+      border-radius: 8px;
     }
 
     .faq-chevron {
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
       color: var(--muted);
       transition: transform 200ms var(--ease-out), color 180ms ease;
@@ -3035,7 +3035,7 @@
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows 220ms var(--ease-out), opacity 180ms ease;
+      transition: grid-template-rows 200ms var(--ease-out), opacity 160ms ease;
     }
 
     .faq-item.open .faq-panel {
@@ -3048,9 +3048,9 @@
     }
 
     .faq-answer {
-      padding: 0 10px 10px;
-      font-size: 11.5px;
-      line-height: 1.48;
+      padding: 0 9px 7px;
+      font-size: 10.8px;
+      line-height: 1.38;
       color: var(--text-soft);
     }
 
@@ -3341,7 +3341,7 @@
                 </button>
                 <div class="faq-panel" id="faq-ans-0" role="region">
                   <div class="faq-panel-inner">
-                    <div class="faq-answer">Los servicios de <strong>entrega inmediata</strong> (operadoras nacionales, juegos y pines automáticos) se procesan en cuestión de minutos tras validar tu pago. Los productos marcados como <strong>manuales o diferidos</strong> se despachan en orden de llegada dentro del horario de atención.</div>
+                    <div class="faq-answer">Los servicios de <strong>entrega inmediata</strong> se acreditan en minutos al validar tu pago; los <strong>manuales o diferidos</strong> se despachan por orden de llegada.</div>
                   </div>
                 </div>
               </div>
@@ -3353,19 +3353,19 @@
                 </button>
                 <div class="faq-panel" id="faq-ans-1" role="region">
                   <div class="faq-panel-inner">
-                    <div class="faq-answer">Confirmamos el número de referencia bancaria (o hash cripto) junto a la captura del comprobante en nuestro canal de verificación. Apenas se valida el abono, tu orden cambia a <strong>Completada</strong> y recibes aviso directo por Telegram.</div>
+                    <div class="faq-answer">Validamos tu referencia (o hash) y captura en nuestro canal oficial. Al aprobarse el abono, tu orden pasa a <strong>Completada</strong> con aviso por Telegram.</div>
                   </div>
                 </div>
               </div>
 
               <div class="faq-item">
                 <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-2" onclick="toggleHomeFaq(this)">
-                  <span>¿Qué pasa si olvidé adjuntar la referencia o captura al confirmar?</span>
+                  <span>¿Qué pasa si olvidé adjuntar la referencia o captura?</span>
                   <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="faq-panel" id="faq-ans-2" role="region">
                   <div class="faq-panel-inner">
-                    <div class="faq-answer">No hay problema: en la pantalla de confirmación puedes agregar la referencia y subir la captura después. Mientras pagues dentro de los <strong>15 minutos</strong> de vigencia, respetamos el monto exacto en Bs. o USDT de tu ticket.</div>
+                    <div class="faq-answer">Puedes subir la referencia y captura después desde tu ticket. Pagando dentro de los <strong>15 minutos</strong> de vigencia mantenemos el monto exacto.</div>
                   </div>
                 </div>
               </div>
@@ -4254,7 +4254,16 @@
     }
 
     /* Sheet Management */
+    let orderPollTimer = null;
+    function stopOrderStatusPolling() {
+      if (orderPollTimer) {
+        clearInterval(orderPollTimer);
+        orderPollTimer = null;
+      }
+    }
+
     function openSheetContainer({ title, subtitle, wide = false, showBack = false }) {
+      stopOrderStatusPolling();
       const sheet = document.getElementById('sheet');
       const backdrop = document.getElementById('sheet-backdrop');
       const stickyTop = document.getElementById('sheet-sticky-top');
@@ -4274,6 +4283,7 @@
     }
 
     function closeSheet() {
+      stopOrderStatusPolling();
       const sheet = document.getElementById('sheet');
       const backdrop = document.getElementById('sheet-backdrop');
       const stickyTop = document.getElementById('sheet-sticky-top');
@@ -5181,11 +5191,14 @@
       }).join('');
 
       const sentInsideTg = Boolean(tg && tg.initData);
-      const syncMsg = order.savedOnServer
-        ? (order.botNotified
-            ? 'Guardada en el servidor y notificada al bot oficial.'
-            : 'Orden registrada correctamente. En breve recibirás confirmación en Telegram.')
-        : 'Guardada en este dispositivo.';
+      const isDone = order.status === 'COMPLETED';
+      const syncMsg = isDone
+        ? 'Tu servicio fue despachado y completado correctamente.'
+        : (order.savedOnServer
+            ? (order.botNotified
+                ? 'Guardada en el servidor y notificada al bot oficial.'
+                : 'Orden registrada correctamente. En breve recibirás confirmación en Telegram.')
+            : 'Guardada en este dispositivo.');
 
       const body = document.getElementById('sheet-body');
       body.innerHTML = `
@@ -5193,7 +5206,7 @@
           <div class="burst-circle" aria-hidden="true">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
-          <h3>¡Orden confirmada!</h3>
+          <h3>${isDone ? '¡Pedido entregado!' : '¡Orden confirmada!'}</h3>
           <p>${esc(syncMsg)}</p>
         </div>
 
@@ -5276,6 +5289,10 @@
       } else {
         footer.style.display = 'block';
         footer.innerHTML = `<button class="btn btn-primary btn-full" onclick="finishConfirm()">${sentInsideTg ? 'Cerrar tienda' : 'Volver al kiosco'}</button>`;
+      }
+
+      if (order.savedOnServer && (order.status === 'PENDING' || order.status === 'VERIFYING')) {
+        startOrderStatusPolling('confirm');
       }
     }
 
@@ -5626,6 +5643,40 @@
       return merged;
     }
 
+    function startOrderStatusPolling(mode) {
+      stopOrderStatusPolling();
+      orderPollTimer = setInterval(async () => {
+        if (sheetMode !== mode) {
+          stopOrderStatusPolling();
+          return;
+        }
+        const refreshed = await syncOrdersFromServer();
+        if (sheetMode !== mode || !refreshed.length) return;
+
+        if (mode === 'confirm' && lastOrder) {
+          const fresh = refreshed.find(o => o.code === lastOrder.code);
+          if (fresh && (
+            fresh.status !== lastOrder.status ||
+            fresh.dispatchStatus !== lastOrder.dispatchStatus ||
+            (fresh.dispatchNote || '') !== (lastOrder.dispatchNote || '') ||
+            (fresh.adminNote || '') !== (lastOrder.adminNote || '') ||
+            Boolean(fresh.hasProof) !== Boolean(lastOrder.hasProof)
+          )) {
+            lastOrder = { ...lastOrder, ...fresh, savedOnServer: true };
+            openConfirmSheet(lastOrder);
+          }
+          if (lastOrder.status === 'COMPLETED' || lastOrder.status === 'REJECTED') {
+            stopOrderStatusPolling();
+          }
+        } else if (mode === 'orders') {
+          const body = document.getElementById('sheet-body');
+          if (body) body.innerHTML = renderOrdersListHtml(refreshed);
+          const stillOpen = refreshed.some(o => o.status === 'PENDING' || o.status === 'VERIFYING');
+          if (!stillOpen) stopOrderStatusPolling();
+        }
+      }, 6000);
+    }
+
     async function openOrdersSheet() {
       sheetMode = 'orders';
       sheetBackStack = [];
@@ -5655,6 +5706,9 @@
       const refreshed = await syncOrdersFromServer();
       if (sheetMode === 'orders' && refreshed.length) {
         body.innerHTML = renderOrdersListHtml(refreshed);
+        if (refreshed.some(o => o.status === 'PENDING' || o.status === 'VERIFYING')) {
+          startOrderStatusPolling('orders');
+        }
       }
     }
 
@@ -5895,11 +5949,11 @@
       btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       haptic('light');
 
-      if (willOpen) {
-        setTimeout(() => {
-          item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 160);
-      }
+      // Ensure outer locked shells never get stuck scrolled; keep scroll strictly inside .stage-main
+      const shell = document.querySelector('.stage-shell');
+      if (shell && shell.scrollTop !== 0) shell.scrollTop = 0;
+      if (document.documentElement.scrollTop !== 0) document.documentElement.scrollTop = 0;
+      if (document.body.scrollTop !== 0) document.body.scrollTop = 0;
     }
 
     function openBrandSheet() {
