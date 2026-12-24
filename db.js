@@ -97,6 +97,7 @@ ensureOrderColumn('admin_note', 'TEXT');
 ensureOrderColumn('dispatch_status', "TEXT DEFAULT 'READY'");
 ensureOrderColumn('dispatched_at', 'TEXT');
 ensureOrderColumn('dispatch_note', 'TEXT');
+ensureOrderColumn('admin_msg_id', 'INTEGER');
 
 function ensureCatalogColumn(columnName, sqlType) {
   const cols = db.prepare('PRAGMA table_info(catalog_overrides)').all();
@@ -146,6 +147,9 @@ const stmtUpdateProof = db.prepare(`
 `);
 const stmtMarkNotified = db.prepare(`
   UPDATE orders SET bot_notified = 1, updated_at = ? WHERE code = ?
+`);
+const stmtSetAdminMsgId = db.prepare(`
+  UPDATE orders SET admin_msg_id = ?, updated_at = ? WHERE code = ?
 `);
 const stmtUpdateStatus = db.prepare(`
   UPDATE orders SET status = ?, admin_note = ?, updated_at = ? WHERE code = ?
@@ -260,6 +264,12 @@ export function markOrderBotNotified(code) {
   stmtMarkNotified.run(new Date().toISOString(), code);
 }
 
+export function setOrderAdminMsgId(code, msgId) {
+  const n = Number(msgId);
+  if (!Number.isInteger(n) || n <= 0) return;
+  stmtSetAdminMsgId.run(n, new Date().toISOString(), code);
+}
+
 export function updateOrderStatus(code, status, adminNote = null) {
   const cleanedNote = adminNote === undefined ? null : (adminNote ? String(adminNote).trim().slice(0, 300) : null);
   stmtUpdateStatus.run(status, cleanedNote, new Date().toISOString(), code);
@@ -363,7 +373,7 @@ const stmtOpenOrders = db.prepare(`
   SELECT code, tg_user_id, tg_username, product, variant, payment_method,
          crypto_network, reference, total_bs, total_usd, total_display,
          copy_amount, fields_json, status, dispatch_status, dispatch_note,
-         admin_note, created_at
+         admin_note, admin_msg_id, created_at
   FROM orders
   WHERE status IN ('PENDING', 'VERIFYING')
     AND COALESCE(dispatch_status, 'READY') != 'DONE'

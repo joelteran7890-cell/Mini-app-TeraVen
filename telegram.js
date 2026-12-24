@@ -154,7 +154,8 @@ export async function sendOrderTelegramNotification(order, { isReferenceUpdate =
     if (!res.ok) {
       return { sent: false, reason: `telegram_http_${res.status}` };
     }
-    return { sent: true };
+    const data = await res.json().catch(() => null);
+    return { sent: true, messageId: data?.result?.message_id || null };
   } catch {
     return { sent: false, reason: 'telegram_network_error' };
   }

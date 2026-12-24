@@ -327,7 +327,6 @@
       padding-bottom: calc(64px + var(--dock-bottom));
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior-x: none;
@@ -345,11 +344,14 @@
       min-height: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       gap: 10px;
       padding: 12px 12px 8px;
       margin: 0 auto;
       overflow-x: hidden;
+    }
+
+    .home-scene > .hotspot-layer {
+      margin-top: auto;
     }
 
     .home-scene.hidden,
@@ -630,10 +632,13 @@
       padding: 12px 12px 8px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       min-height: 100%;
       overflow-x: hidden;
       animation: riseIn 280ms var(--ease-out);
+    }
+
+    .category-scene > .cat-spotlight {
+      margin-top: auto;
     }
 
     .cat-spotlight {
@@ -1046,6 +1051,24 @@
       text-overflow: ellipsis;
     }
 
+    .sheet-sticky-top {
+      padding: 10px 16px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(11, 16, 26, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      flex-shrink: 0;
+      z-index: 4;
+    }
+
+    .sheet-sticky-top.hidden {
+      display: none;
+    }
+
+    .sheet-sticky-top .search-wrap {
+      margin-bottom: 0;
+    }
+
     .sheet-body {
       flex: 1;
       min-width: 0;
@@ -1071,7 +1094,7 @@
       margin-bottom: 10px;
     }
 
-    .search-wrap svg {
+    .search-wrap svg.search-icon {
       position: absolute;
       left: 12px;
       top: 50%;
@@ -1080,10 +1103,36 @@
       pointer-events: none;
     }
 
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-soft);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .search-clear-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .search-clear-btn.hidden {
+      display: none;
+    }
+
     .search-input {
       width: 100%;
       min-height: 44px;
-      padding: 0 12px 0 38px;
+      padding: 0 40px 0 38px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.05);
@@ -1492,9 +1541,45 @@
       color: #FCA5A5;
       margin-top: 4px;
       font-weight: 500;
+      line-height: 1.35;
     }
 
     .field-error.show { display: block; }
+
+    .field-ok {
+      display: none;
+      font-size: 11px;
+      color: #6EE7B7;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .field-ok.show { display: block; }
+
+    .checkout-alert {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.14);
+      color: #FECACA;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .checkout-alert.show { display: block; }
+
+    .proof-privacy-note {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(229, 181, 79, 0.08);
+      border: 1px solid rgba(229, 181, 79, 0.25);
+      color: #FDE68A;
+      font-size: 10.5px;
+      line-height: 1.38;
+    }
 
     .check-row {
       display: flex;
@@ -2861,6 +2946,119 @@
       margin: -2px 0 10px;
     }
 
+    /* Interactive Home FAQ Accordion */
+    .home-faq {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .home-faq-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .home-faq-head span:last-child {
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    .home-faq-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .faq-item {
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .faq-item.open {
+      border-color: rgba(229, 181, 79, 0.36);
+      background: rgba(229, 181, 79, 0.055);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .faq-trigger:hover {
+      color: #fff;
+    }
+
+    .faq-trigger:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: -2px;
+      border-radius: 10px;
+    }
+
+    .faq-chevron {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: transform 200ms var(--ease-out), color 180ms ease;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 220ms var(--ease-out), opacity 180ms ease;
+    }
+
+    .faq-item.open .faq-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .faq-panel-inner {
+      overflow: hidden;
+    }
+
+    .faq-answer {
+      padding: 0 10px 10px;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--text-soft);
+    }
+
+    .faq-answer strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
     .brand-hero-card {
       position: relative;
       border-radius: 16px;
@@ -3129,6 +3327,50 @@
             <span aria-hidden="true">·</span>
             <button type="button" class="legal-link-btn" onclick="openLegalSheet('terminos')">Términos</button>
           </div>
+
+          <div class="home-faq" id="home-faq" aria-label="Preguntas frecuentes sobre entregas y pagos">
+            <div class="home-faq-head">
+              <span>Preguntas frecuentes</span>
+              <span>Entregas y pagos</span>
+            </div>
+            <div class="home-faq-list">
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-0" onclick="toggleHomeFaq(this)">
+                  <span>¿Cuánto tarda en acreditarse mi recarga o PIN?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel" id="faq-ans-0" role="region">
+                  <div class="faq-panel-inner">
+                    <div class="faq-answer">Los servicios de <strong>entrega inmediata</strong> (operadoras nacionales, juegos y pines automáticos) se procesan en cuestión de minutos tras validar tu pago. Los productos marcados como <strong>manuales o diferidos</strong> se despachan en orden de llegada dentro del horario de atención.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-1" onclick="toggleHomeFaq(this)">
+                  <span>¿Cómo se verifica mi pago y en cuánto tiempo?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel" id="faq-ans-1" role="region">
+                  <div class="faq-panel-inner">
+                    <div class="faq-answer">Confirmamos el número de referencia bancaria (o hash cripto) junto a la captura del comprobante en nuestro canal de verificación. Apenas se valida el abono, tu orden cambia a <strong>Completada</strong> y recibes aviso directo por Telegram.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-ans-2" onclick="toggleHomeFaq(this)">
+                  <span>¿Qué pasa si olvidé adjuntar la referencia o captura al confirmar?</span>
+                  <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="faq-panel" id="faq-ans-2" role="region">
+                  <div class="faq-panel-inner">
+                    <div class="faq-answer">No hay problema: en la pantalla de confirmación puedes agregar la referencia y subir la captura después. Mientras pagues dentro de los <strong>15 minutos</strong> de vigencia, respetamos el monto exacto en Bs. o USDT de tu ticket.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -3208,6 +3450,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
+      <div class="sheet-sticky-top hidden" id="sheet-sticky-top"></div>
       <div class="sheet-body" id="sheet-body"></div>
       <div class="sheet-footer" id="sheet-footer" style="display:none"></div>
     </aside>
@@ -3432,7 +3675,7 @@
         type: 'tel',
         numeric: true,
         maxLength: 11,
-        hint: '11 dígitos sin espacios ni guiones (0412, 0414, 0424, 0416, 0426).'
+        hint: '11 dígitos sin espacios ni guiones (0412, 0422, 0414, 0424, 0416, 0426).'
       },
       numero_contrato: {
         label: 'Número de contrato Inter',
@@ -3440,24 +3683,27 @@
         type: 'tel',
         numeric: true,
         maxLength: 14,
-        hint: 'Solo números, tal como aparece en tu factura.'
+        hint: 'Solo números (5 a 14 dígitos), tal como aparece en tu factura.'
       },
       email_o_binance_id: {
         label: 'Correo o Binance ID',
         placeholder: 'usuario@correo.com o ID',
         type: 'text',
-        hint: 'Verifica que el correo o ID sea exacto.'
+        maxLength: 120,
+        hint: 'Verifica que el correo o Binance ID exacto no tenga espacios ni errores.'
       },
       id_usuario: {
         label: 'ID / UID del jugador',
         placeholder: 'Ingresa tu ID exacto',
         type: 'text',
-        hint: 'Copia tu ID directo desde el perfil del juego.'
+        maxLength: 32,
+        hint: 'Copia tu ID directo desde el perfil del juego (sin espacios).'
       },
       nombre_cliente: {
         label: 'Nombre del cliente',
         placeholder: 'Ej: Carlos Pérez',
-        type: 'text'
+        type: 'text',
+        maxLength: 60
       },
       es_renovacion: {
         label: 'Es una renovación de cuenta existente',
@@ -3465,7 +3711,12 @@
       }
     };
 
-    const VE_PHONE_REGEX = /^(0412|0414|0424|0416|0426)\d{7}$/;
+    const VE_PHONE_REGEX = /^(0412|0422|0414|0424|0416|0426)\d{7}$/;
+    const OPERATOR_PREFIX_RULES = {
+      'Recarga Digitel': { prefixes: ['0412', '0422'], label: 'Digitel (0412 o 0422)' },
+      'Recarga Movistar': { prefixes: ['0414', '0424'], label: 'Movistar (0414 o 0424)' },
+      'Recarga Movilnet': { prefixes: ['0416', '0426'], label: 'Movilnet (0416 o 0426)' }
+    };
 
     let catalog = null;
     let currentScene = 'HOME';
@@ -3923,6 +4174,29 @@
       dock.appendChild(allBtn);
     }
 
+    function resetStageScroll() {
+      const stageMain = document.querySelector('.stage-main');
+      const homeScene = document.getElementById('home-scene');
+      const catScene = document.getElementById('category-scene');
+      const applyReset = () => {
+        if (stageMain) stageMain.scrollTop = 0;
+        if (homeScene) homeScene.scrollTop = 0;
+        if (catScene) catScene.scrollTop = 0;
+        try { window.scrollTo(0, 0); } catch {}
+      };
+      applyReset();
+      requestAnimationFrame(applyReset);
+    }
+
+    function resetSheetScroll() {
+      const body = document.getElementById('sheet-body');
+      const applyReset = () => {
+        if (body) body.scrollTop = 0;
+      };
+      applyReset();
+      requestAnimationFrame(applyReset);
+    }
+
     function goHome() {
       closeSheet();
       currentScene = 'HOME';
@@ -3931,6 +4205,7 @@
       document.getElementById('category-scene').classList.add('hidden');
       setBackdropScene('HOME', false);
       syncActiveNav();
+      resetStageScroll();
     }
 
     function openCategoryScene(cat) {
@@ -3975,12 +4250,18 @@
       document.getElementById('category-scene').classList.remove('hidden');
       setBackdropScene(cat, false);
       syncActiveNav();
+      resetStageScroll();
     }
 
     /* Sheet Management */
     function openSheetContainer({ title, subtitle, wide = false, showBack = false }) {
       const sheet = document.getElementById('sheet');
       const backdrop = document.getElementById('sheet-backdrop');
+      const stickyTop = document.getElementById('sheet-sticky-top');
+      if (stickyTop) {
+        stickyTop.innerHTML = '';
+        stickyTop.classList.add('hidden');
+      }
       document.getElementById('sheet-title').textContent = title;
       document.getElementById('sheet-subtitle').textContent = subtitle || '';
       document.getElementById('sheet-back-btn').style.display = showBack ? 'grid' : 'none';
@@ -3989,11 +4270,18 @@
       backdrop.classList.add('open');
       setBackdropScene(currentScene === 'HOME' ? 'HOME' : currentScene, true);
       syncActiveNav();
+      resetSheetScroll();
     }
 
     function closeSheet() {
       const sheet = document.getElementById('sheet');
       const backdrop = document.getElementById('sheet-backdrop');
+      const stickyTop = document.getElementById('sheet-sticky-top');
+      if (stickyTop) {
+        stickyTop.innerHTML = '';
+        stickyTop.classList.add('hidden');
+      }
+      resetSheetScroll();
       sheet.classList.remove('open', 'wide');
       backdrop.classList.remove('open');
       sheetMode = null;
@@ -4023,16 +4311,26 @@
         showBack: false
       });
 
+      const stickyTop = document.getElementById('sheet-sticky-top');
       const body = document.getElementById('sheet-body');
       const footer = document.getElementById('sheet-footer');
       footer.style.display = 'none';
 
+      if (stickyTop) {
+        stickyTop.innerHTML = `
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="catalog-search" class="search-input" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Buscar Digitel, Free Fire, Netflix, USDT..." value="${esc(searchQuery)}" />
+            <button type="button" id="catalog-search-clear" class="search-clear-btn ${searchQuery ? '' : 'hidden'}" aria-label="Limpiar búsqueda">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        `;
+        stickyTop.classList.remove('hidden');
+      }
+
       const tabs = ['ALL', ...CAT_ORDER.filter(c => (catalog.categories || []).some(p => p.category === c))];
       body.innerHTML = `
-        <div class="search-wrap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="catalog-search" class="search-input" type="text" placeholder="Buscar Digitel, Free Fire, Netflix, USDT..." value="${esc(searchQuery)}" />
-        </div>
         <div class="filter-bar" id="filter-bar">
           ${tabs.map(t => `<button class="filter-tab ${t === catalogFilter ? 'active' : ''}" data-filter="${esc(t)}">${esc(t === 'ALL' ? 'Todo' : (CAT_META[t]?.short || t))}</button>`).join('')}
         </div>
@@ -4053,10 +4351,27 @@
       `;
 
       const input = document.getElementById('catalog-search');
-      input.addEventListener('input', e => {
-        searchQuery = e.target.value;
-        renderCatalogGrid();
-      });
+      const clearBtn = document.getElementById('catalog-search-clear');
+      if (input) {
+        input.addEventListener('input', e => {
+          const cleaned = String(e.target.value || '').replace(/[\u0000-\u001F\u007F<>]/g, '').slice(0, 60);
+          if (cleaned !== e.target.value) e.target.value = cleaned;
+          searchQuery = cleaned;
+          if (clearBtn) clearBtn.classList.toggle('hidden', !searchQuery);
+          renderCatalogGrid();
+          resetSheetScroll();
+        });
+      }
+      if (clearBtn && input) {
+        clearBtn.addEventListener('click', () => {
+          searchQuery = '';
+          input.value = '';
+          clearBtn.classList.add('hidden');
+          renderCatalogGrid();
+          resetSheetScroll();
+          input.focus();
+        });
+      }
 
       body.querySelectorAll('.filter-tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -4065,6 +4380,7 @@
           document.getElementById('sheet-title').textContent =
             catalogFilter === 'ALL' ? 'Todos los servicios' : catalogFilter;
           renderCatalogGrid();
+          resetSheetScroll();
         });
       });
 
@@ -4074,6 +4390,7 @@
           body.querySelectorAll('.delivery-chip').forEach(c => c.classList.toggle('active', c === chip));
           haptic('select');
           renderCatalogGrid();
+          resetSheetScroll();
         });
       });
 
@@ -4081,9 +4398,11 @@
         catalogSort = e.target.value;
         haptic('select');
         renderCatalogGrid();
+        resetSheetScroll();
       });
 
       renderCatalogGrid();
+      resetSheetScroll();
     }
 
     function renderCatalogGrid() {
@@ -4279,15 +4598,18 @@
             return `
               <div class="field">
                 <label for="fld-${esc(f)}">${esc(meta.label)}</label>
-                <input id="fld-${esc(f)}" type="${esc(meta.type)}" value="${preVal}" placeholder="${esc(meta.placeholder)}" autocomplete="off" autocapitalize="none" spellcheck="false" ${extraAttrs} oninput="handleFieldInput('${esc(f)}', this)" />
+                <input id="fld-${esc(f)}" type="${esc(meta.type)}" value="${preVal}" placeholder="${esc(meta.placeholder)}" autocomplete="off" autocapitalize="none" spellcheck="false" ${extraAttrs} oninput="handleFieldInput('${esc(f)}', this)" onblur="validateSingleField('${esc(f)}', this, false)" />
                 <div class="saved-chips" id="saved-${esc(f)}">${chipsHtml}</div>
                 ${meta.hint ? `<span class="field-hint">${esc(meta.hint)}</span>` : ''}
                 <span class="field-error" id="err-${esc(f)}"></span>
+                <span class="field-ok" id="ok-${esc(f)}"></span>
               </div>
             `;
           }).join('');
 
       body.innerHTML = `
+        <div id="checkout-alert" class="checkout-alert" role="alert"></div>
+
         <div class="selected-bar">
           <div class="selected-bar-info">
             <strong>${esc(selectedProduct.product)}</strong>
@@ -4320,18 +4642,19 @@
 
         <div class="field">
           <label for="fld-referencia">Referencia de pago (opcional si aún no transfieres)</label>
-          <input id="fld-referencia" type="text" placeholder="${payMethod === 'USDT' ? 'ID o hash de transacción' : 'Últimos 4 a 12 dígitos'}" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="validateReferenciaInput(this)" />
+          <input id="fld-referencia" type="text" maxlength="120" placeholder="${payMethod === 'USDT' ? 'ID o hash de transacción' : 'Solo números (4 a 20 dígitos)'}" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="validateReferenciaInput(this)" onblur="validateReferenciaInput(this)" />
           <span class="field-hint">Si ya pagaste, agrégala ahora para agilizar la verificación.</span>
           <span class="field-error" id="err-referencia"></span>
+          <span class="field-ok" id="ok-referencia"></span>
         </div>
 
         <label class="terms-check" id="terms-check-wrap">
-          <input type="checkbox" id="fld-terms" onchange="document.getElementById('terms-check-wrap')?.classList.remove('invalid');document.getElementById('err-terms')?.classList.remove('show')" />
+          <input type="checkbox" id="fld-terms" onchange="document.getElementById('terms-check-wrap')?.classList.remove('invalid');document.getElementById('err-terms')?.classList.remove('show');hideCheckoutAlert()" />
           <span>Verifiqué mis datos y la red de pago, y acepto los <button type="button" class="inline-legal-btn" onclick="event.preventDefault();event.stopPropagation();openLegalFromCheckout('terminos')">Términos</button> y la <button type="button" class="inline-legal-btn" onclick="event.preventDefault();event.stopPropagation();openLegalFromCheckout('privacidad')">Privacidad</button>.</span>
         </label>
         <span class="field-error" id="err-terms" style="margin-top:-6px;margin-bottom:10px"></span>
 
-        <p class="checkout-trust-line">TeraVen recalcula tu total en el servidor, valida tu sesión de Telegram y resguarda tus comprobantes de forma privada.</p>
+        <p class="checkout-trust-line">TeraVen valida cada casilla y recalcula tu total en el servidor, verifica tu sesión de Telegram y filtra comprobantes.</p>
 
         <div class="summary-list" id="checkout-summary"></div>
       `;
@@ -4355,60 +4678,140 @@
       }
     }
 
+    function showCheckoutAlert(msg) {
+      const box = document.getElementById('checkout-alert');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add('show');
+    }
+
+    function hideCheckoutAlert() {
+      const box = document.getElementById('checkout-alert');
+      if (!box) return;
+      box.textContent = '';
+      box.classList.remove('show');
+    }
+
     function handleFieldInput(fieldName, el) {
       const meta = FIELD_LABELS[fieldName] || {};
+      let val = String(el.value || '').replace(/[\u0000-\u001F\u007F<>]/g, '');
       if (meta.numeric) {
-        el.value = el.value.replace(/\D/g, '');
+        let digits = val.replace(/\D/g, '');
+        if (fieldName === 'numero_telefono' && digits.startsWith('58') && digits.length >= 12) {
+          digits = '0' + digits.slice(2);
+        }
+        val = digits.slice(0, meta.maxLength || 14);
+      } else if (meta.maxLength) {
+        val = val.slice(0, meta.maxLength);
       }
+      if (el.value !== val) el.value = val;
+      hideCheckoutAlert();
       validateSingleField(fieldName, el, false);
     }
 
     function validateSingleField(fieldName, el, showRequiredError = true) {
       const errEl = document.getElementById('err-' + fieldName);
+      const okEl = document.getElementById('ok-' + fieldName);
       const val = (el.value || '').trim();
       let errorMsg = '';
+      let okMsg = '';
 
       if (!val) {
         if (showRequiredError) errorMsg = 'Este campo es obligatorio.';
-      } else if (fieldName === 'numero_telefono' && !VE_PHONE_REGEX.test(val)) {
-        errorMsg = 'Ingresa un número VE válido de 11 dígitos (0412, 0414, 0424, 0416 o 0426).';
-      } else if (fieldName === 'numero_contrato' && !/^\d{5,14}$/.test(val)) {
-        errorMsg = 'El contrato debe contener solo números (5 a 14 dígitos).';
-      } else if (fieldName === 'email_o_binance_id') {
-        const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-        const isId = /^[A-Za-z0-9._-]{5,}$/.test(val);
-        if (!isEmail && !isId) {
-          errorMsg = 'Ingresa un correo válido o tu Binance ID (mínimo 5 caracteres).';
+      } else if (/[\u0000-\u001F\u007F<>]/.test(val)) {
+        errorMsg = 'Contiene caracteres no permitidos.';
+      } else if (fieldName === 'numero_telefono') {
+        const opRule = selectedProduct ? OPERATOR_PREFIX_RULES[selectedProduct.product] : null;
+        if (!VE_PHONE_REGEX.test(val)) {
+          errorMsg = 'Ingresa un número VE válido de 11 dígitos (0412, 0422, 0414, 0424, 0416 o 0426).';
+        } else if (opRule && !opRule.prefixes.includes(val.slice(0, 4))) {
+          errorMsg = `Ese número (${val.slice(0, 4)}) no corresponde a ${opRule.label}.`;
+        } else {
+          okMsg = `✓ Número ${opRule ? selectedProduct.product.replace('Recarga ', '') + ' ' : ''}verificado.`;
         }
-      } else if (fieldName === 'id_usuario' && val.length < 4) {
-        errorMsg = 'Ingresa un ID / UID válido (mínimo 4 caracteres).';
-      } else if (fieldName === 'nombre_cliente' && val.length < 2) {
-        errorMsg = 'Ingresa el nombre del cliente.';
+      } else if (fieldName === 'numero_contrato') {
+        if (!/^\d{5,14}$/.test(val) || /^(\d)\1+$/.test(val)) {
+          errorMsg = 'El contrato debe tener entre 5 y 14 dígitos reales.';
+        } else {
+          okMsg = '✓ Formato de contrato válido.';
+        }
+      } else if (fieldName === 'email_o_binance_id') {
+        if (val.includes('@')) {
+          const isEmail = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,63}\.[A-Za-z]{2,15}$/.test(val) && !val.includes('..');
+          if (!isEmail) {
+            errorMsg = 'El correo electrónico está incompleto o tiene un formato inválido (ej. nombre@correo.com).';
+          } else {
+            okMsg = '✓ Correo verificado.';
+          }
+        } else {
+          const isNumericUid = /^\d{6,14}$/.test(val) && !/^(\d)\1+$/.test(val);
+          const isAliasId = /^[A-Za-z0-9][A-Za-z0-9._-]{4,38}[A-Za-z0-9]$/.test(val) && !val.includes('..') && (val.match(/[A-Za-z0-9]/g) || []).length >= 4;
+          if (!isNumericUid && !isAliasId) {
+            errorMsg = 'Ingresa un correo válido o tu Binance ID exacto (mínimo 6 dígitos o alias sin espacios).';
+          } else {
+            okMsg = '✓ Binance ID válido.';
+          }
+        }
+      } else if (fieldName === 'id_usuario') {
+        const validUid = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,30}[A-Za-z0-9]$/.test(val) && (val.match(/[A-Za-z0-9]/g) || []).length >= 4;
+        if (!validUid) {
+          errorMsg = 'ID / UID inválido: usa 4 a 32 caracteres alfanuméricos sin espacios ni símbolos.';
+        } else {
+          okMsg = '✓ ID de jugador con formato válido.';
+        }
+      } else if (fieldName === 'nombre_cliente') {
+        const validName = /^[A-Za-zÀ-ÖØ-öø-ÿÑñ\s'.-]{2,60}$/.test(val) && (val.match(/[A-Za-zÀ-ÖØ-öø-ÿÑñ]/g) || []).length >= 2;
+        if (!validName) {
+          errorMsg = 'Ingresa un nombre válido (solo letras, mínimo 2 caracteres).';
+        } else {
+          okMsg = '✓ Nombre válido.';
+        }
       }
 
       if (errEl) {
         errEl.textContent = errorMsg;
         errEl.classList.toggle('show', Boolean(errorMsg));
+      }
+      if (okEl) {
+        okEl.textContent = !errorMsg && okMsg ? okMsg : '';
+        okEl.classList.toggle('show', Boolean(!errorMsg && okMsg));
       }
       el.classList.toggle('invalid', Boolean(errorMsg));
       el.classList.toggle('valid', Boolean(val) && !errorMsg);
       return !errorMsg && Boolean(val);
     }
 
-    function validateReferenciaInput(el) {
+    function validateReferenciaInput(el, methodOverride = null) {
       const errEl = document.getElementById('err-referencia');
-      const val = (el.value || '').trim();
+      const okEl = document.getElementById('ok-referencia');
+      const activeMethod = methodOverride || payMethod;
+      let val = String(el.value || '').replace(/[\u0000-\u001F\u007F<>]/g, '').trim();
+      if (el.value !== val && /[\u0000-\u001F\u007F<>]/.test(el.value)) el.value = val;
+
       let errorMsg = '';
+      let okMsg = '';
       if (val) {
-        if (payMethod === 'PAGO_MOVIL' && !/^[A-Za-z0-9-]{4,20}$/.test(val)) {
-          errorMsg = 'Ingresa entre 4 y 20 caracteres válidos de la referencia.';
-        } else if (payMethod === 'USDT' && val.length < 4) {
-          errorMsg = 'Ingresa al menos 4 caracteres del ID o hash.';
+        if (activeMethod === 'USDT') {
+          if (!/^[A-Za-z0-9_-]{6,120}$/.test(val)) {
+            errorMsg = 'ID o hash inválido: usa de 6 a 120 caracteres alfanuméricos sin espacios ni símbolos.';
+          } else {
+            okMsg = '✓ Hash / ID cripto con formato válido.';
+          }
+        } else {
+          if (!/^\d{4,20}$/.test(val) || /^0+$/.test(val)) {
+            errorMsg = 'Referencia bancaria inválida: ingresa solo números (4 a 20 dígitos reales).';
+          } else {
+            okMsg = '✓ Referencia bancaria válida.';
+          }
         }
       }
       if (errEl) {
         errEl.textContent = errorMsg;
         errEl.classList.toggle('show', Boolean(errorMsg));
+      }
+      if (okEl) {
+        okEl.textContent = !errorMsg && okMsg ? okMsg : '';
+        okEl.classList.toggle('show', Boolean(!errorMsg && okMsg));
       }
       el.classList.toggle('invalid', Boolean(errorMsg));
       el.classList.toggle('valid', Boolean(val) && !errorMsg);
@@ -4532,7 +4935,7 @@
       document.getElementById('pay-usdt')?.classList.toggle('selected', method === 'USDT');
       const refInput = document.getElementById('fld-referencia');
       if (refInput) {
-        refInput.placeholder = method === 'USDT' ? 'ID o hash de transacción' : 'Últimos 4 a 12 dígitos';
+        refInput.placeholder = method === 'USDT' ? 'ID o hash de transacción' : 'Solo números (4 a 20 dígitos)';
         validateReferenciaInput(refInput);
       }
       renderPaymentCard();
@@ -4580,10 +4983,12 @@
 
     async function confirmOrder() {
       if (isSubmittingOrder) return;
+      hideCheckoutAlert();
       const fieldsData = {};
       const required = selectedProduct.fields_required || [];
       let allValid = true;
       let firstInvalid = null;
+      const issueSummary = [];
 
       for (const f of required) {
         const el = document.getElementById('fld-' + f);
@@ -4595,6 +5000,8 @@
           if (!ok) {
             allValid = false;
             if (!firstInvalid) firstInvalid = el;
+            const errTxt = document.getElementById('err-' + f)?.textContent;
+            if (errTxt) issueSummary.push(errTxt);
           } else {
             fieldsData[f] = el.value.trim();
           }
@@ -4606,6 +5013,8 @@
       if (refEl && !validateReferenciaInput(refEl)) {
         allValid = false;
         if (!firstInvalid) firstInvalid = refEl;
+        const refErrTxt = document.getElementById('err-referencia')?.textContent;
+        if (refErrTxt) issueSummary.push(refErrTxt);
       }
 
       const termsEl = document.getElementById('fld-terms');
@@ -4618,12 +5027,17 @@
           termsErr.textContent = 'Debes aceptar los Términos y confirmar que verificaste los datos antes de continuar.';
           termsErr.classList.add('show');
         }
+        issueSummary.push('Acepta los Términos y verifica tus datos.');
         if (!firstInvalid) firstInvalid = termsEl;
       }
 
       if (!allValid) {
         haptic('error');
-        if (firstInvalid) firstInvalid.focus();
+        showCheckoutAlert(`Revisa los datos marcados antes de confirmar: ${issueSummary[0] || 'Hay casillas incompletas o con formato incorrecto.'}`);
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstInvalid.focus();
+        }
         return;
       }
 
@@ -4641,6 +5055,7 @@
       let orderRecord = null;
       let savedOnServer = false;
       let botNotified = false;
+      let networkFailed = false;
 
       try {
         const apiRes = await fetch('/api/orders', {
@@ -4670,21 +5085,38 @@
               day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
             })
           };
-        } else if (apiRes.status === 400 || apiRes.status === 401 || apiRes.status === 429) {
+        } else {
           haptic('error');
           isSubmittingOrder = false;
           if (footerBtn) { footerBtn.disabled = false; footerBtn.textContent = 'Confirmar orden'; }
           syncMainButton({ visible: true, text: 'Confirmar orden', disabled: false });
-          if (termsErr) {
-            termsErr.textContent = data.error || 'No se pudo validar la orden.';
+          const errMsg = data.error || 'No se pudo validar la orden en el servidor.';
+          showCheckoutAlert(errMsg);
+          if (data.field) {
+            const targetEl = document.getElementById('fld-' + data.field);
+            const targetErr = document.getElementById('err-' + data.field);
+            if (targetEl) {
+              targetEl.classList.add('invalid');
+              targetEl.classList.remove('valid');
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              targetEl.focus();
+            }
+            if (targetErr) {
+              targetErr.textContent = errMsg;
+              targetErr.classList.add('show');
+            }
+          } else if (termsErr) {
+            termsErr.textContent = errMsg;
             termsErr.classList.add('show');
           }
           return;
         }
-      } catch {}
+      } catch {
+        networkFailed = true;
+      }
 
-      // Offline fallback if server is momentarily unreachable
-      if (!orderRecord) {
+      // Offline fallback ONLY when network/server is unreachable
+      if (!orderRecord && networkFailed) {
         const v = selectedVariant;
         const totalUsd = (Number(v.base_price_usd) + Number(v.iva_16_usd) + (payMethod === 'USDT' ? Number(v.igtf_if_usd) : 0)).toFixed(2);
         const totalDisplay = payMethod === 'USDT' ? `$${totalUsd} USDT` : `Bs. ${fmtBs(v.ref_total_with_iva_bs)}`;
@@ -4799,9 +5231,10 @@
           <div class="ref-inline-form">
             <label for="inline-ref-input">¿Ya realizaste el pago? Guarda tu referencia aquí</label>
             <div class="ref-inline-row">
-              <input id="inline-ref-input" type="text" placeholder="Nro. de referencia o hash" autocomplete="off" />
+              <input id="inline-ref-input" type="text" maxlength="120" placeholder="${order.payment_method === 'USDT' ? 'ID o hash de transacción' : 'Solo números (4 a 20 dígitos)'}" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="validateInlineReferencia(this, false)" />
               <button type="button" onclick="attachOrderReference()">Guardar</button>
             </div>
+            <span class="field-error" id="err-inline-ref"></span>
           </div>
         ` : ''}
 
@@ -4809,9 +5242,12 @@
           <div class="proof-upload-box">
             <div class="proof-lbl">${order.hasProof ? 'Comprobante de pago recibido' : 'Adjuntar captura del pago (opcional)'}</div>
             ${order.hasProof
-              ? `<div class="proof-status-ok">La imagen fue enviada para verificación. Puedes reemplazarla si lo necesitas.</div>`
-              : `<div class="proof-sub">JPG, PNG o WebP · se comprime automáticamente en tu dispositivo.</div>`
+              ? `<div class="proof-status-ok">La imagen fue filtrada y enviada para verificación. Puedes reemplazarla si lo necesitas.</div>`
+              : `<div class="proof-sub">Solo JPG, PNG o WebP (máx. 10 MB) · se filtra y comprime en tu dispositivo.</div>`
             }
+            <div class="proof-privacy-note">
+              Protección de comprobantes: verificamos el archivo real y eliminamos metadatos (EXIF/GPS). No subas contraseñas ni fotos de tarjetas bancarias.
+            </div>
             <label class="proof-upload-btn" id="proof-upload-label">
               <span>${order.hasProof ? 'Cambiar captura' : 'Subir captura de pago'}</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadOrderProof(this)" />
@@ -4843,15 +5279,41 @@
       }
     }
 
+    function validateInlineReferencia(inputEl, requireValue = true) {
+      if (!inputEl || !lastOrder) return false;
+      const errEl = document.getElementById('err-inline-ref');
+      let val = String(inputEl.value || '').replace(/[\u0000-\u001F\u007F<>]/g, '').trim();
+      if (inputEl.value !== val && /[\u0000-\u001F\u007F<>]/.test(inputEl.value)) inputEl.value = val;
+
+      let errMsg = '';
+      if (!val) {
+        if (requireValue) errMsg = 'Ingresa el número de referencia o hash antes de guardar.';
+      } else if (lastOrder.payment_method === 'USDT') {
+        if (!/^[A-Za-z0-9_-]{6,120}$/.test(val)) {
+          errMsg = 'ID o hash inválido: usa de 6 a 120 caracteres alfanuméricos sin espacios.';
+        }
+      } else if (!/^\d{4,20}$/.test(val) || /^0+$/.test(val)) {
+        errMsg = 'Referencia inválida: ingresa solo números (4 a 20 dígitos reales).';
+      }
+
+      if (errEl) {
+        errEl.textContent = errMsg;
+        errEl.classList.toggle('show', Boolean(errMsg));
+      }
+      inputEl.classList.toggle('invalid', Boolean(errMsg));
+      return !errMsg && Boolean(val);
+    }
+
     async function attachOrderReference() {
       const input = document.getElementById('inline-ref-input');
+      const errEl = document.getElementById('err-inline-ref');
       if (!input || !lastOrder) return;
-      const val = input.value.trim();
-      if (val.length < 4) {
+      if (!validateInlineReferencia(input, true)) {
         haptic('error');
         input.focus();
         return;
       }
+      const val = input.value.trim();
 
       if (lastOrder.savedOnServer) {
         try {
@@ -4863,11 +5325,26 @@
             body: JSON.stringify({ reference: val, receiptToken: lastOrder.receiptToken || '' })
           });
           const data = await res.json().catch(() => ({}));
-          if (res.ok && data.ok) {
-            lastOrder.status = data.order?.status || 'VERIFYING';
-            lastOrder.botNotified = Boolean(data.botNotified);
+          if (!res.ok || !data.ok) {
+            haptic('error');
+            if (errEl) {
+              errEl.textContent = data.error || 'No se pudo validar la referencia en el servidor.';
+              errEl.classList.add('show');
+            }
+            input.classList.add('invalid');
+            input.focus();
+            return;
           }
-        } catch {}
+          lastOrder.status = data.order?.status || 'VERIFYING';
+          lastOrder.botNotified = Boolean(data.botNotified);
+        } catch {
+          haptic('error');
+          if (errEl) {
+            errEl.textContent = 'Error de conexión al guardar la referencia. Intenta de nuevo.';
+            errEl.classList.add('show');
+          }
+          return;
+        }
       }
 
       lastOrder.reference = val;
@@ -4886,6 +5363,39 @@
       openConfirmSheet(lastOrder);
     }
 
+    async function inspectClientImageFile(file) {
+      if (!file) return { ok: false, error: 'No se seleccionó ningún archivo.' };
+      if (file.size < 128) {
+        return { ok: false, error: 'El archivo está vacío o dañado.' };
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        return { ok: false, error: 'La imagen supera los 10 MB permitidos.' };
+      }
+
+      const slice = await file.slice(0, 8192).arrayBuffer();
+      const b = new Uint8Array(slice);
+      if (b.length < 12) {
+        return { ok: false, error: 'El archivo no tiene una cabecera de imagen válida.' };
+      }
+
+      const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+      const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 &&
+        b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a;
+      const isWebp = String.fromCharCode(b[0], b[1], b[2], b[3]) === 'RIFF' &&
+        String.fromCharCode(b[8], b[9], b[10], b[11]) === 'WEBP';
+
+      if (!isJpeg && !isPng && !isWebp) {
+        return { ok: false, error: 'Archivo rechazado: solo se aceptan capturas reales JPG, PNG o WebP.' };
+      }
+
+      let headText = '';
+      for (let i = 0; i < b.length; i++) headText += String.fromCharCode(b[i]);
+      if (/<script\b|<svg\b|<\?php\b|<!doctype\s+html|<html\b|javascript:|onerror\s*=|onload\s*=/i.test(headText)) {
+        return { ok: false, error: 'Archivo bloqueado por seguridad: contiene código no permitido.' };
+      }
+      return { ok: true };
+    }
+
     function compressImageToDataUrl(file, maxDim = 1280, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -4894,7 +5404,14 @@
           const img = new Image();
           img.onerror = () => reject(new Error('IMG_FAIL'));
           img.onload = () => {
-            let { width, height } = img;
+            const origW = img.naturalWidth || img.width;
+            const origH = img.naturalHeight || img.height;
+            if (origW < 60 || origH < 60 || origW > 10000 || origH > 10000) {
+              reject(new Error('DIM_FAIL'));
+              return;
+            }
+            let width = origW;
+            let height = origH;
             if (width > maxDim || height > maxDim) {
               const ratio = Math.min(maxDim / width, maxDim / height);
               width = Math.max(1, Math.round(width * ratio));
@@ -4908,8 +5425,18 @@
               reject(new Error('CANVAS_FAIL'));
               return;
             }
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            if (dataUrl.length > 2600000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+            }
+            if (dataUrl.length > 2700000) {
+              reject(new Error('SIZE_FAIL'));
+              return;
+            }
+            resolve(dataUrl);
           };
           img.src = reader.result;
         };
@@ -4925,17 +5452,20 @@
         if (!msgEl) return;
         msgEl.style.display = 'block';
         msgEl.style.color = isErr ? '#FCA5A5' : '#6EE7B7';
+        msgEl.style.fontWeight = isErr ? '600' : '500';
         msgEl.textContent = txt;
       };
 
-      if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
-        showMsg('Solo se permiten imágenes JPG, PNG o WebP.', true);
-        inputEl.value = '';
-        return;
-      }
-
       try {
-        showMsg('Procesando y subiendo captura...');
+        const preCheck = await inspectClientImageFile(file);
+        if (!preCheck.ok) {
+          haptic('error');
+          showMsg(preCheck.error, true);
+          inputEl.value = '';
+          return;
+        }
+
+        showMsg('Filtrando metadatos y subiendo captura segura...');
         const imageData = await compressImageToDataUrl(file, 1280, 0.82);
         const headers = getTgInitHeaders();
         if (lastOrder.receiptToken) headers['X-Receipt-Token'] = lastOrder.receiptToken;
@@ -4948,7 +5478,7 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
           haptic('error');
-          showMsg(data.error || 'No se pudo subir el comprobante.', true);
+          showMsg(data.error || 'No se pudo validar o guardar el comprobante.', true);
           inputEl.value = '';
           return;
         }
@@ -4966,9 +5496,15 @@
         } catch {}
         haptic('success');
         openConfirmSheet(lastOrder);
-      } catch {
+      } catch (err) {
         haptic('error');
-        showMsg('Error al procesar o enviar la imagen.', true);
+        const code = err?.message || '';
+        const errMsg = code === 'DIM_FAIL'
+          ? 'La imagen es demasiado pequeña o tiene dimensiones inválidas para un comprobante.'
+          : (code === 'SIZE_FAIL'
+              ? 'La captura sigue siendo muy pesada tras comprimirla. Recórtala e intenta de nuevo.'
+              : 'El archivo está dañado o no es una imagen JPG, PNG o WebP válida.');
+        showMsg(errMsg, true);
         inputEl.value = '';
       }
     }
@@ -5151,7 +5687,7 @@
             <label for="calc-usd">Monto base en dólares (USD)</label>
             <div class="calc-input-wrap">
               <span class="calc-prefix">$</span>
-              <input id="calc-usd" class="calc-input" type="number" inputmode="decimal" step="any" min="0" value="10" oninput="onCalcInput('usd')" />
+              <input id="calc-usd" class="calc-input" type="number" inputmode="decimal" step="any" min="0" max="1000000" value="10" oninput="onCalcInput('usd')" />
             </div>
           </div>
 
@@ -5163,9 +5699,11 @@
             <label for="calc-bs">Monto equivalente en bolívares (Bs.)</label>
             <div class="calc-input-wrap">
               <span class="calc-prefix">Bs</span>
-              <input id="calc-bs" class="calc-input" type="number" inputmode="decimal" step="any" min="0" placeholder="0.00" oninput="onCalcInput('bs')" />
+              <input id="calc-bs" class="calc-input" type="number" inputmode="decimal" step="any" min="0" max="1000000000" placeholder="0.00" oninput="onCalcInput('bs')" />
             </div>
           </div>
+
+          <span class="field-error" id="calc-err"></span>
 
           <div class="calc-toggles">
             <button type="button" class="calc-toggle ${calcIncludeIva ? 'active' : ''}" id="toggle-iva" onclick="toggleCalcTax('iva')">+ IVA (16%)</button>
@@ -5207,20 +5745,46 @@
       const usdEl = document.getElementById('calc-usd');
       const bsEl = document.getElementById('calc-bs');
       const box = document.getElementById('calc-breakdown');
+      const calcErr = document.getElementById('calc-err');
       if (!usdEl || !bsEl || !box || !effRate) return;
 
       const ivaMult = calcIncludeIva ? 0.16 : 0;
       const igtfMult = calcIncludeIgtf ? 0.03 : 0;
 
+      let errMsg = '';
       let baseUsd = 0;
       if (source === 'usd') {
-        baseUsd = Math.max(0, Number(usdEl.value) || 0);
+        const raw = Number(usdEl.value);
+        if (usdEl.value !== '' && (!Number.isFinite(raw) || raw < 0)) {
+          errMsg = 'Ingresa un monto positivo válido en USD.';
+          usdEl.value = '';
+        } else if (raw > 1000000) {
+          errMsg = 'El monto máximo permitido en la calculadora es $1,000,000 USD.';
+          baseUsd = 1000000;
+          usdEl.value = '1000000';
+        } else {
+          baseUsd = Math.max(0, raw || 0);
+        }
         const totalBsRaw = baseUsd * (1 + ivaMult + igtfMult) * effRate;
         bsEl.value = totalBsRaw > 0 ? totalBsRaw.toFixed(2) : '';
       } else {
-        const enteredBs = Math.max(0, Number(bsEl.value) || 0);
-        baseUsd = enteredBs / (effRate * (1 + ivaMult + igtfMult));
+        const rawBs = Number(bsEl.value);
+        const maxBs = 1000000 * (1 + ivaMult + igtfMult) * effRate;
+        if (bsEl.value !== '' && (!Number.isFinite(rawBs) || rawBs < 0)) {
+          errMsg = 'Ingresa un monto positivo válido en Bs.';
+          bsEl.value = '';
+        } else if (rawBs > maxBs) {
+          errMsg = 'Monto excede el límite permitido en la calculadora.';
+          bsEl.value = maxBs.toFixed(2);
+          baseUsd = 1000000;
+        } else {
+          baseUsd = Math.max(0, rawBs || 0) / (effRate * (1 + ivaMult + igtfMult));
+        }
         usdEl.value = baseUsd > 0 ? baseUsd.toFixed(2) : '';
+      }
+      if (calcErr) {
+        calcErr.textContent = errMsg;
+        calcErr.classList.toggle('show', Boolean(errMsg));
       }
 
       const ivaUsd = baseUsd * ivaMult;
@@ -5312,6 +5876,30 @@
           el.classList.remove('fading');
         }, 240);
       }, 5500);
+    }
+
+    function toggleHomeFaq(btn) {
+      const item = btn?.closest('.faq-item');
+      const root = document.getElementById('home-faq');
+      if (!item || !root) return;
+      const willOpen = !item.classList.contains('open');
+
+      root.querySelectorAll('.faq-item.open').forEach(openItem => {
+        if (openItem !== item) {
+          openItem.classList.remove('open');
+          openItem.querySelector('.faq-trigger')?.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      item.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      haptic('light');
+
+      if (willOpen) {
+        setTimeout(() => {
+          item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 160);
+      }
     }
 
     function openBrandSheet() {
@@ -5411,6 +5999,7 @@
       activeLegalTab = tab;
       haptic('select');
       renderLegalBody();
+      resetSheetScroll();
     }
 
     function renderLegalBody() {

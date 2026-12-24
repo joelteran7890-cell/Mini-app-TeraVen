@@ -10,6 +10,7 @@ import {
   updateOrderReference,
   updateOrderProof,
   markOrderBotNotified,
+  setOrderAdminMsgId,
   updateOrderStatus,
   updateOrderDispatch,
   listAdminOrders,
@@ -81,8 +82,17 @@ const ALLOWED_CRYPTO_NETS = new Set([
   'Bitcoin (Native Segwit)',
   'Bitcoin (Taproot)'
 ]);
-const VE_PHONE_REGEX = /^(0412|0414|0424|0416|0426)\d{7}$/;
+const VE_PHONE_REGEX = /^(0412|0422|0414|0424|0416|0426)\d{7}$/;
+const OPERATOR_PREFIX_RULES = {
+  'Recarga Digitel': { prefixes: ['0412', '0422'], label: 'Digitel (0412 o 0422)' },
+  'Recarga Movistar': { prefixes: ['0414', '0424'], label: 'Movistar (0414 o 0424)' },
+  'Recarga Movilnet': { prefixes: ['0416', '0426'], label: 'Movilnet (0416 o 0426)' }
+};
+const MIN_PROOF_BYTES = 128;
 const MAX_PROOF_BYTES = 2 * 1024 * 1024; // 2 MB decoded image limit
+const MIN_PROOF_DIM = 60;
+const MAX_PROOF_DIM = 6000;
+const FORBIDDEN_PAYLOAD_RE = /<script\b|<svg\b|<\?php\b|<!doctype\s+html|<html\b|javascript:|onerror\s*=|onload\s*=/i;
 
 // In-memory catalog cache with automatic mtime reload
 const catalogPath = path.join(__dirname, 'catalogo_recarven-v4.json');
@@ -219,18 +229,15 @@ function safeEqualString(a, b) {
 
 function detectImageMime(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
-  // JPEG: FF D8 FF
   if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
     return { mime: 'image/jpeg', ext: '.jpg' };
   }
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (
     buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47 &&
     buffer[4] === 0x0d && buffer[5] === 0x0a && buffer[6] === 0x1a && buffer[7] === 0x0a
   ) {
     return { mime: 'image/png', ext: '.png' };
   }
-  // WebP: RIFF....WEBP
   if (
     buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
     buffer.subarray(8, 12).toString('ascii') === 'WEBP'
@@ -238,6 +245,266 @@ function detectImageMime(buffer) {
     return { mime: 'image/webp', ext: '.webp' };
   }
   return null;
+}
+
+function bufferContainsSuspiciousText(buf) {
+  const sample = buf.toString('latin1');
+  return FORBIDDEN_PAYLOAD_RE.test(sample);
+}
+
+function sanitizeJpegBuffer(buf) {
+  if (buf.length < 16 || buf[0] !== 0xff || buf[1] !== 0xd8) {
+    return { ok: false, error: 'Estructura JPEG inválida.' };
+  }
+  const kept = [buf.subarray(0, 2)];
+  let pos = 2;
+  let width = 0;
+  let height = 0;
+  let hitSos = false;
+  let hitEoi = false;
+  let strippedMetadata = false;
+
+  while (pos < buf.length) {
+    while (pos < buf.length && buf[pos] === 0xff) pos++;
+    if (pos >= buf.length) break;
+    const marker = buf[pos];
+    pos++;
+
+    if (marker === 0x00 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
+      kept.push(Buffer.from([0xff, marker]));
+      continue;
+    }
+    if (marker === 0xd9) {
+      kept.push(Buffer.from([0xff, 0xd9]));
+      hitEoi = true;
+      if (pos < buf.length) strippedMetadata = true; // Drop trailing appended bytes
+      break;
+    }
+    if (pos + 2 > buf.length) {
+      return { ok: false, error: 'Imagen JPEG incompleta o corrupta.' };
+    }
+    const segLen = buf.readUInt16BE(pos);
+    if (segLen < 2 || pos + segLen > buf.length) {
+      return { ok: false, error: 'Segmento JPEG inválido.' };
+    }
+    const segBody = buf.subarray(pos + 2, pos + segLen);
+
+    const isSof = (marker >= 0xc0 && marker <= 0xc3) ||
+      (marker >= 0xc5 && marker <= 0xc7) ||
+      (marker >= 0xc9 && marker <= 0xcb) ||
+      (marker >= 0xcd && marker <= 0xcf);
+    if (isSof) {
+      if (segBody.length < 5) return { ok: false, error: 'Cabecera de dimensiones JPEG inválida.' };
+      height = segBody.readUInt16BE(1);
+      width = segBody.readUInt16BE(3);
+    }
+
+    // Filter out EXIF/XMP/IPTC/ICC/comments (APP1..APP15, COM) so no hidden info leaks or exploits pass
+    const isStrippableMeta = (marker >= 0xe1 && marker <= 0xef) || marker === 0xfe;
+    if (isStrippableMeta) {
+      if (bufferContainsSuspiciousText(segBody)) {
+        return { ok: false, error: 'La imagen contiene código o metadatos no permitidos.' };
+      }
+      strippedMetadata = true;
+      pos += segLen;
+      continue;
+    }
+
+    if (marker === 0xda) {
+      kept.push(Buffer.from([0xff, marker]), buf.subarray(pos, pos + segLen));
+      pos += segLen;
+      const scanStart = pos;
+      hitSos = true;
+      while (pos < buf.length - 1) {
+        if (buf[pos] === 0xff) {
+          const next = buf[pos + 1];
+          if (next === 0xd9) {
+            kept.push(buf.subarray(scanStart, pos + 2));
+            pos += 2;
+            hitEoi = true;
+            if (pos < buf.length) strippedMetadata = true;
+            break;
+          }
+          if (next === 0x00 || (next >= 0xd0 && next <= 0xd7) || next === 0xff) {
+            pos += 2;
+            continue;
+          }
+        }
+        pos++;
+      }
+      break;
+    }
+
+    kept.push(Buffer.from([0xff, marker]), buf.subarray(pos, pos + segLen));
+    pos += segLen;
+  }
+
+  if (!hitSos || !hitEoi || !width || !height) {
+    return { ok: false, error: 'La imagen JPEG está incompleta o no es válida.' };
+  }
+  if (width < MIN_PROOF_DIM || height < MIN_PROOF_DIM || width > MAX_PROOF_DIM || height > MAX_PROOF_DIM) {
+    return { ok: false, error: `Dimensiones fuera de rango (${width}×${height} px). Sube una captura legible.` };
+  }
+  return { ok: true, buffer: Buffer.concat(kept), width, height, strippedMetadata };
+}
+
+function sanitizePngBuffer(buf) {
+  if (buf.length < 33) {
+    return { ok: false, error: 'Imagen PNG demasiado pequeña o corrupta.' };
+  }
+  const kept = [buf.subarray(0, 8)];
+  let pos = 8;
+  let width = 0;
+  let height = 0;
+  let hasIdat = false;
+  let hasIend = false;
+  let strippedMetadata = false;
+  const STRIP_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME', 'iCCP']);
+
+  while (pos + 12 <= buf.length) {
+    const chunkLen = buf.readUInt32BE(pos);
+    const chunkType = buf.subarray(pos + 4, pos + 8).toString('ascii');
+    const totalChunkSize = 12 + chunkLen;
+    if (chunkLen > 16 * 1024 * 1024 || pos + totalChunkSize > buf.length) {
+      return { ok: false, error: 'Bloque PNG corrupto o truncado.' };
+    }
+    const chunkData = buf.subarray(pos + 8, pos + 8 + chunkLen);
+
+    if (pos === 8) {
+      if (chunkType !== 'IHDR' || chunkLen < 13) {
+        return { ok: false, error: 'Cabecera PNG inválida.' };
+      }
+      width = chunkData.readUInt32BE(0);
+      height = chunkData.readUInt32BE(4);
+    }
+
+    if (STRIP_CHUNKS.has(chunkType)) {
+      if (bufferContainsSuspiciousText(chunkData)) {
+        return { ok: false, error: 'El archivo PNG contiene metadatos o texto no permitido.' };
+      }
+      strippedMetadata = true;
+      pos += totalChunkSize;
+      continue;
+    }
+
+    if (chunkType === 'IDAT') hasIdat = true;
+    kept.push(buf.subarray(pos, pos + totalChunkSize));
+    pos += totalChunkSize;
+
+    if (chunkType === 'IEND') {
+      hasIend = true;
+      if (pos < buf.length) strippedMetadata = true; // Drop appended trailing payload
+      break;
+    }
+  }
+
+  if (!hasIdat || !hasIend || !width || !height) {
+    return { ok: false, error: 'La imagen PNG está incompleta o dañada.' };
+  }
+  if (width < MIN_PROOF_DIM || height < MIN_PROOF_DIM || width > MAX_PROOF_DIM || height > MAX_PROOF_DIM) {
+    return { ok: false, error: `Dimensiones fuera de rango (${width}×${height} px). Sube una captura legible.` };
+  }
+  return { ok: true, buffer: Buffer.concat(kept), width, height, strippedMetadata };
+}
+
+function sanitizeWebpBuffer(buf) {
+  if (buf.length < 20) {
+    return { ok: false, error: 'Imagen WebP inválida.' };
+  }
+  const declaredEnd = Math.min(buf.length, 8 + buf.readUInt32LE(4));
+  if (declaredEnd < 20) {
+    return { ok: false, error: 'Cabecera WebP corrupta.' };
+  }
+  const chunks = [];
+  let pos = 12;
+  let width = 0;
+  let height = 0;
+  let strippedMetadata = declaredEnd < buf.length;
+  const STRIP_WEBP = new Set(['EXIF', 'XMP ', 'ICCP']);
+
+  while (pos + 8 <= declaredEnd) {
+    const fourcc = buf.subarray(pos, pos + 4).toString('ascii');
+    const size = buf.readUInt32LE(pos + 4);
+    const padded = size + (size % 2);
+    if (pos + 8 + padded > declaredEnd) {
+      return { ok: false, error: 'Bloque WebP incompleto.' };
+    }
+    const data = buf.subarray(pos + 8, pos + 8 + size);
+
+    if (fourcc === 'VP8X' && size >= 10) {
+      width = 1 + (data[4] | (data[5] << 8) | (data[6] << 16));
+      height = 1 + (data[7] | (data[8] << 8) | (data[9] << 16));
+      const cleanVp8x = Buffer.from(buf.subarray(pos, pos + 8 + padded));
+      cleanVp8x[8] = cleanVp8x[8] & ~0x2c; // Clear ICCP (0x20), EXIF (0x08), XMP (0x04) bits
+      chunks.push(cleanVp8x);
+      pos += 8 + padded;
+      continue;
+    } else if (fourcc === 'VP8 ' && size >= 10 && !width) {
+      if (data[3] === 0x9d && data[4] === 0x01 && data[5] === 0x2a) {
+        width = data.readUInt16LE(6) & 0x3fff;
+        height = data.readUInt16LE(8) & 0x3fff;
+      }
+    } else if (fourcc === 'VP8L' && size >= 5 && data[0] === 0x2f && !width) {
+      const b0 = data[1], b1 = data[2], b2 = data[3], b3 = data[4];
+      width = 1 + (((b1 & 0x3f) << 8) | b0);
+      height = 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6));
+    }
+
+    if (STRIP_WEBP.has(fourcc)) {
+      if (bufferContainsSuspiciousText(data)) {
+        return { ok: false, error: 'El archivo WebP contiene código o metadatos no permitidos.' };
+      }
+      strippedMetadata = true;
+      pos += 8 + padded;
+      continue;
+    }
+
+    chunks.push(buf.subarray(pos, pos + 8 + padded));
+    pos += 8 + padded;
+  }
+
+  if (!width || !height || !chunks.length) {
+    return { ok: false, error: 'No se pudo validar la imagen WebP.' };
+  }
+  if (width < MIN_PROOF_DIM || height < MIN_PROOF_DIM || width > MAX_PROOF_DIM || height > MAX_PROOF_DIM) {
+    return { ok: false, error: `Dimensiones fuera de rango (${width}×${height} px). Sube una captura legible.` };
+  }
+
+  const body = Buffer.concat(chunks);
+  const hdr = Buffer.alloc(12);
+  hdr.write('RIFF', 0, 'ascii');
+  hdr.writeUInt32LE(4 + body.length, 4);
+  hdr.write('WEBP', 8, 'ascii');
+  return { ok: true, buffer: Buffer.concat([hdr, body]), width, height, strippedMetadata };
+}
+
+function inspectAndSanitizeProofImage(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < MIN_PROOF_BYTES || buffer.length > MAX_PROOF_BYTES) {
+    return { ok: false, error: 'La imagen debe pesar entre 512 bytes y 2 MB.' };
+  }
+  const detected = detectImageMime(buffer);
+  if (!detected) {
+    return { ok: false, error: 'El archivo no es una imagen válida (solo JPG, PNG o WebP).' };
+  }
+  if (bufferContainsSuspiciousText(buffer.subarray(0, Math.min(buffer.length, 8192)))) {
+    return { ok: false, error: 'Archivo bloqueado por contener código o etiquetas no permitidas.' };
+  }
+
+  let result;
+  if (detected.mime === 'image/jpeg') result = sanitizeJpegBuffer(buffer);
+  else if (detected.mime === 'image/png') result = sanitizePngBuffer(buffer);
+  else result = sanitizeWebpBuffer(buffer);
+
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    mime: detected.mime,
+    ext: detected.ext,
+    buffer: result.buffer,
+    width: result.width,
+    height: result.height,
+    strippedMetadata: result.strippedMetadata
+  };
 }
 
 function requireAdmin(req, res, next) {
@@ -252,53 +519,110 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-function checkOrderOwnership(req, row) {
+function verifyOrderAccess(req, row) {
   const providedToken = req.get('X-Receipt-Token') || String(req.body?.receiptToken || '').trim();
   const rawInitData = req.get('X-Telegram-Init-Data') || '';
   const botToken = (process.env.BOT_TOKEN || '').trim();
 
-  if (providedToken && safeEqualString(providedToken, row.receipt_token)) {
-    return true;
-  }
-  if (row.tg_user_id && rawInitData && botToken) {
+  if (rawInitData && botToken) {
     const check = verifyTelegramInitData(rawInitData, botToken);
-    if (check.valid && check.user && check.user.id === row.tg_user_id) {
-      return true;
+    if (!check.valid) {
+      return { ok: false, status: 401, error: 'Sesión de Telegram inválida o expirada. Reabre la tienda desde Telegram.' };
+    }
+    if (row.tg_user_id && check.user && check.user.id === row.tg_user_id) {
+      return { ok: true };
     }
   }
-  return false;
+
+  if (providedToken && safeEqualString(providedToken, row.receipt_token)) {
+    return { ok: true };
+  }
+
+  return { ok: false, status: 403, error: 'No autorizado para modificar esta orden.' };
 }
 
-function validateOrderFields(requiredFields, rawFields) {
+function hasUnsafeMarkupOrControl(val) {
+  return /[\u0000-\u001F\u007F<>]/.test(val);
+}
+
+function validateReferenceByMethod(paymentMethod, ref) {
+  if (!ref) return { ok: true, value: '' };
+  if (hasUnsafeMarkupOrControl(ref)) {
+    return { ok: false, error: 'La referencia contiene caracteres no permitidos.' };
+  }
+  if (paymentMethod === 'USDT') {
+    if (!/^[A-Za-z0-9_-]{6,120}$/.test(ref)) {
+      return { ok: false, error: 'ID o hash cripto inválido (usa de 6 a 120 caracteres alfanuméricos sin espacios).' };
+    }
+  } else {
+    if (!/^\d{4,20}$/.test(ref) || /^0+$/.test(ref)) {
+      return { ok: false, error: 'Referencia bancaria inválida (usa de 4 a 20 dígitos reales).' };
+    }
+  }
+  return { ok: true, value: ref };
+}
+
+function validateOrderFields(productName, requiredFields, rawFields) {
   const clean = {};
+  if (rawFields !== undefined && rawFields !== null && (typeof rawFields !== 'object' || Array.isArray(rawFields))) {
+    return { ok: false, field: null, error: 'Formato de datos inválido.' };
+  }
   const src = rawFields && typeof rawFields === 'object' ? rawFields : {};
+  const forbiddenKeys = new Set(['__proto__', 'constructor', 'prototype']);
+
   for (const fieldName of requiredFields || []) {
+    if (forbiddenKeys.has(fieldName)) continue;
     if (fieldName === 'es_renovacion') {
-      clean[fieldName] = Boolean(src[fieldName]);
+      clean[fieldName] = src[fieldName] === true;
       continue;
     }
-    const val = String(src[fieldName] ?? '').trim();
-    if (!val || val.length > 160) {
-      return { ok: false, error: `Campo requerido inválido: ${fieldName}` };
+    const rawVal = src[fieldName];
+    if (rawVal === undefined || rawVal === null || typeof rawVal === 'object') {
+      return { ok: false, field: fieldName, error: `Completa el campo obligatorio: ${fieldName}.` };
     }
-    if (fieldName === 'numero_telefono' && !VE_PHONE_REGEX.test(val)) {
-      return { ok: false, error: 'Número de teléfono venezolano inválido.' };
+    const val = String(rawVal).trim();
+    if (!val) {
+      return { ok: false, field: fieldName, error: 'Este campo es obligatorio.' };
     }
-    if (fieldName === 'numero_contrato' && !/^\d{5,14}$/.test(val)) {
-      return { ok: false, error: 'Número de contrato inválido.' };
+    if (val.length > 160 || hasUnsafeMarkupOrControl(val)) {
+      return { ok: false, field: fieldName, error: 'Contiene caracteres no permitidos o supera el largo máximo.' };
     }
-    if (fieldName === 'email_o_binance_id') {
-      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-      const isId = /^[A-Za-z0-9._-]{5,}$/.test(val);
-      if (!isEmail && !isId) {
-        return { ok: false, error: 'Correo o Binance ID inválido.' };
+
+    if (fieldName === 'numero_telefono') {
+      if (!VE_PHONE_REGEX.test(val)) {
+        return { ok: false, field: fieldName, error: 'Número VE inválido (11 dígitos: 0412, 0422, 0414, 0424, 0416 o 0426).' };
       }
-    }
-    if (fieldName === 'id_usuario' && val.length < 4) {
-      return { ok: false, error: 'ID / UID inválido.' };
-    }
-    if (fieldName === 'nombre_cliente' && val.length < 2) {
-      return { ok: false, error: 'Nombre inválido.' };
+      const opRule = OPERATOR_PREFIX_RULES[productName];
+      if (opRule && !opRule.prefixes.includes(val.slice(0, 4))) {
+        return { ok: false, field: fieldName, error: `Ese prefijo no corresponde a ${opRule.label}.` };
+      }
+    } else if (fieldName === 'numero_contrato') {
+      if (!/^\d{5,14}$/.test(val) || /^(\d)\1+$/.test(val)) {
+        return { ok: false, field: fieldName, error: 'Número de contrato Inter inválido (5 a 14 dígitos reales).' };
+      }
+    } else if (fieldName === 'email_o_binance_id') {
+      if (val.includes('@')) {
+        const isEmail = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,63}\.[A-Za-z]{2,15}$/.test(val) && !val.includes('..');
+        if (!isEmail) {
+          return { ok: false, field: fieldName, error: 'Correo electrónico inválido (ejemplo: usuario@correo.com).' };
+        }
+      } else {
+        const isNumericUid = /^\d{6,14}$/.test(val) && !/^(\d)\1+$/.test(val);
+        const isAliasId = /^[A-Za-z0-9][A-Za-z0-9._-]{4,38}[A-Za-z0-9]$/.test(val) && !val.includes('..') && (val.match(/[A-Za-z0-9]/g) || []).length >= 4;
+        if (!isNumericUid && !isAliasId) {
+          return { ok: false, field: fieldName, error: 'Binance ID o correo inválido (usa un correo válido o tu ID numérico/alfanumérico).' };
+        }
+      }
+    } else if (fieldName === 'id_usuario') {
+      const validUid = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,30}[A-Za-z0-9]$/.test(val) && (val.match(/[A-Za-z0-9]/g) || []).length >= 4;
+      if (!validUid) {
+        return { ok: false, field: fieldName, error: 'ID / UID inválido (4 a 32 caracteres alfanuméricos sin espacios ni símbolos).' };
+      }
+    } else if (fieldName === 'nombre_cliente') {
+      const validName = /^[A-Za-zÀ-ÖØ-öø-ÿÑñ\s'.-]{2,60}$/.test(val) && (val.match(/[A-Za-zÀ-ÖØ-öø-ÿÑñ]/g) || []).length >= 2;
+      if (!validName) {
+        return { ok: false, field: fieldName, error: 'Nombre inválido (usa solo letras, mínimo 2 caracteres).' };
+      }
     }
     clean[fieldName] = val;
   }
@@ -392,29 +716,30 @@ app.post('/api/orders/:code/proof', express.json({ limit: '3mb' }), orderRateLim
     if (!row) {
       return res.status(404).json({ ok: false, error: 'Orden no encontrada.' });
     }
-    if (!checkOrderOwnership(req, row)) {
-      return res.status(403).json({ ok: false, error: 'No autorizado para adjuntar comprobante.' });
+    const access = verifyOrderAccess(req, row);
+    if (!access.ok) {
+      return res.status(access.status).json({ ok: false, error: access.error });
     }
 
-    const rawDataUrl = String(req.body?.imageData || '').trim();
+    const rawDataUrl = typeof req.body?.imageData === 'string' ? req.body.imageData.trim() : '';
     const match = rawDataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
     if (!match) {
-      return res.status(400).json({ ok: false, error: 'Formato inválido. Sube una imagen JPG, PNG o WebP.' });
+      return res.status(400).json({ ok: false, error: 'Formato inválido. Sube una imagen JPG, PNG o WebP válida.' });
     }
 
     const b64Clean = match[2].replace(/\s+/g, '');
+    if (b64Clean.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(b64Clean)) {
+      return res.status(400).json({ ok: false, error: 'Codificación de imagen inválida.' });
+    }
     const buf = Buffer.from(b64Clean, 'base64');
-    if (!buf.length || buf.length > MAX_PROOF_BYTES) {
-      return res.status(400).json({ ok: false, error: 'La imagen supera el límite de 2 MB.' });
+
+    // Inspect binary headers, pixel bounds, dangerous payloads, and strip EXIF/XMP/trailing chunks
+    const sanitized = inspectAndSanitizeProofImage(buf);
+    if (!sanitized.ok) {
+      return res.status(400).json({ ok: false, error: sanitized.error });
     }
 
-    // Magic-bytes verification (never trust client MIME label)
-    const detected = detectImageMime(buf);
-    if (!detected) {
-      return res.status(400).json({ ok: false, error: 'El archivo no es una imagen válida (JPG, PNG o WebP).' });
-    }
-
-    const filename = `${crypto.randomBytes(16).toString('hex')}${detected.ext}`;
+    const filename = `${crypto.randomBytes(16).toString('hex')}${sanitized.ext}`;
     const destPath = path.resolve(proofsDir, filename);
     if (!destPath.startsWith(path.resolve(proofsDir) + path.sep)) {
       return res.status(400).json({ ok: false, error: 'Ruta inválida.' });
@@ -428,14 +753,23 @@ app.post('/api/orders/:code/proof', express.json({ limit: '3mb' }), orderRateLim
       }
     }
 
-    fs.writeFileSync(destPath, buf);
-    const updated = updateOrderProof(code, filename, detected.mime);
+    fs.writeFileSync(destPath, sanitized.buffer);
+    const updated = updateOrderProof(code, filename, sanitized.mime);
     const publicOrder = serializePublicOrder(updated);
 
-    const notifyRes = await sendProofTelegramNotification(publicOrder, buf, detected.mime);
+    const notifyRes = await sendProofTelegramNotification(publicOrder, sanitized.buffer, sanitized.mime);
     if (notifyRes.sent) markOrderBotNotified(code);
 
-    res.json({ ok: true, order: publicOrder, botNotified: notifyRes.sent });
+    res.json({
+      ok: true,
+      order: publicOrder,
+      botNotified: notifyRes.sent,
+      sanitizedInfo: {
+        width: sanitized.width,
+        height: sanitized.height,
+        metadataFiltered: sanitized.strippedMetadata
+      }
+    });
   } catch (err) {
     console.error('Proof upload error:', err?.message || err);
     res.status(500).json({ ok: false, error: 'No se pudo guardar el comprobante.' });
@@ -513,7 +847,9 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
     }
 
     const cat = loadCatalog();
-    const product = (cat.categories || []).find(p => p.product === body.product);
+    const productName = typeof body.product === 'string' ? body.product.trim() : '';
+    const variantLabel = typeof body.variant === 'string' ? body.variant.trim() : '';
+    const product = (cat.categories || []).find(p => p.product === productName);
     if (!product) {
       return res.status(400).json({ ok: false, error: 'Producto no encontrado en el catálogo.' });
     }
@@ -521,26 +857,25 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
     if (pausedMap[product.product]) {
       return res.status(400).json({ ok: false, error: 'Este servicio está temporalmente agotado o pausado.' });
     }
-    const variant = (product.variants || []).find(v => v.label === body.variant);
+    const variant = (product.variants || []).find(v => v.label === variantLabel);
     if (!variant) {
       return res.status(400).json({ ok: false, error: 'Opción no válida para este producto.' });
     }
 
-    const fieldCheck = validateOrderFields(product.fields_required, body.fields);
+    const fieldCheck = validateOrderFields(product.product, product.fields_required, body.fields);
     if (!fieldCheck.ok) {
-      return res.status(400).json({ ok: false, error: fieldCheck.error });
+      return res.status(400).json({ ok: false, field: fieldCheck.field, error: fieldCheck.error });
     }
 
-    const reference = String(body.reference || '').trim();
-    if (reference) {
-      if (paymentMethod === 'USDT') {
-        if (reference.length < 4 || reference.length > 120) {
-          return res.status(400).json({ ok: false, error: 'Referencia o hash inválido.' });
-        }
-      } else if (!/^[A-Za-z0-9-]{4,24}$/.test(reference)) {
-        return res.status(400).json({ ok: false, error: 'Número de referencia inválido.' });
-      }
+    const rawReference = typeof body.reference === 'string' ? body.reference.trim() : '';
+    if (body.reference !== undefined && body.reference !== null && typeof body.reference !== 'string') {
+      return res.status(400).json({ ok: false, field: 'referencia', error: 'Formato de referencia inválido.' });
     }
+    const refCheck = validateReferenceByMethod(paymentMethod, rawReference);
+    if (!refCheck.ok) {
+      return res.status(400).json({ ok: false, field: 'referencia', error: refCheck.error });
+    }
+    const reference = refCheck.value;
 
     // Authoritative server-side price calculation (live FX + live admin category & product margins)
     const effRate = getEffectiveRate(cat);
@@ -597,6 +932,7 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
     });
     if (notifyRes.sent) {
       markOrderBotNotified(code);
+      if (notifyRes.messageId) setOrderAdminMsgId(code, notifyRes.messageId);
       publicOrder.botNotified = true;
     }
 
@@ -652,26 +988,37 @@ app.patch('/api/orders/:code/reference', orderRateLimit, async (req, res) => {
     return res.status(404).json({ ok: false, error: 'Orden no encontrada.' });
   }
 
-  if (!checkOrderOwnership(req, row)) {
-    return res.status(403).json({ ok: false, error: 'No autorizado para actualizar esta orden.' });
+  const access = verifyOrderAccess(req, row);
+  if (!access.ok) {
+    return res.status(access.status).json({ ok: false, error: access.error });
   }
 
-  const ref = String(req.body?.reference || '').trim();
-  if (row.payment_method === 'USDT') {
-    if (ref.length < 4 || ref.length > 120) {
-      return res.status(400).json({ ok: false, error: 'Referencia o hash inválido.' });
-    }
-  } else if (!/^[A-Za-z0-9-]{4,24}$/.test(ref)) {
-    return res.status(400).json({ ok: false, error: 'Número de referencia inválido.' });
+  const ref = typeof req.body?.reference === 'string' ? req.body.reference.trim() : '';
+  if (!ref) {
+    return res.status(400).json({ ok: false, error: 'Ingresa el número de referencia o hash antes de guardar.' });
+  }
+  const refCheck = validateReferenceByMethod(row.payment_method, ref);
+  if (!refCheck.ok) {
+    return res.status(400).json({ ok: false, error: refCheck.error });
   }
 
-  const updated = updateOrderReference(code, ref);
+  const sameReferenceAlreadyNotified =
+    Boolean(row.bot_notified) &&
+    String(row.reference || '').trim().toUpperCase() === refCheck.value.toUpperCase();
+
+  const updated = updateOrderReference(code, refCheck.value);
   const publicOrder = serializePublicOrder(updated);
-  const notifyRes = await sendOrderTelegramNotification(
-    { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username },
-    { isReferenceUpdate: true }
-  );
-  if (notifyRes.sent) markOrderBotNotified(code);
+  let notifyRes = { sent: Boolean(row.bot_notified), messageId: row.admin_msg_id || null };
+  if (!sameReferenceAlreadyNotified) {
+    notifyRes = await sendOrderTelegramNotification(
+      { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username },
+      { isReferenceUpdate: true }
+    );
+    if (notifyRes.sent) {
+      markOrderBotNotified(code);
+      if (notifyRes.messageId) setOrderAdminMsgId(code, notifyRes.messageId);
+    }
+  }
 
   res.json({ ok: true, order: publicOrder, botNotified: notifyRes.sent });
 });
@@ -806,10 +1153,13 @@ app.get('/api/admin/orders/:code/proof', requireAdmin, (req, res) => {
   if (!fullPath.startsWith(path.resolve(proofsDir) + path.sep) || !fs.existsSync(fullPath)) {
     return res.status(404).json({ ok: false, error: 'Archivo no disponible.' });
   }
+  const mime = row.proof_mime || 'image/jpeg';
+  const ext = mime === 'image/png' ? '.png' : (mime === 'image/webp' ? '.webp' : '.jpg');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Type', row.proof_mime || 'image/jpeg');
-  res.setHeader('Content-Disposition', `inline; filename="${code}.jpg"`);
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  res.setHeader('Content-Type', mime);
+  res.setHeader('Content-Disposition', `inline; filename="${code}${ext}"`);
   res.sendFile(fullPath);
 });
 

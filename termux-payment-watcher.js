@@ -36,6 +36,7 @@ if (fs.existsSync(envPath)) {
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const WATCH_INTERVAL_SEC = Math.max(10, Number(process.env.WATCH_INTERVAL_SEC || 15));
+const WATCHER_ALERT_MODE = String(process.env.WATCHER_ALERT_MODE || 'reply').trim().toLowerCase(); // reply | full | off
 const RECARVEN_URL = 'https://www.recarvenca.com/';
 
 // Only inspect notifications from banking / payment apps (never read personal chats!)
@@ -99,40 +100,57 @@ function isBankNotification(notif) {
 }
 
 async function sendMatchAlert(order, matchInfo) {
-  if (!BOT_TOKEN || !ADMIN_CHAT_ID) return;
-  const lines = [
-    `🔔 <b>TeraVen · Posible pago detectado (Termux:API)</b>`,
-    '',
-    `<b>Orden:</b> <code>${escapeHtml(order.code)}</code>`,
-    `<b>Servicio:</b> ${escapeHtml(order.product)} · ${escapeHtml(order.variant)}`,
-    `<b>Esperado:</b> ${escapeHtml(order.total_display)}`,
-    `<b>Coincidencia:</b> ${escapeHtml(matchInfo.reasons.join(' + '))}`,
-    matchInfo.detectedRef ? `<b>Ref detectada:</b> <code>${escapeHtml(matchInfo.detectedRef)}</code>` : '',
-    matchInfo.detectedAmount ? `<b>Monto detectado:</b> ${escapeHtml(matchInfo.detectedAmount)}` : '',
-    '',
-    'Verifica en tu banco/Binance antes de completar en Recarven:'
-  ].filter(Boolean);
+  if (!BOT_TOKEN || !ADMIN_CHAT_ID || WATCHER_ALERT_MODE === 'off') return;
+
+  const isCompactReply = WATCHER_ALERT_MODE !== 'full' && Boolean(order.admin_msg_id);
+  const lines = isCompactReply
+    ? [
+        `✅ <b>Pago confirmado en banco (Termux:API)</b>`,
+        `Orden: <code>${escapeHtml(order.code)}</code> · ${escapeHtml(matchInfo.reasons.join(' + '))}`,
+        [
+          matchInfo.detectedRef ? `Ref: <code>${escapeHtml(matchInfo.detectedRef)}</code>` : '',
+          matchInfo.detectedAmount ? `Monto: <b>${escapeHtml(matchInfo.detectedAmount)}</b>` : ''
+        ].filter(Boolean).join(' · ')
+      ].filter(Boolean)
+    : [
+        `🔔 <b>TeraVen · Posible pago detectado (Termux:API)</b>`,
+        '',
+        `<b>Orden:</b> <code>${escapeHtml(order.code)}</code>`,
+        `<b>Servicio:</b> ${escapeHtml(order.product)} · ${escapeHtml(order.variant)}`,
+        `<b>Esperado:</b> ${escapeHtml(order.total_display)}`,
+        `<b>Coincidencia:</b> ${escapeHtml(matchInfo.reasons.join(' + '))}`,
+        matchInfo.detectedRef ? `<b>Ref detectada:</b> <code>${escapeHtml(matchInfo.detectedRef)}</code>` : '',
+        matchInfo.detectedAmount ? `<b>Monto detectado:</b> ${escapeHtml(matchInfo.detectedAmount)}` : '',
+        '',
+        'Verifica en tu banco/Binance antes de completar en Recarven:'
+      ].filter(Boolean);
+
+  const payload = {
+    chat_id: ADMIN_CHAT_ID,
+    text: lines.join('\n'),
+    parse_mode: 'HTML',
+    disable_web_page_preview: true
+  };
+  if (isCompactReply) {
+    payload.reply_to_message_id = Number(order.admin_msg_id);
+  } else {
+    payload.reply_markup = {
+      inline_keyboard: [
+        [
+          { text: 'En proceso', callback_data: `dsp:PROCESSING:${order.code}` },
+          { text: 'Completar', callback_data: `dsp:DONE:${order.code}` },
+          { text: 'Rechazar', callback_data: `dsp:REJECT:${order.code}` }
+        ],
+        [{ text: 'Abrir Recarven', url: RECARVEN_URL }]
+      ]
+    };
+  }
 
   try {
     await fetch(`https://api.telegram.org/bot${encodeURIComponent(BOT_TOKEN)}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: ADMIN_CHAT_ID,
-        text: lines.join('\n'),
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
-        reply_markup: {
-          inline_keyboard: [
-            [
-              { text: 'En proceso', callback_data: `dsp:PROCESSING:${order.code}` },
-              { text: 'Completar', callback_data: `dsp:DONE:${order.code}` },
-              { text: 'Rechazar', callback_data: `dsp:REJECT:${order.code}` }
-            ],
-            [{ text: 'Abrir Recarven', url: RECARVEN_URL }]
-          ]
-        }
-      }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000)
     });
   } catch {}
@@ -211,7 +229,11 @@ async function scanOnce() {
       }
 
       if (reasons.length) {
-        await sendMatchAlert(order, { reasons, detectedRef, detectedAmount });
+        const orderAlertKey = `matched_order:${order.code}`;
+        if (!hasSeenBankAlert(orderAlertKey)) {
+          markBankAlertSeen(orderAlertKey);
+          await sendMatchAlert(order, { reasons, detectedRef, detectedAmount });
+        }
       }
     }
   }
