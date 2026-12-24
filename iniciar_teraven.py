@@ -30,8 +30,7 @@ ENV_FILE = BASE_DIR / ".env"
 DATA_DIR = BASE_DIR / "data"
 LOG_DIR = DATA_DIR / "logs"
 RUN_DIR = DATA_DIR / "run"
-LOCAL_CATALOG = BASE_DIR / "catalogo_recarven-v4.json"
-LEGACY_CATALOG = Path.home() / "recarven_bot" / "data" / "catalogo_recarven-v4.json"
+LOCAL_CATALOG = BASE_DIR / "catalogo_teraven-v4.json"
 
 TRYCLOUDFLARE_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com", re.IGNORECASE)
 # guardian siempre se detiene primero para no reanimar procesos durante --stop
@@ -159,26 +158,6 @@ def stop_proc(name: str, quiet: bool = False) -> None:
         pass
 
 
-def stop_legacy_tmux_warning() -> None:
-    """Detecta si bot_recarven.py sigue activo para evitar 409 Conflict."""
-    if shutil.which("pgrep") is None:
-        return
-    try:
-        res = subprocess.run(
-            ["pgrep", "-f", r"bot_recarven\.py"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=3,
-        )
-        if res.returncode == 0:
-            print("AVISO: 'bot_recarven.py' sigue activo.")
-            print("Si usa el mismo BOT_TOKEN, Telegram dará error 409 Conflict.")
-            print("Detén tu sesión anterior con: tmux kill-session -t recarven")
-            print("")
-    except (OSError, subprocess.SubprocessError):
-        pass
-
-
 def acquire_wake_lock() -> None:
     if shutil.which("termux-wake-lock"):
         try:
@@ -193,24 +172,6 @@ def release_wake_lock() -> None:
             subprocess.run(["termux-wake-unlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
         except (OSError, subprocess.SubprocessError):
             pass
-
-
-def sync_legacy_catalog() -> None:
-    if not LEGACY_CATALOG.is_file():
-        return
-    try:
-        if LOCAL_CATALOG.exists() and os.path.samefile(LEGACY_CATALOG, LOCAL_CATALOG):
-            return
-    except OSError:
-        pass
-    try:
-        if LOCAL_CATALOG.is_file() and LEGACY_CATALOG.stat().st_mtime <= LOCAL_CATALOG.stat().st_mtime:
-            return
-        json.loads(LEGACY_CATALOG.read_text(encoding="utf-8"))
-        shutil.copy2(LEGACY_CATALOG, LOCAL_CATALOG)
-        print("+ Catálogo actualizado desde ~/recarven_bot/data/catalogo_recarven-v4.json")
-    except (OSError, json.JSONDecodeError, ValueError):
-        print("AVISO: No se pudo sincronizar el catálogo antiguo; se mantiene el local.")
 
 
 def spawn_bg(name: str, cmd: list[str], extra_env: dict[str, str] | None = None, truncate_log: bool = False) -> int:
@@ -538,8 +499,6 @@ def cmd_start() -> int:
     port = int(port_raw) if port_raw.isdigit() else 3000
 
     ensure_dirs()
-    stop_legacy_tmux_warning()
-    sync_legacy_catalog()
     acquire_wake_lock()
 
     # Reinicio limpio de todos los procesos para evitar instancias duplicadas o URL vieja

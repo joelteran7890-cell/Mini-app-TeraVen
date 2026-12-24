@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Panel Admin — TeraVen</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/images/teraven_isotipo.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/teraven_isotipo.svg" />
   <meta name="theme-color" content="#070B11" />
+  <script src="teraven-config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -709,7 +710,9 @@
   <div id="toast" class="ok-toast"></div>
 
   <script>
-    const SESSION_KEY = 'recarven_admin_key';
+    const SESSION_KEY = 'teraven_admin_key';
+    const API_BASE = String(window.TERAVEN_API_BASE || '').trim().replace(/\/+$/, '');
+    function apiUrl(p) { return /^https?:\/\//i.test(p) ? p : (API_BASE ? `${API_BASE}${p}` : p); }
     let adminKey = sessionStorage.getItem(SESSION_KEY) || '';
     let activeStatus = '';
     let allOrders = [];
@@ -767,7 +770,7 @@
     async function api(url, options = {}) {
       const headers = { ...(options.headers || {}), 'X-Admin-Key': adminKey };
       if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-      const res = await fetch(url, { ...options, headers });
+      const res = await fetch(apiUrl(url), { ...options, headers });
       if (res.status === 401) {
         logout('Clave inválida o sesión cerrada.');
         throw new Error('UNAUTHORIZED');
@@ -798,7 +801,7 @@
       if (!key) return;
       adminKey = key;
       try {
-        const res = await fetch('/api/admin/summary', { headers: { 'X-Admin-Key': key } });
+        const res = await fetch(apiUrl('/api/admin/summary'), { headers: { 'X-Admin-Key': key } });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
           adminKey = '';
@@ -1018,7 +1021,7 @@
 
       listEl.innerHTML = filtered.map(o => {
         const dsp = o.dispatchStatus || 'READY';
-        const dspEs = dsp === 'DONE' ? 'Despachada' : (dsp === 'PROCESSING' ? 'En proceso Recarven' : (dsp === 'FAILED' ? 'Con incidencia' : 'Lista para despachar'));
+        const dspEs = dsp === 'DONE' ? 'Despachada' : (dsp === 'PROCESSING' ? 'En proceso proveedor' : (dsp === 'FAILED' ? 'Con incidencia' : 'Lista para despachar'));
         const fieldRows = Object.entries(o.fields || {}).map(([k, v]) => {
           const txt = typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
           return `<div class="copy-row">
@@ -1077,7 +1080,6 @@
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 <button type="button" class="copy-btn" data-copy-val="${esc(fullSummary)}">Copiar todo</button>
                 <a class="copy-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://juegodigital.store/mayoristas/venezuela" target="_blank" rel="noopener noreferrer">JuegoDigital</a>
-                <a class="copy-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.recarvenca.com/" target="_blank" rel="noopener noreferrer">Recarven</a>
               </div>
             </div>
 

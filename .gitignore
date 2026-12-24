@@ -15,8 +15,13 @@ data/*.db-wal
 data/*.db-shm
 data/proofs/
 
+# Build output (GitHub Pages artifact)
+dist/
+
 # Logs, PIDs & Python cache
 logs/
+data/logs/
+data/run/
 *.log
 *.pid
 __pycache__/

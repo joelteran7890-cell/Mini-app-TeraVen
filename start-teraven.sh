@@ -10,25 +10,6 @@ fi
 
 mkdir -p data/logs data/run
 
-# Sincronizar catalogo si existe en ~/recarven_bot/data/ y es mas reciente y valido
-LEGACY_CAT="${HOME}/recarven_bot/data/catalogo_recarven-v4.json"
-if [ -f "$LEGACY_CAT" ] && [ ! "$LEGACY_CAT" -ef ./catalogo_recarven-v4.json ]; then
-  if [ "$LEGACY_CAT" -nt ./catalogo_recarven-v4.json ]; then
-    if node -e "JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8'))" "$LEGACY_CAT" >/dev/null 2>&1; then
-      cp -f "$LEGACY_CAT" ./catalogo_recarven-v4.json
-      echo "+ Catalogo actualizado desde ${LEGACY_CAT}"
-    fi
-  fi
-fi
-
-# Avisar si el bot Python anterior sigue activo con el mismo BOT_TOKEN
-if command -v pgrep >/dev/null 2>&1 && pgrep -f 'bot_recarven\.py' >/dev/null 2>&1; then
-  echo "AVISO: bot_recarven.py sigue corriendo."
-  echo "Si usa el mismo BOT_TOKEN que TeraVen, Telegram dara error 409 Conflict."
-  echo "Deten tu sesion tmux anterior con: tmux kill-session -t recarven"
-  echo ""
-fi
-
 if command -v termux-wake-lock >/dev/null 2>&1; then
   termux-wake-lock || true
 fi

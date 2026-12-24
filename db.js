@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const defaultDbPath = path.join(__dirname, 'data', 'recarven.sqlite');
+const defaultDbPath = path.join(__dirname, 'data', 'teraven.sqlite');
 const dbPath = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
   : defaultDbPath;
@@ -311,10 +311,36 @@ export function getOrderByProviderOrderCode(providerOrderCode) {
   return stmtGetOrderByProviderCode.get(noHash, withHash) || null;
 }
 
+const stmtFindRecentPendingDup = db.prepare(`
+  SELECT * FROM orders
+  WHERE status = 'PENDING'
+    AND (reference IS NULL OR reference = '')
+    AND tg_user_id = ?
+    AND product = ?
+    AND variant = ?
+    AND fields_json = ?
+    AND created_at >= ?
+  ORDER BY id DESC
+  LIMIT 1
+`);
+
 export function findOrderByActiveReference(reference, excludeCode = '') {
   const clean = String(reference || '').trim();
   if (!clean) return null;
   return stmtFindActiveByReference.get(clean, String(excludeCode || '')) || null;
+}
+
+export function findRecentDuplicatePendingOrder({ tgUserId, product, variant, fields, maxAgeMinutes = 10 }) {
+  const uid = String(tgUserId || '').trim();
+  if (!uid) return null;
+  const sinceIso = new Date(Date.now() - Math.max(1, maxAgeMinutes) * 60_000).toISOString();
+  return stmtFindRecentPendingDup.get(
+    uid,
+    String(product || ''),
+    String(variant || ''),
+    JSON.stringify(fields || {}),
+    sinceIso
+  ) || null;
 }
 
 export function listOrdersByTelegramUser(tgUserId) {

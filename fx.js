@@ -109,7 +109,7 @@ export async function refreshAutoRate(catalog, { forceRecord = false } = {}) {
       const res = await fetch(DOLAR_API_URL, {
         headers: {
           'Accept': 'application/json',
-          'User-Agent': 'RecarvenMiniApp/1.0'
+          'User-Agent': 'TeraVenMiniApp/1.0'
         },
         signal: AbortSignal.timeout(7000)
       });

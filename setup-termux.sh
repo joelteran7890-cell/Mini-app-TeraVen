@@ -52,9 +52,9 @@ if [ "$CREATE_ENV" -eq 1 ]; then
   read -r -p "ADMIN_CHAT_ID (tu ID numerico de Telegram): " ADMIN_CHAT_ID_VAL
   read -r -p "Margen/Intervalo watcher en segundos [15]: " WATCH_SEC_VAL
   WATCH_SEC_VAL="${WATCH_SEC_VAL:-15}"
+  read -r -p "Origen GitHub Pages para CORS (ej: https://tuusuario.github.io, Enter para omitir): " CORS_VAL
 
   ADMIN_KEY_VAL=$(node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))")
-  WEBHOOK_SEC_VAL=$(node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))")
 
   umask 077
   cat > .env <<EOF
@@ -67,12 +67,16 @@ ADMIN_API_KEY=${ADMIN_KEY_VAL}
 ENABLE_BOT_POLLING=true
 WATCH_INTERVAL_SEC=${WATCH_SEC_VAL}
 WATCHER_ALERT_MODE=reply
-AUTO_OPEN_RECARVEN=false
+AUTO_OPEN_PROVIDER=false
 AUTO_CLIPBOARD_RECEIPT=true
-RECARVEN_APP_PACKAGE=
+PROVIDER_NAME=Proveedor
+PROVIDER_URL=
+PROVIDER_APP_PACKAGE=
+EXTRA_BANK_PACKAGES=
+CORS_ORIGINS=${CORS_VAL}
 BOT_WEBHOOK_SECRET=
 PUBLIC_BASE_URL=
-DB_PATH=./data/recarven.sqlite
+DB_PATH=./data/teraven.sqlite
 FX_REFRESH_MINUTES=30
 JD_API_MODE=test
 JD_API_KEY=
@@ -88,29 +92,7 @@ EOF
   echo ""
 fi
 
-# 5. Compatibilidad con instalacion existente ~/recarven_bot (sin borrar nada)
-LEGACY_DIR="${HOME}/recarven_bot"
-LEGACY_CAT="${LEGACY_DIR}/data/catalogo_recarven-v4.json"
-if [ -d "$LEGACY_DIR" ]; then
-  echo ""
-  echo "Detectada tu carpeta actual: ${LEGACY_DIR}"
-  echo "No se borrara ni modificara ninguno de tus archivos Python ni miniapp/."
-  if [ -f "$LEGACY_CAT" ] && [ ! "$LEGACY_CAT" -ef ./catalogo_recarven-v4.json ]; then
-    if node -e "JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8'))" "$LEGACY_CAT" >/dev/null 2>&1; then
-      if [ ! -f ./catalogo_recarven-v4.json ] || [ "$LEGACY_CAT" -nt ./catalogo_recarven-v4.json ]; then
-        [ -f ./catalogo_recarven-v4.json ] && cp -f ./catalogo_recarven-v4.json ./catalogo_recarven-v4.json.bak
-        cp -f "$LEGACY_CAT" ./catalogo_recarven-v4.json
-        echo "Catalogo sincronizado desde ${LEGACY_CAT}"
-      else
-        echo "Tu catalogo local de TeraVen ya esta al dia."
-      fi
-    else
-      echo "Aviso: ${LEGACY_CAT} no es JSON valido; se conserva tu catalogo local."
-    fi
-  fi
-fi
-
-# 6. Validar sintaxis de todos los modulos y permisos de scripts
+# 5. Validar sintaxis de todos los modulos y permisos de scripts
 echo "[5/5] Verificando modulos..."
 mkdir -p data/logs data/run data/proofs
 chmod 700 data data/logs data/run data/proofs 2>/dev/null || true
@@ -121,19 +103,12 @@ echo ""
 echo "========================================"
 echo "  Configuracion lista!"
 echo "========================================"
-if command -v tmux >/dev/null 2>&1 && tmux has-session -t recarven 2>/dev/null; then
-  echo "IMPORTANTE: Tienes activa la sesion tmux 'recarven'."
-  echo "Si usa el mismo BOT_TOKEN (@Rcarvene_app_bot), detenla antes de iniciar TeraVen"
-  echo "para evitar error 409 Conflict en Telegram:"
-  echo "     tmux kill-session -t recarven"
-  echo ""
-fi
 echo "1) Instala Termux:API desde F-Droid y activa:"
 echo "   Ajustes -> Apps -> Acceso especial -> Acceso a notificaciones -> Termux:API"
 echo "2) Desactiva la optimizacion de bateria para Termux y Termux:API."
-echo "3) Inicia los 3 servicios gratis con:"
-echo "     ./start-teraven.sh"
+echo "3) Inicia los servicios en segundo plano con:"
+echo "     python iniciar_teraven.py"
 echo "4) Para detenerlos:"
-echo "     ./stop-teraven.sh"
+echo "     python iniciar_teraven.py --stop"
 echo "5) Panel local: http://localhost:3000/admin"
 echo ""

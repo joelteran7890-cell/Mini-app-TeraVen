@@ -1,7 +1,13 @@
 import './env-loader.js';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 import {
   getOrderByCode,
   listAdminOrders,
@@ -22,7 +28,9 @@ const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '');
 const HAS_HTTPS_APP_URL = /^https:\/\/[a-z0-9.-]+/i.test(PUBLIC_BASE_URL);
-const RECARVEN_URL = 'https://www.recarvenca.com/';
+const PROVIDER_NAME = String(process.env.PROVIDER_NAME || 'Proveedor').trim() || 'Proveedor';
+const RAW_PROVIDER_URL = String(process.env.PROVIDER_URL || '').trim();
+const PROVIDER_URL = /^https:\/\/[a-z0-9.-]+/i.test(RAW_PROVIDER_URL) ? RAW_PROVIDER_URL : '';
 
 if (!BOT_TOKEN || !ADMIN_CHAT_ID) {
   console.error('Faltan BOT_TOKEN o ADMIN_CHAT_ID en .env. Configúralos antes de iniciar el bot.');
@@ -45,7 +53,7 @@ function safeEqual(a, b) {
 
 function loadCatalogSafe() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(__dirname, 'catalogo_recarven-v4.json'), 'utf8'));
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'catalogo_teraven-v4.json'), 'utf8'));
   } catch {
     return {};
   }
@@ -343,16 +351,17 @@ async function handleIncomingMessage(msg) {
         if (typeof v === 'boolean') continue;
         lines.push(`• ${escapeHtml(k)}: <code>${escapeHtml(v)}</code>`);
       }
-      await sendAdmin(lines.join('\n'), {
-        inline_keyboard: [
-          [
-            { text: 'En proceso', callback_data: `dsp:PROCESSING:${row.code}` },
-            { text: 'Completar', callback_data: `dsp:DONE:${row.code}` },
-            { text: 'Rechazar', callback_data: `dsp:REJECT:${row.code}` }
-          ],
-          [{ text: 'Abrir Recarven', url: RECARVEN_URL }]
+      const keyboardRows = [
+        [
+          { text: 'En proceso', callback_data: `dsp:PROCESSING:${row.code}` },
+          { text: 'Completar', callback_data: `dsp:DONE:${row.code}` },
+          { text: 'Rechazar', callback_data: `dsp:REJECT:${row.code}` }
         ]
-      });
+      ];
+      if (PROVIDER_URL) {
+        keyboardRows.push([{ text: `Abrir ${PROVIDER_NAME}`, url: PROVIDER_URL }]);
+      }
+      await sendAdmin(lines.join('\n'), { inline_keyboard: keyboardRows });
     }
     return;
   }

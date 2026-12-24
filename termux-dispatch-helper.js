@@ -6,12 +6,12 @@ import {
 } from './db.js';
 import { sendCustomerStatusNotification } from './telegram.js';
 import {
-  RECARVEN_RECEIPT_REGEX,
+  PROVIDER_RECEIPT_REGEX,
   escapeHtml,
   extractDispatchTarget,
-  extractRecarvenReceipt,
+  extractProviderReceipt,
   getTermuxClipboard,
-  openRecarvenTarget,
+  openProviderTarget,
   removeDispatchNotification,
   sendAdminTelegramNotice,
   setTermuxClipboard,
@@ -47,8 +47,10 @@ async function run() {
     if (target.primaryValue) {
       await setTermuxClipboard(target.primaryValue);
     }
-    await openRecarvenTarget();
-    if (target.primaryValue) {
+    const opened = await openProviderTarget();
+    if (!opened) {
+      await showTermuxToast('Configura PROVIDER_URL o PROVIDER_APP_PACKAGE en .env');
+    } else if (target.primaryValue) {
       await showTermuxToast(`Dato copiado: ${target.primaryValue}`);
     }
     return;
@@ -68,9 +70,9 @@ async function run() {
 
   const clip = await getTermuxClipboard();
   const isOriginalInput = target.primaryValue && clip === target.primaryValue;
-  const looksLikeReceipt = clip && !isOriginalInput && RECARVEN_RECEIPT_REGEX.test(clip);
+  const looksLikeReceipt = clip && !isOriginalInput && !/teraven\s*·/i.test(clip) && PROVIDER_RECEIPT_REGEX.test(clip);
   const receiptNote = looksLikeReceipt
-    ? extractRecarvenReceipt(clip, order)
+    ? extractProviderReceipt(clip, order)
     : `Pedido completado (${target.primaryValue || order.product}).`;
 
   const updated = updateOrderDispatch(code, 'DONE', receiptNote);

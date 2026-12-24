@@ -9,6 +9,7 @@ import {
   getOrderByCode,
   getOrderByProviderOrderCode,
   findOrderByActiveReference,
+  findRecentDuplicatePendingOrder,
   listOrdersByTelegramUser,
   updateOrderReference,
   updateOrderProof,
@@ -33,6 +34,7 @@ import {
 import {
   verifyTelegramInitData,
   sendOrderTelegramNotification,
+  editOrderTelegramNotification,
   sendProofTelegramNotification,
   sendCustomerStatusNotification,
   answerTelegramCallbackQuery,
@@ -101,7 +103,7 @@ const MAX_PROOF_DIM = 6000;
 const FORBIDDEN_PAYLOAD_RE = /<script\b|<svg\b|<\?php\b|<!doctype\s+html|<html\b|javascript:|onerror\s*=|onload\s*=/i;
 
 // In-memory catalog cache with automatic mtime reload
-const catalogPath = path.join(__dirname, 'catalogo_recarven-v4.json');
+const catalogPath = path.join(__dirname, 'catalogo_teraven-v4.json');
 let catalogCache = null;
 let catalogMtime = 0;
 
@@ -737,6 +739,28 @@ app.use((req, res, next) => {
   next();
 });
 
+// Optional CORS for static frontend hosted on GitHub Pages (set CORS_ORIGINS in .env)
+const ALLOWED_CORS_ORIGINS = new Set(
+  String(process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map(s => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+);
+app.use((req, res, next) => {
+  const origin = String(req.get('Origin') || '').replace(/\/+$/, '');
+  if (origin && ALLOWED_CORS_ORIGINS.has(origin) && req.path.startsWith('/api/')) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,X-Telegram-Init-Data,X-Admin-Key');
+    res.setHeader('Access-Control-Max-Age', '600');
+    if (req.method === 'OPTIONS') {
+      return res.status(204).end();
+    }
+  }
+  next();
+});
+
 // JuegoDigital webhook (requires raw body for HMAC-SHA256 X-JD-Signature verification)
 app.post('/api/juegodigital/webhook', express.raw({ type: 'application/json', limit: '256kb' }), async (req, res) => {
   const cfg = getJuegoDigitalConfig();
@@ -989,6 +1013,55 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
       ? totalUsd.toFixed(2)
       : totalBs.toFixed(2);
 
+    // Prevent duplicate Telegram cards if the same user submits an identical PENDING order without reference
+    if (tgUser && tgUser.id) {
+      const existingPending = findRecentDuplicatePendingOrder({
+        tgUserId: tgUser.id,
+        product: product.product,
+        variant: variant.label,
+        fields: fieldCheck.fields,
+        maxAgeMinutes: 10
+      });
+      if (existingPending) {
+        if (reference) {
+          const updated = updateOrderReference(existingPending.code, reference);
+          const publicOrder = serializePublicOrder(updated);
+          const payload = { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username };
+          let sent = Boolean(updated.bot_notified);
+          const editRes = updated.admin_msg_id
+            ? await editOrderTelegramNotification(payload, updated.admin_msg_id, { isReferenceUpdate: true })
+            : { edited: false };
+          if (!editRes.edited) {
+            const sendRes = await sendOrderTelegramNotification(payload, {
+              isReferenceUpdate: true,
+              replyToMsgId: updated.admin_msg_id || null
+            });
+            sent = sendRes.sent || sent;
+            if (sendRes.sent) {
+              markOrderBotNotified(updated.code);
+              if (sendRes.messageId && !updated.admin_msg_id) setOrderAdminMsgId(updated.code, sendRes.messageId);
+            }
+          }
+          return res.status(200).json({
+            ok: true,
+            order: publicOrder,
+            receiptToken: updated.receipt_token,
+            botNotified: sent,
+            telegramVerified: true,
+            deduplicated: true
+          });
+        }
+        return res.status(200).json({
+          ok: true,
+          order: serializePublicOrder(existingPending),
+          receiptToken: existingPending.receipt_token,
+          botNotified: Boolean(existingPending.bot_notified),
+          telegramVerified: true,
+          deduplicated: true
+        });
+      }
+    }
+
     const code = generateUniqueOrderCode();
     const receiptToken = crypto.randomBytes(16).toString('hex');
     const nowIso = new Date().toISOString();
@@ -1117,13 +1190,22 @@ app.patch('/api/orders/:code/reference', orderRateLimit, async (req, res) => {
   const publicOrder = serializePublicOrder(updated);
   let notifyRes = { sent: Boolean(row.bot_notified), messageId: row.admin_msg_id || null };
   if (!sameReferenceAlreadyNotified) {
-    notifyRes = await sendOrderTelegramNotification(
-      { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username },
-      { isReferenceUpdate: true }
-    );
-    if (notifyRes.sent) {
+    const payload = { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username };
+    const editRes = row.admin_msg_id
+      ? await editOrderTelegramNotification(payload, row.admin_msg_id, { isReferenceUpdate: true })
+      : { edited: false };
+    if (editRes.edited) {
+      notifyRes = { sent: true, messageId: editRes.messageId };
       markOrderBotNotified(code);
-      if (notifyRes.messageId) setOrderAdminMsgId(code, notifyRes.messageId);
+    } else {
+      notifyRes = await sendOrderTelegramNotification(payload, {
+        isReferenceUpdate: true,
+        replyToMsgId: row.admin_msg_id || null
+      });
+      if (notifyRes.sent) {
+        markOrderBotNotified(code);
+        if (notifyRes.messageId && !row.admin_msg_id) setOrderAdminMsgId(code, notifyRes.messageId);
+      }
     }
   }
 
@@ -1664,8 +1746,14 @@ app.use('/assets/logos', express.static(path.join(__dirname, 'src/assets/logos')
   index: false
 }));
 
+// Runtime frontend API config (empty = same origin when served by Node.js)
+app.get('/teraven-config.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('application/javascript').send('window.TERAVEN_API_BASE = "";\n');
+});
+
 // Raw wholesale catalog JSON is NOT exposed publicly (use sanitized GET /api/catalog)
-app.get('/catalogo_recarven-v4.json', (_req, res) => {
+app.get('/catalogo_teraven-v4.json', (_req, res) => {
   res.status(404).json({ ok: false, error: 'Usa /api/catalog para consultar el catálogo público.' });
 });
 
