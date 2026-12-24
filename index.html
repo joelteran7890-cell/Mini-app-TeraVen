@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TeraVen · Recargas y Saldo Digital en Venezuela</title>
   <link rel="icon" type="image/svg+xml" href="/assets/images/teraven_isotipo.svg" />
   <link rel="apple-touch-icon" href="/assets/images/teraven_logo_emblem_1798019800113.jpg" />
@@ -6151,7 +6151,7 @@
     async function init() {
       initConsentBanner();
       updateOrdersBadge();
-      const candidates = ['/api/catalog', 'catalogo_recarven-v4.json', '../data/catalogo_recarven-v4.json'];
+      const candidates = ['/api/catalog'];
       let loadedLiveCatalog = false;
       for (const path of candidates) {
         try {

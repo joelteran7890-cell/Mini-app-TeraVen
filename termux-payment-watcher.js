@@ -1,9 +1,7 @@
+import './env-loader.js';
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import {
   hasSeenBankAlert,
   markBankAlertSeen,
@@ -13,6 +11,7 @@ import {
 } from './db.js';
 import { sendCustomerStatusNotification } from './telegram.js';
 import {
+  RECARVEN_RECEIPT_REGEX,
   escapeHtml,
   extractDispatchTarget,
   extractRecarvenReceipt,
@@ -27,27 +26,6 @@ import {
 } from './termux-automation-utils.js';
 
 const execFileAsync = promisify(execFile);
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Lightweight .env loader (zero external dependencies)
-const envPath = path.join(__dirname, '.env');
-if (fs.existsSync(envPath)) {
-  try {
-    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
-      const t = line.trim();
-      if (!t || t.startsWith('#')) continue;
-      const eq = t.indexOf('=');
-      if (eq <= 0) continue;
-      const k = t.slice(0, eq).trim();
-      let v = t.slice(eq + 1).trim();
-      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-        v = v.slice(1, -1);
-      }
-      if (!(k in process.env)) process.env[k] = v;
-    }
-  } catch {}
-}
 
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
@@ -55,7 +33,7 @@ const WATCH_INTERVAL_SEC = Math.max(8, Number(process.env.WATCH_INTERVAL_SEC || 
 const WATCHER_ALERT_MODE = String(process.env.WATCHER_ALERT_MODE || 'reply').trim().toLowerCase(); // reply | full | off
 const AUTO_OPEN_RECARVEN = String(process.env.AUTO_OPEN_RECARVEN || 'true').trim().toLowerCase() !== 'false';
 const AUTO_CLIPBOARD_RECEIPT = String(process.env.AUTO_CLIPBOARD_RECEIPT || 'true').trim().toLowerCase() !== 'false';
-const RECARVEN_APP_PACKAGE = String(process.env.RECARVEN_APP_PACKAGE || '').trim().toLowerCase();
+const RECARVEN_APP_PACKAGE = String(process.env.RECARVEN_APP_PACKAGE || '').trim();
 
 // Only inspect notifications from banking / wallet apps (never read personal chats)
 const ALLOWED_BANK_PACKAGES = [
@@ -76,7 +54,6 @@ const ALLOWED_BANK_PACKAGES = [
   'paypal'
 ];
 const BANK_KEYWORD_REGEX = /(pago\s*m[oó]vil|transferencia|recibiste|abono|cr[eé]dito|dep[oó]sito|you\s+received|deposit\s+successful|usdt|binance|txid|order\s*id|ref(?:erencia)?)/i;
-const RECARVEN_RECEIPT_REGEX = /(recarven|recarga\s*exitosa|comprobante\s+de\s+operaci[oó]n|transacci[oó]n\s*(?:exitosa|aprobada|completada)|nro\.?\s*op(?:eraci[oó]n)?|c[oó]digo\s*pin|voucher)/i;
 
 function parseLocaleAmount(raw) {
   if (!raw) return null;
@@ -117,9 +94,9 @@ function extractPaymentSignals(text) {
 function isRecarvenNotification(notif) {
   const pkg = String(notif?.packageName || '').toLowerCase();
   const body = `${notif?.title || ''} ${notif?.content || ''}`;
-  if (RECARVEN_APP_PACKAGE && pkg.includes(RECARVEN_APP_PACKAGE)) return true;
-  if (pkg.includes('recarven')) return true;
-  if (/recarven/i.test(body) && /(recarga|exitos|completad|aprobada|transacci[oó]n|referencia|comprobante|pin|ticket)/i.test(body)) {
+  if (RECARVEN_APP_PACKAGE && pkg.includes(RECARVEN_APP_PACKAGE.toLowerCase())) return true;
+  if (pkg.includes('recarven') || pkg.includes('juegodigital')) return true;
+  if (/(recarven|juegodigital|juego\s*digital)/i.test(body) && /(recarga|exitos|completad|aprobada|transacci[oó]n|referencia|comprobante|pin|ticket|pedido)/i.test(body)) {
     return true;
   }
   return false;
@@ -130,7 +107,7 @@ function isBankNotification(notif) {
   const pkg = String(notif?.packageName || '').toLowerCase();
   const body = `${notif?.title || ''} ${notif?.content || ''}`;
   const pkgMatch = ALLOWED_BANK_PACKAGES.some(p => pkg.includes(p));
-  return pkgMatch || BANK_KEYWORD_REGEX.test(body);
+  return pkgMatch && BANK_KEYWORD_REGEX.test(body);
 }
 
 async function sendMatchAlert(order, matchInfo, automationInfo) {
@@ -393,17 +370,15 @@ async function scanOnce() {
       const { order, reasons, detectedRef, detectedAmount, refMatched, amtMatched } = cand;
       const orderAlertKey = `matched_order:${order.code}`;
       if (hasSeenBankAlert(orderAlertKey)) continue;
-      markBankAlertSeen(orderAlertKey);
 
-      const sameAmountCount = candidates.filter(c => c.amtMatched).length;
       const confirmedMatch =
         (refMatched && amtMatched) ||
-        (refMatched && String(order.reference || '').trim().length >= 6) ||
-        (amtMatched && sameAmountCount === 1);
+        (refMatched && String(order.reference || '').trim().length >= 6);
 
       const automationInfo = { copiedValue: '', openedRecarven: false };
 
       if (confirmedMatch) {
+        markBankAlertSeen(orderAlertKey);
         const updated = updateOrderDispatch(order.code, 'PROCESSING', null);
         const target = extractDispatchTarget(updated || order);
         if (target.primaryValue) {
@@ -424,11 +399,24 @@ async function scanOnce() {
   openOrders = listOpenOrdersForMatching();
   if (!openOrders.length) return;
 
-  // Phase 2: Auto-detect Recarven confirmation notification OR copied Recarven receipt
+  // Phase 2: Auto-detect provider confirmation notification OR copied receipt
   await scanRecarvenReceipts(notifications, openOrders);
   openOrders = listOpenOrdersForMatching();
   if (openOrders.length) {
     await scanClipboardReceipt(openOrders);
+  }
+}
+
+let isScanning = false;
+async function safeScanOnce() {
+  if (isScanning) return;
+  isScanning = true;
+  try {
+    await scanOnce();
+  } catch (err) {
+    console.error('[watcher] Error en scanOnce:', err?.message || err);
+  } finally {
+    isScanning = false;
   }
 }
 
@@ -438,9 +426,9 @@ async function main() {
     process.exit(1);
   }
   console.log(`TeraVen Termux:API payment & dispatch watcher activo (cada ${WATCH_INTERVAL_SEC}s).`);
-  await scanOnce();
+  await safeScanOnce();
   setInterval(() => {
-    scanOnce().catch(() => {});
+    safeScanOnce();
   }, WATCH_INTERVAL_SEC * 1000);
 }
 

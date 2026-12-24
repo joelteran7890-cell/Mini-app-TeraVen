@@ -56,17 +56,29 @@ if [ "$CREATE_ENV" -eq 1 ]; then
   ADMIN_KEY_VAL=$(node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))")
   WEBHOOK_SEC_VAL=$(node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))")
 
+  umask 077
   cat > .env <<EOF
+NODE_ENV=production
 PORT=3000
+TRUST_PROXY=1
 BOT_TOKEN=${BOT_TOKEN_VAL}
 ADMIN_CHAT_ID=${ADMIN_CHAT_ID_VAL}
 ADMIN_API_KEY=${ADMIN_KEY_VAL}
 ENABLE_BOT_POLLING=true
 WATCH_INTERVAL_SEC=${WATCH_SEC_VAL}
-BOT_WEBHOOK_SECRET=${WEBHOOK_SEC_VAL}
+WATCHER_ALERT_MODE=reply
+AUTO_OPEN_RECARVEN=false
+AUTO_CLIPBOARD_RECEIPT=true
+RECARVEN_APP_PACKAGE=
+BOT_WEBHOOK_SECRET=
 PUBLIC_BASE_URL=
 DB_PATH=./data/recarven.sqlite
 FX_REFRESH_MINUTES=30
+JD_API_MODE=test
+JD_API_KEY=
+JD_API_BASE_URL=https://juegodigital.store/jd-api/v1
+JD_WEBHOOK_SECRET=
+JD_AUTO_SEND_ON_VERIFY=false
 EOF
   chmod 600 .env
   echo ""

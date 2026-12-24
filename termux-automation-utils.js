@@ -8,6 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const RECARVEN_URL = 'https://www.recarvenca.com/';
+export const RECARVEN_RECEIPT_REGEX = /(recarven|juegodigital|juego\s*digital|recarga\s*exitosa|comprobante\s+de\s+operaci[oó]n|transacci[oó]n\s*(?:exitosa|aprobada|completada)|nro\.?\s*op(?:eraci[oó]n)?|c[oó]digo\s*pin|voucher)/i;
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -122,6 +123,7 @@ export async function showDispatchNotification(order, dispatchTarget) {
     ? `Copiado: ${copyVal} · ${order.variant}\nPega en Recarven y luego toca "Completar".`
     : `${order.variant} · Abre Recarven para despachar.`;
 
+  const q = s => `'${String(s).replace(/'/g, `'\\''`)}'`;
   const notifId = `teraven_dsp_${order.code}`;
   const args = [
     '--id', notifId,
@@ -129,11 +131,11 @@ export async function showDispatchNotification(order, dispatchTarget) {
     '--content', body,
     '--priority', 'high',
     '--button1', 'Copiar dato',
-    '--button1-action', `${nodeBin} ${helperPath} copy ${order.code}`,
-    '--button2', 'Abrir Recarven',
-    '--button2-action', `${nodeBin} ${helperPath} open ${order.code}`,
+    '--button1-action', `${q(nodeBin)} ${q(helperPath)} copy ${order.code}`,
+    '--button2', 'Abrir proveedor',
+    '--button2-action', `${q(nodeBin)} ${q(helperPath)} open ${order.code}`,
     '--button3', 'Completar',
-    '--button3-action', `${nodeBin} ${helperPath} complete ${order.code}`
+    '--button3-action', `${q(nodeBin)} ${q(helperPath)} complete ${order.code}`
   ];
 
   try {

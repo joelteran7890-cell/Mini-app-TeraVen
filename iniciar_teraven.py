@@ -501,7 +501,8 @@ def cmd_stop() -> int:
 def cmd_status() -> int:
     print_banner()
     env = load_env(ENV_FILE)
-    port = int(env.get("PORT", "3000") or "3000")
+    port_raw = (env.get("PORT", "3000") or "3000").strip()
+    port = int(port_raw) if port_raw.isdigit() else 3000
     for name in ("server", "bot", "watcher", "cloudflared", "guardian"):
         pid = read_pid(name)
         state = f"ACTIVO (PID {pid})" if is_alive(pid) else "detenido"

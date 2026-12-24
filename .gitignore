@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Runtime SQLite databases & proofs
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/proofs/
+
+# Logs, PIDs & Python cache
+logs/
+*.log
+*.pid
+__pycache__/
+*.pyc
+.DS_Store

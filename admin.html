@@ -624,6 +624,23 @@
         <div class="history-list" id="fx-history"></div>
       </section>
 
+      <section class="card" id="jd-provider-card">
+        <div class="card-title">
+          <span>Proveedor Mayorista · JuegoDigital (Venezuela)</span>
+          <span class="tag tag-ok" id="jd-mode-badge">Cargando...</span>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted)">
+          <div id="jd-status-text">Consultando estado de API…</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm" type="button" onclick="loadProviderStatus()">Refrescar saldo</button>
+            <button class="btn btn-sm" type="button" onclick="loadJdStreamingCatalog()">Ver catálogo streaming</button>
+            <button class="btn btn-sm" type="button" onclick="loadJdAccounts()">Mis cuentas</button>
+            <a class="btn btn-sm" style="text-decoration:none;display:inline-flex;align-items:center" href="https://juegodigital.store/mayoristas/venezuela" target="_blank" rel="noopener noreferrer">Panel JuegoDigital</a>
+          </div>
+        </div>
+        <div id="jd-output" style="margin-top:10px;display:none;max-height:240px;overflow:auto;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px"></div>
+      </section>
+
       <section class="card">
         <div class="card-title">
           <span>Porcentaje de ganancia (%) y disponibilidad</span>
@@ -1056,17 +1073,20 @@
             </div>
 
             <div class="dispatch-row">
-              <span>Despacho Recarven: <span class="tag dispatch-tag-${esc(dsp)}">${esc(dspEs)}</span>${o.dispatchedAt ? ` · ${esc(fmtDate(o.dispatchedAt))}` : ''}</span>
+              <span>Despacho: <span class="tag dispatch-tag-${esc(dsp)}">${esc(dspEs)}</span>${o.dispatchedAt ? ` · ${esc(fmtDate(o.dispatchedAt))}` : ''}${o.providerOrderCode ? ` · <span class="tag tag-ok">JD ${esc(o.providerOrderCode)} (${esc(o.providerStatus || 'en_proceso')})</span>` : ''}</span>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 <button type="button" class="copy-btn" data-copy-val="${esc(fullSummary)}">Copiar todo</button>
-                <a class="copy-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.recarvenca.com/" target="_blank" rel="noopener noreferrer">Abrir Recarven</a>
+                <a class="copy-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://juegodigital.store/mayoristas/venezuela" target="_blank" rel="noopener noreferrer">JuegoDigital</a>
+                <a class="copy-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.recarvenca.com/" target="_blank" rel="noopener noreferrer">Recarven</a>
               </div>
             </div>
 
-            <textarea placeholder="PIN, comprobante de entrega de Recarven o nota para el cliente (opcional)" data-note-for="${esc(o.code)}">${esc(o.dispatchNote || o.adminNote || '')}</textarea>
+            <textarea placeholder="PIN, credenciales de streaming, comprobante o nota para el cliente (opcional)" data-note-for="${esc(o.code)}">${esc(o.providerDelivered || o.dispatchNote || o.adminNote || '')}</textarea>
 
             <div class="order-actions">
               ${o.hasProof ? `<button class="btn btn-sm" type="button" onclick="openProof('${esc(o.code)}')">Ver comprobante</button>` : ''}
+              ${!o.providerOrderCode && o.status !== 'REJECTED' ? `<button class="btn btn-sm" type="button" onclick="sendOrderToJd('${esc(o.code)}')">Enviar a JD</button>` : ''}
+              ${o.providerOrderCode ? `<button class="btn btn-sm" type="button" onclick="syncOrderFromJd('${esc(o.code)}')">Sincronizar JD</button>` : ''}
               ${dsp !== 'DONE' ? `<button class="btn btn-sm btn-amber" type="button" onclick="dispatchOrder('${esc(o.code)}', 'PROCESSING')">En proceso</button>` : ''}
               <button class="btn btn-sm btn-green" type="button" onclick="dispatchOrder('${esc(o.code)}', 'DONE')" ${dsp === 'DONE' ? 'disabled' : ''}>${dsp === 'DONE' ? 'Despachada' : 'Despachada y avisar'}</button>
               <button class="btn btn-sm btn-red" type="button" onclick="setOrderStatus('${esc(o.code)}', 'REJECTED')">Rechazar</button>
@@ -1092,7 +1112,9 @@
         const label = dispatch_status === 'DONE' ? 'Despachada' : 'En proceso';
         toast(data.customerNotified ? `${code}: ${label} (cliente notificado)` : `${code}: ${label}`);
         await loadAll();
-      } catch {}
+      } catch (err) {
+        if (err?.message !== 'UNAUTHORIZED') toast('Error de red al actualizar despacho.');
+      }
     }
 
     async function setOrderStatus(code, status) {
@@ -1346,9 +1368,134 @@
       }
     });
 
+    async function loadProviderStatus() {
+      const badge = document.getElementById('jd-mode-badge');
+      const statusEl = document.getElementById('jd-status-text');
+      if (!badge || !statusEl) return;
+      try {
+        const res = await api('/api/admin/provider/status');
+        const data = await res.json();
+        const p = data.provider || {};
+        badge.textContent = p.mode === 'production' ? 'PRODUCCIÓN' : 'PRUEBA (SANDBOX)';
+        badge.className = 'tag ' + (p.mode === 'production' ? 'tag-ok' : 'dispatch-tag-PROCESSING');
+        if (data.profile) {
+          const pr = data.profile;
+          statusEl.textContent = `${pr.nombre || 'Cuenta'} · Plan: ${pr.plan || '—'} · Saldo: ${pr.saldo_billetera ?? '—'} · ${pr.peticiones_por_minuto ?? '—'} req/min`;
+        } else {
+          statusEl.textContent = data.error || 'Sin respuesta de JuegoDigital.';
+        }
+      } catch (err) {
+        if (err?.message !== 'UNAUTHORIZED') {
+          statusEl.textContent = 'No se pudo consultar JuegoDigital.';
+          toast('Error de red consultando JuegoDigital.');
+        }
+      }
+    }
+
+    async function loadJdStreamingCatalog() {
+      const out = document.getElementById('jd-output');
+      if (!out) return;
+      out.style.display = 'block';
+      out.textContent = 'Consultando catálogo de streaming…';
+      try {
+        const res = await api('/api/admin/provider/streaming-catalog');
+        const data = await res.json();
+        if (!data.ok) {
+          out.textContent = data.error || 'Error cargando catálogo.';
+          return;
+        }
+        const plats = data.catalog?.plataformas || [];
+        if (!plats.length) {
+          out.textContent = 'No se devolvieron plataformas en este modo.';
+          return;
+        }
+        const mon = esc(data.catalog?.moneda || '');
+        out.innerHTML = plats.map(pl => {
+          const durs = (pl.duraciones || []).map(d =>
+            `<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 6px;border:1px solid var(--border);border-radius:6px">ID <b>${esc(d.producto_id)}</b> · ${esc(d.meses)}m · ${esc(d.precio_revendedor)} ${mon} (${esc(d.entrega)})</span>`
+          ).join('');
+          return `<div style="margin-bottom:8px"><strong>${esc(pl.plataforma)}</strong> (${esc(pl.tipo)})<div>${durs}</div></div>`;
+        }).join('');
+      } catch (err) {
+        if (err?.message !== 'UNAUTHORIZED') {
+          out.textContent = 'Error de red consultando catálogo.';
+          toast('Error de red al consultar catálogo de JuegoDigital.');
+        }
+      }
+    }
+
+    async function loadJdAccounts() {
+      const out = document.getElementById('jd-output');
+      if (!out) return;
+      out.style.display = 'block';
+      out.textContent = 'Consultando cuentas de streaming…';
+      try {
+        const res = await api('/api/admin/provider/accounts');
+        const data = await res.json();
+        if (!data.ok) {
+          out.textContent = data.error || 'Error cargando cuentas.';
+          return;
+        }
+        const accs = data.accounts || [];
+        if (!accs.length) {
+          out.textContent = 'Sin cuentas activas registradas en JuegoDigital.';
+          return;
+        }
+        out.innerHTML = accs.map(a =>
+          `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--border)"><strong>${esc(a.plataforma)}</strong> · Perfil ${esc(a.perfil || '—')} · ${esc(a.correo || '')} · Vence: ${esc(a.vence || '—')} (${esc(a.estado || '')})</div>`
+        ).join('');
+      } catch (err) {
+        if (err?.message !== 'UNAUTHORIZED') {
+          out.textContent = 'Error de red consultando cuentas.';
+          toast('Error de red al consultar cuentas de JuegoDigital.');
+        }
+      }
+    }
+
+    async function sendOrderToJd(code) {
+      const rawId = window.prompt(`ID de producto en JuegoDigital para ${code}\n(En modo PRUEBA usa 8412 para simular éxito):`, '8412');
+      if (rawId === null) return;
+      const producto_id = Number(rawId.trim());
+      if (!Number.isInteger(producto_id) || producto_id <= 0) {
+        toast('producto_id inválido.');
+        return;
+      }
+      try {
+        const res = await api(`/api/admin/orders/${encodeURIComponent(code)}/provider-send`, {
+          method: 'POST',
+          body: JSON.stringify({ producto_id, cantidad: 1 })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          toast(data.error || 'No se pudo enviar a JuegoDigital.');
+          return;
+        }
+        toast(`Enviada a JuegoDigital: ${data.providerOrder?.pedido || ''} (${data.mode})`);
+        await loadAll();
+      } catch (err) {
+        if (err?.message !== 'UNAUTHORIZED') toast('Error de red al enviar orden a JuegoDigital.');
+      }
+    }
+
+    async function syncOrderFromJd(code) {
+      try {
+        const res = await api(`/api/admin/orders/${encodeURIComponent(code)}/provider-sync`, { method: 'POST' });
+        const data = await res.json();
+        if (!data.ok) {
+          toast(data.error || 'No se pudo sincronizar con JuegoDigital.');
+          return;
+        }
+        toast(data.deliveredText ? `Entrega recibida y guardada (${code}).` : `Estado JD: ${data.providerOrder?.estado || 'en_proceso'}`);
+        await loadAll();
+      } catch (err) {
+        if (err?.message !== 'UNAUTHORIZED') toast('Error de red al sincronizar orden.');
+      }
+    }
+
     if (adminKey) {
       showApp();
       loadAll();
+      loadProviderStatus();
     }
   </script>
 </body>

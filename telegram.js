@@ -180,7 +180,7 @@ export async function sendProofTelegramNotification(order, buffer, mime) {
 
   const form = new FormData();
   form.append('chat_id', chatId);
-  form.append('caption', captionLines.join('\n'));
+  form.append('caption', captionLines.join('\n').slice(0, 1024));
   form.append('parse_mode', 'HTML');
   form.append('reply_markup', JSON.stringify(buildAdminDispatchKeyboard(order.code)));
   form.append('photo', new Blob([buffer], { type: mime }), `${order.code}.${ext}`);
