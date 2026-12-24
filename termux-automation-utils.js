@@ -25,6 +25,7 @@ const DISPATCH_FIELD_PRIORITY = [
   'player_id',
   'usuario',
   'binance_id',
+  'correo_entrega',
   'correo',
   'email',
   'cuenta',

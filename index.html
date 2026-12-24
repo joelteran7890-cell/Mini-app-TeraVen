@@ -3296,8 +3296,8 @@
           <p class="hero-desc">Operadoras, videojuegos, streaming, exchange USDT y gift cards con tasa en vivo en bolívares y atención directa.</p>
 
           <div class="hero-metrics">
-            <span><strong class="tabular" id="stat-prods">39</strong>servicios</span>
-            <span><strong class="tabular" id="stat-skus">309</strong>opciones</span>
+            <span><strong class="tabular" id="stat-prods">59</strong>servicios</span>
+            <span><strong class="tabular" id="stat-skus">382</strong>opciones</span>
             <span><strong class="tabular">15 min</strong>tasa fija</span>
           </div>
 
@@ -3639,7 +3639,7 @@
       },
       'Streaming': {
         short: 'Streaming',
-        desc: 'Cuentas, renovaciones y tarjetas de regalo para Netflix, Prime Video, HBO Max, Crunchyroll, IPTV y Deezer.',
+        desc: 'Cuentas, renovaciones y tarjetas para Netflix, Disney+, Prime Video, HBO Max, Crunchyroll, Spotify, Tinder, IPTV y Deezer.',
         img: '/assets/images/cat_streaming_scene_1798010816624.jpg'
       },
       'Exchange': {
@@ -3649,12 +3649,12 @@
       },
       'Gift Cards y Videojuegos': {
         short: 'Gift Cards',
-        desc: 'PINes y tarjetas de regalo globales para PlayStation, Xbox, Steam, Roblox, Razer Gold y Riot.',
+        desc: 'PINes, suscripciones y juegos digitales para PlayStation, Xbox, Nintendo, Steam, Twitch, Eneba, Roblox y Razer Gold.',
         img: '/assets/images/cat_giftcards_scene_1798010815912.jpg'
       },
       'Tiendas Online y Software': {
         short: 'Software',
-        desc: 'Tarjetas Amazon, ChatGPT, Discord Nitro y licencias digitales de Windows y Microsoft Office.',
+        desc: 'Tarjetas Amazon, Google Play, Apple, ChatGPT, Discord Nitro, antivirus, VPN, licencias Windows/Office y eSIMs.',
         img: '/assets/images/cat_giftcards_scene_1798010815912.jpg'
       }
     };
@@ -3691,6 +3691,20 @@
         type: 'text',
         maxLength: 120,
         hint: 'Verifica que el correo o Binance ID exacto no tenga espacios ni errores.'
+      },
+      correo_entrega: {
+        label: 'Correo electrónico de entrega',
+        placeholder: 'tucorreo@ejemplo.com',
+        type: 'email',
+        maxLength: 120,
+        hint: 'Aquí enviaremos tu código, licencia, guía o perfil QR (nunca pedimos tu contraseña).'
+      },
+      modelo_dispositivo: {
+        label: 'Modelo de teléfono compatible con eSIM',
+        placeholder: 'Ej: iPhone 14 Pro / Samsung S23',
+        type: 'text',
+        maxLength: 60,
+        hint: 'Indica marca y modelo exacto para confirmar soporte eSIM antes de emitir el QR.'
       },
       id_usuario: {
         label: 'ID / UID del jugador',
@@ -3830,7 +3844,7 @@
       if (!allowSavedFields()) return;
       try {
         const saved = getSavedFields();
-        const trackable = ['numero_telefono', 'numero_contrato', 'email_o_binance_id', 'id_usuario', 'nombre_cliente'];
+        const trackable = ['numero_telefono', 'numero_contrato', 'email_o_binance_id', 'correo_entrega', 'modelo_dispositivo', 'id_usuario', 'nombre_cliente'];
         trackable.forEach(key => {
           const val = String(fieldsObj?.[key] || '').trim();
           if (!val) return;
@@ -3998,6 +4012,9 @@
         return logoImg('netflix.svg', 'pad-none', 'USD', 'gold');
       }
       if (n.includes('deezer')) return logoImg('deezer.svg', 'pad-none');
+      if (n.includes('disney')) return logoImg('disneyplus.svg', 'pad-none');
+      if (n.includes('spotify')) return logoImg('spotify.svg', 'pad-none');
+      if (n.includes('tinder')) return logoImg('tinder.svg', 'pad-none');
 
       // --- Gift Cards y Videojuegos (official Simple-Icons & Wikimedia) ---
       if (n.includes('grand theft')) return logoImg('rockstar.svg', 'pad-none', 'VI', '');
@@ -4006,9 +4023,19 @@
           ? logoImg('razer.svg', 'pad-none', 'CO', 'co')
           : logoImg('razer.svg', 'pad-none', 'GLB', 'gold');
       }
+      if (n.includes('xbox') && n.includes('game pass')) return logoImg('xbox.svg', 'bg-xbox pad-sm', 'PASS', 'gold');
+      if (n.includes('xbox') && n.includes('juegos')) return logoImg('xbox.svg', 'bg-xbox pad-sm', 'X|S', '');
       if (n.includes('xbox')) return logoImg('xbox.svg', 'bg-xbox pad-sm');
+      if (n.includes('playstation plus')) return logoImg('playstation.svg', 'pad-none', 'PLUS', 'gold');
+      if (n.includes('playstation') && n.includes('juegos')) return logoImg('playstation.svg', 'pad-none', 'PS5', '');
       if (n.includes('playstation') || n.includes('psn')) return logoImg('playstation.svg', 'pad-none');
+      if (n.includes('nintendo switch')) return logoImg('nintendo.svg', 'pad-none', 'SW', '');
+      if (n.includes('nintendo')) return logoImg('nintendo.svg', 'pad-none');
       if (n.includes('steam')) return logoImg('steam.svg', 'pad-none');
+      if (n.includes('twitch')) return logoImg('twitch.svg', 'pad-none');
+      if (n.includes('eneba')) return logoImg('eneba.svg', 'pad-none');
+      if (n.includes('mobile legends')) return logoImg('mobilelegends.svg', 'pad-none');
+      if (n.includes('fc mobile') || n.includes('ea sports')) return logoImg('fcmobile.svg', 'pad-none');
       if (n.includes('riot')) return logoImg('riot.svg', 'pad-none');
       if (n.includes('robux')) return logoImg('roblox.svg', 'pad-none', 'RX', 'gold');
       if (n.includes('roblox')) return logoImg('roblox.svg', 'pad-none');
@@ -4018,6 +4045,13 @@
 
       // --- Tiendas Online y Software (official Wikimedia & Simple-Icons) ---
       if (n.includes('amazon')) return logoImg('amazon.svg', 'bg-white pad-sm');
+      if (n.includes('google play')) return logoImg('googleplay.svg', 'bg-white pad-none');
+      if (n.includes('apple') || n.includes('app store')) return logoImg('apple.svg', 'pad-none');
+      if (n.includes('kaspersky')) return logoImg('kaspersky.svg', 'pad-none');
+      if (n.includes('eset')) return logoImg('eset.svg', 'pad-none');
+      if (n.includes('malwarebytes')) return logoImg('malwarebytes.svg', 'pad-none');
+      if (n.includes('nordvpn') || n.includes('vpn')) return logoImg('nordvpn.svg', 'pad-none');
+      if (n.includes('esim')) return logoImg('esim.svg', 'pad-none');
       if (n.includes('chatgpt') || n.includes('openai')) return logoImg('openai.svg', 'bg-oa pad-sm');
       if (n.includes('discord')) return logoImg('discord.svg', 'pad-none');
       if (n.includes('office')) return logoImg('office.svg', 'bg-off pad-sm');
@@ -4768,6 +4802,20 @@
           errorMsg = 'ID / UID inválido: usa 4 a 32 caracteres alfanuméricos sin espacios ni símbolos.';
         } else {
           okMsg = '✓ ID de jugador con formato válido.';
+        }
+      } else if (fieldName === 'correo_entrega') {
+        const isEmail = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,63}\.[A-Za-z]{2,15}$/.test(val) && !val.includes('..');
+        if (!isEmail) {
+          errorMsg = 'Ingresa un correo electrónico válido (ejemplo: usuario@correo.com).';
+        } else {
+          okMsg = '✓ Correo de entrega válido.';
+        }
+      } else if (fieldName === 'modelo_dispositivo') {
+        const validModel = /^[A-Za-z0-9À-ÖØ-öø-ÿÑñ\s|+./()-]{3,60}$/.test(val) && (val.match(/[A-Za-z0-9]/g) || []).length >= 3;
+        if (!validModel) {
+          errorMsg = 'Indica la marca y modelo de tu teléfono (ej. iPhone 14 Pro o Samsung S23).';
+        } else {
+          okMsg = '✓ Modelo registrado para verificar compatibilidad eSIM.';
         }
       } else if (fieldName === 'nombre_cliente') {
         const validName = /^[A-Za-zÀ-ÖØ-öø-ÿÑñ\s'.-]{2,60}$/.test(val) && (val.match(/[A-Za-zÀ-ÖØ-öø-ÿÑñ]/g) || []).length >= 2;

@@ -624,6 +624,16 @@ function validateOrderFields(productName, requiredFields, rawFields) {
       if (!validUid) {
         return { ok: false, field: fieldName, error: 'ID / UID inválido (4 a 32 caracteres alfanuméricos sin espacios ni símbolos).' };
       }
+    } else if (fieldName === 'correo_entrega') {
+      const isEmail = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,63}\.[A-Za-z]{2,15}$/.test(val) && !val.includes('..');
+      if (!isEmail) {
+        return { ok: false, field: fieldName, error: 'Correo electrónico de entrega inválido (ejemplo: usuario@correo.com).' };
+      }
+    } else if (fieldName === 'modelo_dispositivo') {
+      const validModel = /^[A-Za-z0-9À-ÖØ-öø-ÿÑñ\s|+./()-]{3,60}$/.test(val) && (val.match(/[A-Za-z0-9]/g) || []).length >= 3;
+      if (!validModel) {
+        return { ok: false, field: fieldName, error: 'Modelo de dispositivo inválido (indica marca y modelo, ej. iPhone 14 Pro).' };
+      }
     } else if (fieldName === 'nombre_cliente') {
       const validName = /^[A-Za-zÀ-ÖØ-öø-ÿÑñ\s'.-]{2,60}$/.test(val) && (val.match(/[A-Za-zÀ-ÖØ-öø-ÿÑñ]/g) || []).length >= 2;
       if (!validName) {
