@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TeraVen · Recargas y Saldo Digital en Venezuela</title>
-  <link rel="icon" type="image/svg+xml" href="assets/images/teraven_isotipo.svg" />
-  <link rel="apple-touch-icon" href="assets/images/teraven_logo_emblem_1798019800113.jpg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/images/teraven_isotipo.svg" />
+  <link rel="apple-touch-icon" href="/assets/images/teraven_logo_emblem_1798019800113.jpg" />
   <meta name="theme-color" content="#070B11" />
   <meta name="description" content="TeraVen: plataforma venezolana de recargas, streaming, videojuegos, exchange USDT y gift cards con tasa en vivo y verificación real." />
   <meta property="og:title" content="TeraVen · Recargas y Saldo Digital en Venezuela" />
@@ -13,7 +13,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="teraven-config.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -3178,25 +3177,25 @@
     <!-- Cross-fading full-bleed editorial backdrops -->
     <div class="backdrop-layer" id="backdrop-layer">
       <div class="bg-slide active" data-scene="HOME">
-        <img src="assets/images/hero_venezuela_kiosk_1798010813472.jpg" alt="Interior arquitectónico del kiosco digital TeraVen" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <img src="/assets/images/hero_venezuela_kiosk_1798010813472.jpg" alt="Interior arquitectónico del kiosco digital TeraVen" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
       </div>
       <div class="bg-slide" data-scene="Operadores Nacionales">
-        <img src="assets/images/cat_operadores_scene_1798010814108.jpg" alt="Smartphone minimalista para recargas de operadores nacionales" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <img src="/assets/images/cat_operadores_scene_1798010814108.jpg" alt="Smartphone minimalista para recargas de operadores nacionales" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
       </div>
       <div class="bg-slide" data-scene="Recargas a Videojuegos">
-        <img src="assets/images/cat_gaming_scene_1798010814552.jpg" alt="Control inalámbrico y teclado para recargas a videojuegos" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <img src="/assets/images/cat_gaming_scene_1798010814552.jpg" alt="Control inalámbrico y teclado para recargas a videojuegos" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
       </div>
       <div class="bg-slide" data-scene="Streaming">
-        <img src="assets/images/cat_streaming_scene_1798010816624.jpg" alt="Sala de cine minimalista para cuentas y tarjetas de streaming" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <img src="/assets/images/cat_streaming_scene_1798010816624.jpg" alt="Sala de cine minimalista para cuentas y tarjetas de streaming" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
       </div>
       <div class="bg-slide" data-scene="Exchange">
-        <img src="assets/images/cat_exchange_scene_1798010816802.jpg" alt="Ficha dorada y llave metálica para exchange USDT y Binance" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <img src="/assets/images/cat_exchange_scene_1798010816802.jpg" alt="Ficha dorada y llave metálica para exchange USDT y Binance" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
       </div>
       <div class="bg-slide" data-scene="Gift Cards y Videojuegos">
-        <img src="assets/images/cat_giftcards_scene_1798010815912.jpg" alt="Tarjetas minimalistas para gift cards y videojuegos" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <img src="/assets/images/cat_giftcards_scene_1798010815912.jpg" alt="Tarjetas minimalistas para gift cards y videojuegos" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
       </div>
       <div class="bg-slide" data-scene="Tiendas Online y Software">
-        <img src="assets/images/cat_giftcards_scene_1798010815912.jpg" alt="Tarjetas digitales para tiendas online y licencias de software" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <img src="/assets/images/cat_giftcards_scene_1798010815912.jpg" alt="Tarjetas digitales para tiendas online y licencias de software" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
       </div>
     </div>
     <div class="bg-scrim" aria-hidden="true"></div>
@@ -3297,8 +3296,8 @@
           <p class="hero-desc">Operadoras, videojuegos, streaming, exchange USDT y gift cards con tasa en vivo en bolívares y atención directa.</p>
 
           <div class="hero-metrics">
-            <span><strong class="tabular" id="stat-prods">59</strong>servicios</span>
-            <span><strong class="tabular" id="stat-skus">382</strong>opciones</span>
+            <span><strong class="tabular" id="stat-prods">39</strong>servicios</span>
+            <span><strong class="tabular" id="stat-skus">309</strong>opciones</span>
             <span><strong class="tabular">15 min</strong>tasa fija</span>
           </div>
 
@@ -3458,14 +3457,12 @@
   </div>
 
   <script>
-    const API_BASE = String(window.TERAVEN_API_BASE || '').trim().replace(/\/+$/, '');
-    function apiUrl(p) { return /^https?:\/\//i.test(p) ? p : (API_BASE ? `${API_BASE}${p}` : p); }
     const CONFIG = {
       SUPPORT_USERNAME: 'Rcarvene_app_bot',
       MAX_RATE_AGE_MINUTES: 60,
-      ORDERS_KEY: 'teraven_orders_v1',
-      SAVED_FIELDS_KEY: 'teraven_saved_fields_v1',
-      CONSENT_KEY: 'teraven_consent_v1',
+      ORDERS_KEY: 'recarven_orders_v1',
+      SAVED_FIELDS_KEY: 'recarven_saved_fields_v1',
+      CONSENT_KEY: 'recarven_consent_v1',
       PAYMENT: {
         pagoMovil: {
           bankName: 'Banco de Venezuela',
@@ -3633,32 +3630,32 @@
       'Operadores Nacionales': {
         short: 'Operadores',
         desc: 'Recargas directas para líneas Digitel, Movistar, Movilnet y contratos Inter con cálculo exacto en bolívares.',
-        img: 'assets/images/cat_operadores_scene_1798010814108.jpg'
+        img: '/assets/images/cat_operadores_scene_1798010814108.jpg'
       },
       'Recargas a Videojuegos': {
         short: 'Juegos',
         desc: 'Diamantes, UC, oro y recargas directas con tu ID de jugador. Entrega rápida y sin contraseñas.',
-        img: 'assets/images/cat_gaming_scene_1798010814552.jpg'
+        img: '/assets/images/cat_gaming_scene_1798010814552.jpg'
       },
       'Streaming': {
         short: 'Streaming',
-        desc: 'Cuentas, renovaciones y tarjetas para Netflix, Disney+, Prime Video, HBO Max, Crunchyroll, Spotify, Tinder, IPTV y Deezer.',
-        img: 'assets/images/cat_streaming_scene_1798010816624.jpg'
+        desc: 'Cuentas, renovaciones y tarjetas de regalo para Netflix, Prime Video, HBO Max, Crunchyroll, IPTV y Deezer.',
+        img: '/assets/images/cat_streaming_scene_1798010816624.jpg'
       },
       'Exchange': {
         short: 'USDT',
         desc: 'Recargas a billetera Binance USDT y tarjetas de regalo digitales con cotización transparente.',
-        img: 'assets/images/cat_exchange_scene_1798010816802.jpg'
+        img: '/assets/images/cat_exchange_scene_1798010816802.jpg'
       },
       'Gift Cards y Videojuegos': {
         short: 'Gift Cards',
-        desc: 'PINes, suscripciones y juegos digitales para PlayStation, Xbox, Nintendo, Steam, Twitch, Eneba, Roblox y Razer Gold.',
-        img: 'assets/images/cat_giftcards_scene_1798010815912.jpg'
+        desc: 'PINes y tarjetas de regalo globales para PlayStation, Xbox, Steam, Roblox, Razer Gold y Riot.',
+        img: '/assets/images/cat_giftcards_scene_1798010815912.jpg'
       },
       'Tiendas Online y Software': {
         short: 'Software',
-        desc: 'Tarjetas Amazon, Google Play, Apple, ChatGPT, Discord Nitro, antivirus, VPN, licencias Windows/Office y eSIMs.',
-        img: 'assets/images/cat_giftcards_scene_1798010815912.jpg'
+        desc: 'Tarjetas Amazon, ChatGPT, Discord Nitro y licencias digitales de Windows y Microsoft Office.',
+        img: '/assets/images/cat_giftcards_scene_1798010815912.jpg'
       }
     };
 
@@ -3694,20 +3691,6 @@
         type: 'text',
         maxLength: 120,
         hint: 'Verifica que el correo o Binance ID exacto no tenga espacios ni errores.'
-      },
-      correo_entrega: {
-        label: 'Correo electrónico de entrega',
-        placeholder: 'tucorreo@ejemplo.com',
-        type: 'email',
-        maxLength: 120,
-        hint: 'Aquí enviaremos tu código, licencia, guía o perfil QR (nunca pedimos tu contraseña).'
-      },
-      modelo_dispositivo: {
-        label: 'Modelo de teléfono compatible con eSIM',
-        placeholder: 'Ej: iPhone 14 Pro / Samsung S23',
-        type: 'text',
-        maxLength: 60,
-        hint: 'Indica marca y modelo exacto para confirmar soporte eSIM antes de emitir el QR.'
       },
       id_usuario: {
         label: 'ID / UID del jugador',
@@ -3847,7 +3830,7 @@
       if (!allowSavedFields()) return;
       try {
         const saved = getSavedFields();
-        const trackable = ['numero_telefono', 'numero_contrato', 'email_o_binance_id', 'correo_entrega', 'modelo_dispositivo', 'id_usuario', 'nombre_cliente'];
+        const trackable = ['numero_telefono', 'numero_contrato', 'email_o_binance_id', 'id_usuario', 'nombre_cliente'];
         trackable.forEach(key => {
           const val = String(fieldsObj?.[key] || '').trim();
           if (!val) return;
@@ -3987,7 +3970,7 @@
       const n = (item.product || '').toLowerCase();
       const logoImg = (file, tileClass = 'pad-none', badgeText = '', badgeClass = '') => {
         const badgeHtml = badgeText ? `<span class="logo-sub ${badgeClass}">${esc(badgeText)}</span>` : '';
-        return `<div class="logo-tile ${tileClass}"><img src="assets/logos/${esc(file)}" alt="" loading="lazy" decoding="async" />${badgeHtml}</div>`;
+        return `<div class="logo-tile ${tileClass}"><img src="/assets/logos/${esc(file)}" alt="" loading="lazy" decoding="async" />${badgeHtml}</div>`;
       };
       const wrap = (content) => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${content}</svg>`;
       const badge = (bg, fg, text, size = 14) => wrap(`
@@ -4015,9 +3998,6 @@
         return logoImg('netflix.svg', 'pad-none', 'USD', 'gold');
       }
       if (n.includes('deezer')) return logoImg('deezer.svg', 'pad-none');
-      if (n.includes('disney')) return logoImg('disneyplus.svg', 'pad-none');
-      if (n.includes('spotify')) return logoImg('spotify.svg', 'pad-none');
-      if (n.includes('tinder')) return logoImg('tinder.svg', 'pad-none');
 
       // --- Gift Cards y Videojuegos (official Simple-Icons & Wikimedia) ---
       if (n.includes('grand theft')) return logoImg('rockstar.svg', 'pad-none', 'VI', '');
@@ -4026,19 +4006,9 @@
           ? logoImg('razer.svg', 'pad-none', 'CO', 'co')
           : logoImg('razer.svg', 'pad-none', 'GLB', 'gold');
       }
-      if (n.includes('xbox') && n.includes('game pass')) return logoImg('xbox.svg', 'bg-xbox pad-sm', 'PASS', 'gold');
-      if (n.includes('xbox') && n.includes('juegos')) return logoImg('xbox.svg', 'bg-xbox pad-sm', 'X|S', '');
       if (n.includes('xbox')) return logoImg('xbox.svg', 'bg-xbox pad-sm');
-      if (n.includes('playstation plus')) return logoImg('playstation.svg', 'pad-none', 'PLUS', 'gold');
-      if (n.includes('playstation') && n.includes('juegos')) return logoImg('playstation.svg', 'pad-none', 'PS5', '');
       if (n.includes('playstation') || n.includes('psn')) return logoImg('playstation.svg', 'pad-none');
-      if (n.includes('nintendo switch')) return logoImg('nintendo.svg', 'pad-none', 'SW', '');
-      if (n.includes('nintendo')) return logoImg('nintendo.svg', 'pad-none');
       if (n.includes('steam')) return logoImg('steam.svg', 'pad-none');
-      if (n.includes('twitch')) return logoImg('twitch.svg', 'pad-none');
-      if (n.includes('eneba')) return logoImg('eneba.svg', 'pad-none');
-      if (n.includes('mobile legends')) return logoImg('mobilelegends.svg', 'pad-none');
-      if (n.includes('fc mobile') || n.includes('ea sports')) return logoImg('fcmobile.svg', 'pad-none');
       if (n.includes('riot')) return logoImg('riot.svg', 'pad-none');
       if (n.includes('robux')) return logoImg('roblox.svg', 'pad-none', 'RX', 'gold');
       if (n.includes('roblox')) return logoImg('roblox.svg', 'pad-none');
@@ -4048,13 +4018,6 @@
 
       // --- Tiendas Online y Software (official Wikimedia & Simple-Icons) ---
       if (n.includes('amazon')) return logoImg('amazon.svg', 'bg-white pad-sm');
-      if (n.includes('google play')) return logoImg('googleplay.svg', 'bg-white pad-none');
-      if (n.includes('apple') || n.includes('app store')) return logoImg('apple.svg', 'pad-none');
-      if (n.includes('kaspersky')) return logoImg('kaspersky.svg', 'pad-none');
-      if (n.includes('eset')) return logoImg('eset.svg', 'pad-none');
-      if (n.includes('malwarebytes')) return logoImg('malwarebytes.svg', 'pad-none');
-      if (n.includes('nordvpn') || n.includes('vpn')) return logoImg('nordvpn.svg', 'pad-none');
-      if (n.includes('esim')) return logoImg('esim.svg', 'pad-none');
       if (n.includes('chatgpt') || n.includes('openai')) return logoImg('openai.svg', 'bg-oa pad-sm');
       if (n.includes('discord')) return logoImg('discord.svg', 'pad-none');
       if (n.includes('office')) return logoImg('office.svg', 'bg-off pad-sm');
@@ -4806,20 +4769,6 @@
         } else {
           okMsg = '✓ ID de jugador con formato válido.';
         }
-      } else if (fieldName === 'correo_entrega') {
-        const isEmail = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,63}\.[A-Za-z]{2,15}$/.test(val) && !val.includes('..');
-        if (!isEmail) {
-          errorMsg = 'Ingresa un correo electrónico válido (ejemplo: usuario@correo.com).';
-        } else {
-          okMsg = '✓ Correo de entrega válido.';
-        }
-      } else if (fieldName === 'modelo_dispositivo') {
-        const validModel = /^[A-Za-z0-9À-ÖØ-öø-ÿÑñ\s|+./()-]{3,60}$/.test(val) && (val.match(/[A-Za-z0-9]/g) || []).length >= 3;
-        if (!validModel) {
-          errorMsg = 'Indica la marca y modelo de tu teléfono (ej. iPhone 14 Pro o Samsung S23).';
-        } else {
-          okMsg = '✓ Modelo registrado para verificar compatibilidad eSIM.';
-        }
       } else if (fieldName === 'nombre_cliente') {
         const validName = /^[A-Za-zÀ-ÖØ-öø-ÿÑñ\s'.-]{2,60}$/.test(val) && (val.match(/[A-Za-zÀ-ÖØ-öø-ÿÑñ]/g) || []).length >= 2;
         if (!validName) {
@@ -5119,7 +5068,7 @@
       let networkFailed = false;
 
       try {
-        const apiRes = await fetch(apiUrl('/api/orders'), {
+        const apiRes = await fetch('/api/orders', {
           method: 'POST',
           headers: getTgInitHeaders(),
           body: JSON.stringify({
@@ -5234,7 +5183,7 @@
         showBack: false
       });
 
-      const catImg = CAT_META[order.category]?.img || 'assets/images/hero_venezuela_kiosk_1798010813472.jpg';
+      const catImg = CAT_META[order.category]?.img || '/assets/images/hero_venezuela_kiosk_1798010813472.jpg';
       const fieldRows = Object.entries(order.fields || {}).map(([k, val]) => {
         const lbl = k === 'es_renovacion' ? 'Renovación' : (FIELD_LABELS[k]?.label.split(' (')[0] || k);
         const text = typeof val === 'boolean' ? (val ? 'Sí' : 'No') : val;
@@ -5387,7 +5336,7 @@
         try {
           const headers = getTgInitHeaders();
           if (lastOrder.receiptToken) headers['X-Receipt-Token'] = lastOrder.receiptToken;
-          const res = await fetch(apiUrl(`/api/orders/${encodeURIComponent(lastOrder.code)}/reference`), {
+          const res = await fetch(`/api/orders/${encodeURIComponent(lastOrder.code)}/reference`, {
             method: 'PATCH',
             headers,
             body: JSON.stringify({ reference: val, receiptToken: lastOrder.receiptToken || '' })
@@ -5538,7 +5487,7 @@
         const headers = getTgInitHeaders();
         if (lastOrder.receiptToken) headers['X-Receipt-Token'] = lastOrder.receiptToken;
 
-        const res = await fetch(apiUrl(`/api/orders/${encodeURIComponent(lastOrder.code)}/proof`), {
+        const res = await fetch(`/api/orders/${encodeURIComponent(lastOrder.code)}/proof`, {
           method: 'POST',
           headers,
           body: JSON.stringify({ imageData, receiptToken: lastOrder.receiptToken || '' })
@@ -5657,14 +5606,14 @@
       let serverOrders = [];
       try {
         if (tg && tg.initData) {
-          const res = await fetch(apiUrl('/api/orders'), { headers: getTgInitHeaders() });
+          const res = await fetch('/api/orders', { headers: getTgInitHeaders() });
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data.orders)) serverOrders = data.orders;
           }
         }
         if (!serverOrders.length && tokenItems.length) {
-          const res = await fetch(apiUrl('/api/orders/status-check'), {
+          const res = await fetch('/api/orders/status-check', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ items: tokenItems })
@@ -6022,7 +5971,7 @@
       const footer = document.getElementById('sheet-footer');
       body.innerHTML = `
         <div class="brand-hero-card">
-          <img class="brand-bg" src="assets/images/teraven_security_banner_1798019801562.jpg" alt="Superficie arquitectónica dorada de TeraVen" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+          <img class="brand-bg" src="/assets/images/teraven_security_banner_1798019801562.jpg" alt="Superficie arquitectónica dorada de TeraVen" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
           <div class="brand-hero-scrim">
             <div class="brand-lockup">
               <div style="width:48px;height:48px;border-radius:14px;background:#0E1520;border:1.5px solid rgba(229,181,79,0.55);display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 24px rgba(229,181,79,0.18)">
@@ -6202,11 +6151,11 @@
     async function init() {
       initConsentBanner();
       updateOrdersBadge();
-      const candidates = ['/api/catalog'];
+      const candidates = ['/api/catalog', 'catalogo_recarven-v4.json', '../data/catalogo_recarven-v4.json'];
       let loadedLiveCatalog = false;
       for (const path of candidates) {
         try {
-          const res = await fetch(apiUrl(path), { cache: 'no-store' });
+          const res = await fetch(path, { cache: 'no-store' });
           if (res.ok) {
             catalog = await res.json();
             loadedLiveCatalog = path === '/api/catalog';
@@ -6224,7 +6173,7 @@
       let fxMeta = loadedLiveCatalog ? (catalog.rate || null) : null;
       if (!loadedLiveCatalog) {
         try {
-          const hRes = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
+          const hRes = await fetch('/api/health', { cache: 'no-store' });
           if (hRes.ok) {
             const health = await hRes.json();
             fxMeta = health.rate || null;

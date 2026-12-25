@@ -1,13 +1,7 @@
 import crypto from 'node:crypto';
 
 const MAX_INIT_DATA_AGE_SECONDS = 24 * 60 * 60;
-
-function getProviderMeta() {
-  const name = String(process.env.PROVIDER_NAME || 'Proveedor').trim() || 'Proveedor';
-  const rawUrl = String(process.env.PROVIDER_URL || '').trim();
-  const url = /^https:\/\/[a-z0-9.-]+/i.test(rawUrl) ? rawUrl : '';
-  return { name, url };
-}
+const RECARVEN_URL = 'https://www.recarvenca.com/';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -30,21 +24,19 @@ function statusLabelEs(status) {
 }
 
 function buildAdminDispatchKeyboard(code) {
-  const rows = [];
-  const { name, url } = getProviderMeta();
+  const rows = [
+    [{ text: 'Abrir Recarven', url: RECARVEN_URL }]
+  ];
   const pollingEnabled = String(process.env.ENABLE_BOT_POLLING || '').trim().toLowerCase() === 'true';
   const webhookEnabled = Boolean((process.env.BOT_WEBHOOK_SECRET || '').trim());
   if ((pollingEnabled || webhookEnabled) && /^RV-[A-Z0-9]{4,12}$/i.test(code)) {
-    rows.push([
+    rows.unshift([
       { text: 'En proceso', callback_data: `dsp:PROCESSING:${code}` },
       { text: 'Completar', callback_data: `dsp:DONE:${code}` },
       { text: 'Rechazar', callback_data: `dsp:REJECT:${code}` }
     ]);
   }
-  if (url) {
-    rows.push([{ text: `Abrir ${name}`, url }]);
-  }
-  return rows.length ? { inline_keyboard: rows } : undefined;
+  return { inline_keyboard: rows };
 }
 
 export function verifyTelegramInitData(initData, botToken) {
@@ -105,9 +97,15 @@ export function verifyTelegramInitData(initData, botToken) {
   return { valid: true, user };
 }
 
-function buildAdminOrderText(order, { isReferenceUpdate = false } = {}) {
+export async function sendOrderTelegramNotification(order, { isReferenceUpdate = false } = {}) {
+  const token = (process.env.BOT_TOKEN || '').trim();
+  const chatId = (process.env.ADMIN_CHAT_ID || '').trim();
+  if (!token || !chatId) {
+    return { sent: false, reason: 'bot_not_configured' };
+  }
+
   const header = isReferenceUpdate
-    ? `🧾 <b>TeraVen · Orden actualizada (ref recibida) — </b><code>${escapeHtml(order.code)}</code>`
+    ? `🧾 <b>TeraVen · Referencia recibida — </b><code>${escapeHtml(order.code)}</code>`
     : `🛒 <b>TeraVen · Nueva orden — </b><code>${escapeHtml(order.code)}</code>`;
 
   const lines = [
@@ -132,32 +130,11 @@ function buildAdminOrderText(order, { isReferenceUpdate = false } = {}) {
 
   const fieldEntries = Object.entries(order.fields || {});
   if (fieldEntries.length) {
-    lines.push('', '<b>Datos para despachar (toca para copiar):</b>');
+    lines.push('', '<b>Datos para despachar en Recarven (toca para copiar):</b>');
     for (const [k, v] of fieldEntries) {
       const valText = typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
       lines.push(`• ${escapeHtml(k)}: <code>${escapeHtml(valText)}</code>`);
     }
-  }
-  return lines.join('\n');
-}
-
-export async function sendOrderTelegramNotification(order, { isReferenceUpdate = false, replyToMsgId = null } = {}) {
-  const token = (process.env.BOT_TOKEN || '').trim();
-  const chatId = (process.env.ADMIN_CHAT_ID || '').trim();
-  if (!token || !chatId) {
-    return { sent: false, reason: 'bot_not_configured' };
-  }
-
-  const body = {
-    chat_id: chatId,
-    text: buildAdminOrderText(order, { isReferenceUpdate }),
-    parse_mode: 'HTML',
-    disable_web_page_preview: true
-  };
-  const markup = buildAdminDispatchKeyboard(order.code);
-  if (markup) body.reply_markup = markup;
-  if (Number.isInteger(Number(replyToMsgId)) && Number(replyToMsgId) > 0) {
-    body.reply_to_message_id = Number(replyToMsgId);
   }
 
   const endpoint = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
@@ -165,7 +142,13 @@ export async function sendOrderTelegramNotification(order, { isReferenceUpdate =
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: lines.join('\n'),
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        reply_markup: buildAdminDispatchKeyboard(order.code)
+      }),
       signal: AbortSignal.timeout(8000)
     });
     if (!res.ok) {
@@ -175,41 +158,6 @@ export async function sendOrderTelegramNotification(order, { isReferenceUpdate =
     return { sent: true, messageId: data?.result?.message_id || null };
   } catch {
     return { sent: false, reason: 'telegram_network_error' };
-  }
-}
-
-export async function editOrderTelegramNotification(order, messageId, { isReferenceUpdate = true } = {}) {
-  const token = (process.env.BOT_TOKEN || '').trim();
-  const chatId = (process.env.ADMIN_CHAT_ID || '').trim();
-  const numericId = Number(messageId);
-  if (!token || !chatId || !Number.isInteger(numericId) || numericId <= 0) {
-    return { edited: false, reason: 'missing_message_id' };
-  }
-
-  const body = {
-    chat_id: chatId,
-    message_id: numericId,
-    text: buildAdminOrderText(order, { isReferenceUpdate }),
-    parse_mode: 'HTML',
-    disable_web_page_preview: true
-  };
-  const markup = buildAdminDispatchKeyboard(order.code);
-  if (markup) body.reply_markup = markup;
-
-  const endpoint = `https://api.telegram.org/bot${encodeURIComponent(token)}/editMessageText`;
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!res.ok) {
-      return { edited: false, reason: `telegram_http_${res.status}` };
-    }
-    return { edited: true, messageId: numericId };
-  } catch {
-    return { edited: false, reason: 'telegram_network_error' };
   }
 }
 
@@ -232,10 +180,9 @@ export async function sendProofTelegramNotification(order, buffer, mime) {
 
   const form = new FormData();
   form.append('chat_id', chatId);
-  form.append('caption', captionLines.join('\n').slice(0, 1024));
+  form.append('caption', captionLines.join('\n'));
   form.append('parse_mode', 'HTML');
-  const markup = buildAdminDispatchKeyboard(order.code);
-  if (markup) form.append('reply_markup', JSON.stringify(markup));
+  form.append('reply_markup', JSON.stringify(buildAdminDispatchKeyboard(order.code)));
   form.append('photo', new Blob([buffer], { type: mime }), `${order.code}.${ext}`);
 
   const endpoint = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendPhoto`;

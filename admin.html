@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Panel Admin — TeraVen</title>
-  <link rel="icon" type="image/svg+xml" href="assets/images/teraven_isotipo.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/images/teraven_isotipo.svg" />
   <meta name="theme-color" content="#070B11" />
-  <script src="teraven-config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -45,9 +44,9 @@
     }
 
     .wrap {
-      max-width: 980px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 12px;
+      padding: 16px;
     }
 
     .tabular { font-variant-numeric: tabular-nums; font-family: 'IBM Plex Mono', monospace; }
@@ -56,9 +55,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -104,59 +103,25 @@
     .btn-green { background: var(--green-soft); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.35); }
     .btn-amber { background: var(--amber-soft); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
     .btn-red { background: var(--red-soft); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-sm { min-height: 31px; padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
     }
     .card-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-    }
-    details.card-acc {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-    details.card-acc > summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: 'Outfit', sans-serif;
-      font-size: 13.5px;
-      font-weight: 700;
-      user-select: none;
-    }
-    details.card-acc > summary::-webkit-details-marker { display: none; }
-    details.card-acc > summary:hover { background: rgba(255, 255, 255, 0.025); }
-    .acc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .acc-chev {
-      width: 14px; height: 14px; color: var(--muted);
-      transition: transform 0.16s ease;
-      flex-shrink: 0;
-    }
-    details[open] > summary .acc-chev { transform: rotate(180deg); }
-    .card-acc-body {
-      padding: 0 12px 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 10px;
     }
 
     .login-box {
@@ -212,8 +177,8 @@
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     @media (min-width: 640px) {
       .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -221,12 +186,12 @@
     .stat {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 11px;
+      border-radius: var(--radius);
+      padding: 12px;
     }
-    .stat-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
-    .stat-val { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 800; line-height: 1.15; }
-    .stat-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .stat-val { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 800; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .fx-grid {
       display: grid;
@@ -402,22 +367,22 @@
     .toolbar {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
     .chips {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .chip {
-      min-height: 30px;
-      padding: 4px 10px;
+      min-height: 36px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -426,134 +391,52 @@
       border-color: rgba(229, 181, 79, 0.5);
       color: var(--gold);
     }
-    .toolbar input[type="search"] {
-      min-height: 36px;
-      padding: 6px 10px;
-      font-size: 13px;
-    }
 
-    .order-list { display: grid; gap: 8px; }
-    details.ord-group {
+    .order-list { display: grid; gap: 10px; }
+    .order-card {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      background: rgba(19, 28, 42, 0.45);
-      overflow: hidden;
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
     }
-    details.ord-group.grp-PROCESSING { border-color: rgba(245, 158, 11, 0.42); }
-    details.ord-group.grp-VERIFYING { border-color: rgba(229, 181, 79, 0.36); }
-    details.ord-group.grp-COMPLETED { border-color: rgba(16, 185, 129, 0.25); }
-    details.ord-group.grp-REJECTED { border-color: rgba(239, 68, 68, 0.25); }
-    details.ord-group > summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 8px 11px;
+    .order-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.025);
-      user-select: none;
+      flex-wrap: wrap;
     }
-    details.ord-group > summary::-webkit-details-marker { display: none; }
-    details.ord-group > summary:hover { background: rgba(255, 255, 255, 0.045); }
-    .grp-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
-    .grp-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
-    .grp-PROCESSING .grp-dot { background: var(--amber); box-shadow: 0 0 8px rgba(245, 158, 11, 0.65); }
-    .grp-VERIFYING .grp-dot { background: var(--gold); }
-    .grp-PENDING .grp-dot { background: #94A3B8; }
-    .grp-COMPLETED .grp-dot { background: var(--green); }
-    .grp-REJECTED .grp-dot { background: var(--red); }
-    .grp-meta { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-    .grp-body {
-      display: grid;
-      gap: 5px;
-      padding: 7px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    details.ord-item {
-      background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 9px;
-      overflow: hidden;
-    }
-    details.ord-item[open] {
-      border-color: rgba(229, 181, 79, 0.38);
-    }
-    details.ord-item > summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 7px 10px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px;
-      align-items: center;
-      user-select: none;
-    }
-    details.ord-item > summary::-webkit-details-marker { display: none; }
-    details.ord-item > summary:hover { background: rgba(255, 255, 255, 0.03); }
-    .ord-sum-main { min-width: 0; display: grid; gap: 1px; }
-    .ord-sum-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      font-size: 12.5px;
-      line-height: 1.2;
-    }
-    .order-code { font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; color: var(--gold); flex-shrink: 0; }
-    .ord-prod { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ord-sum-sub {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .ord-sum-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    .ord-amt { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 12px; color: var(--text); text-align: right; white-space: nowrap; }
-    .ord-detail {
-      padding: 9px 10px 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-      background: rgba(7, 10, 17, 0.32);
-      display: grid;
-      gap: 7px;
-    }
-    .order-meta { font-size: 11.5px; color: var(--muted); line-height: 1.38; word-break: break-word; }
+    .order-code { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 15px; }
+    .order-meta { font-size: 12px; color: var(--muted); line-height: 1.45; word-break: break-word; }
     .order-fields {
-      background: rgba(7, 10, 17, 0.55);
+      background: rgba(7, 10, 17, 0.5);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11.5px;
+      padding: 8px 10px;
+      font-size: 12px;
       display: grid;
-      gap: 4px;
+      gap: 6px;
       word-break: break-word;
     }
     .copy-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
     }
     .copy-row-text { min-width: 0; overflow-wrap: anywhere; }
     .copy-btn {
       flex: 0 0 auto;
-      min-height: 24px;
-      padding: 2px 8px;
-      border-radius: 6px;
+      min-height: 28px;
+      padding: 3px 9px;
+      border-radius: 7px;
       border: 1px solid rgba(229, 181, 79, 0.35);
       background: rgba(229, 181, 79, 0.1);
       color: var(--gold);
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -562,32 +445,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
     .dispatch-tag-PROCESSING { background: var(--amber-soft); color: #FCD34D; }
     .dispatch-tag-DONE { background: var(--green-soft); color: #6EE7B7; }
     .dispatch-tag-FAILED { background: var(--red-soft); color: #FCA5A5; }
     .dispatch-tag-READY { background: rgba(148, 163, 184, 0.14); color: #CBD5E1; }
-    .ord-detail textarea {
-      min-height: 38px;
-      padding: 6px 9px;
-      font-size: 12.5px;
-      border-radius: 8px;
-    }
     .order-actions {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
-    }
-    .grp-empty {
-      text-align: center;
-      color: var(--muted);
-      font-size: 11.5px;
-      padding: 10px 8px;
     }
 
     .modal-bg {
@@ -700,144 +573,109 @@
         </div>
       </div>
 
-      <section class="card" id="orders-card">
+      <section class="card">
+        <div class="card-title">
+          <span>Tasa de cambio automática Bs. / USD</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="tag tag-ok" id="fx-mode-badge">Auto</span>
+            <button class="btn btn-sm btn-gold" type="button" id="refresh-fx-btn" onclick="refreshFxNow()">Actualizar tasa ahora</button>
+          </div>
+        </div>
+
+        <div class="fx-grid">
+          <div class="fx-box primary">
+            <div class="lbl">Tasa efectiva en tienda</div>
+            <div class="val tabular" id="fx-effective">Bs. —</div>
+            <div class="stat-sub" id="fx-meta">Cargando...</div>
+          </div>
+          <div class="fx-box">
+            <div class="lbl">BCV Oficial (dolarapi)</div>
+            <div class="val tabular" id="fx-bcv">Bs. —</div>
+            <div class="stat-sub">Referencia oficial</div>
+          </div>
+          <div class="fx-box">
+            <div class="lbl">Paralelo (dolarapi)</div>
+            <div class="val tabular" id="fx-paralelo">Bs. —</div>
+            <div class="stat-sub">Referencia mercado</div>
+          </div>
+        </div>
+
+        <form id="fx-form" class="fx-form">
+          <div class="field">
+            <label for="fx-preset">Fuente / Modo</label>
+            <select id="fx-preset">
+              <option value="auto:paralelo">Automático · Paralelo</option>
+              <option value="auto:oficial">Automático · BCV Oficial</option>
+              <option value="manual:manual">Manual (tasa fija)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fx-buffer">Protección FX (%)</label>
+            <input id="fx-buffer" type="number" step="0.1" min="0" max="25" value="2" />
+          </div>
+          <div class="field">
+            <label for="fx-manual">Tasa manual (Bs.)</label>
+            <input id="fx-manual" type="number" step="0.01" min="1" placeholder="Solo si es manual" />
+          </div>
+          <button class="btn btn-gold" type="submit" id="save-fx-btn">Guardar tasa</button>
+        </form>
+        <div id="fx-err" class="err" role="alert"></div>
+
+        <div class="history-list" id="fx-history"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>Porcentaje de ganancia (%) y disponibilidad</span>
+          <span class="tag tag-ok" id="cat-status-badge">Cargando...</span>
+        </div>
+
+        <form id="margins-form">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">Porcentaje de ganancia por categoría (%)</div>
+          <div class="margins-grid" id="margins-grid"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn btn-sm btn-gold" type="submit" id="save-margins-btn">Guardar ganancias por categoría</button>
+            <button class="btn btn-sm" type="button" onclick="resetMargins()">Restaurar porcentajes base</button>
+          </div>
+          <div id="margins-err" class="err" role="alert"></div>
+        </form>
+
+        <div class="toolbar" style="padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:12px;color:var(--muted);font-weight:600">Porcentaje de ganancia individual y disponibilidad por servicio</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="cat-prod-search" type="search" style="flex:1;min-width:180px" placeholder="Buscar servicio para ajustar ganancia (%) o pausar (ej. Digitel, Netflix...)" />
+            <select id="cat-prod-filter" style="min-width:160px">
+              <option value="">Todas las categorías</option>
+              <option value="__PAUSED__">Solo pausados</option>
+            </select>
+          </div>
+        </div>
+        <div class="cat-prod-list" id="cat-prod-list">
+          <div class="empty">Cargando servicios...</div>
+        </div>
+      </section>
+
+      <section class="card">
         <div class="card-title">
           <span>Gestión de órdenes</span>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <span class="stat-sub" id="orders-count">0 órdenes</span>
-            <button class="btn btn-sm" type="button" onclick="toggleAllOrderGroups(true)">Expandir</button>
-            <button class="btn btn-sm" type="button" onclick="toggleAllOrderGroups(false)">Contraer</button>
-          </div>
+          <span class="stat-sub" id="orders-count">0 órdenes</span>
         </div>
 
         <div class="toolbar">
           <div class="chips" id="status-chips">
             <button type="button" class="chip active" data-status="">Todas</button>
-            <button type="button" class="chip" data-status="PROCESSING">En proceso</button>
             <button type="button" class="chip" data-status="VERIFYING">En verificación</button>
             <button type="button" class="chip" data-status="PENDING">Pendientes</button>
             <button type="button" class="chip" data-status="COMPLETED">Completadas</button>
             <button type="button" class="chip" data-status="REJECTED">Rechazadas</button>
           </div>
-          <input id="order-search" type="search" placeholder="Buscar código RV-, referencia, producto o usuario..." />
+          <input id="order-search" type="search" placeholder="Buscar por código RV-, referencia, producto o usuario..." />
         </div>
 
         <div class="order-list" id="order-list">
           <div class="empty">Cargando órdenes...</div>
         </div>
       </section>
-
-      <details class="card-acc" id="fx-acc">
-        <summary>
-          <span>Tasa de cambio automática Bs. / USD</span>
-          <span class="acc-right">
-            <span class="tag tag-ok" id="fx-mode-badge">Auto</span>
-            <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </summary>
-        <div class="card-acc-body">
-          <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-            <button class="btn btn-sm btn-gold" type="button" id="refresh-fx-btn" onclick="refreshFxNow()">Actualizar tasa ahora</button>
-          </div>
-          <div class="fx-grid">
-            <div class="fx-box primary">
-              <div class="lbl">Tasa efectiva en tienda</div>
-              <div class="val tabular" id="fx-effective">Bs. —</div>
-              <div class="stat-sub" id="fx-meta">Cargando...</div>
-            </div>
-            <div class="fx-box">
-              <div class="lbl">BCV Oficial (dolarapi)</div>
-              <div class="val tabular" id="fx-bcv">Bs. —</div>
-              <div class="stat-sub">Referencia oficial</div>
-            </div>
-            <div class="fx-box">
-              <div class="lbl">Paralelo (dolarapi)</div>
-              <div class="val tabular" id="fx-paralelo">Bs. —</div>
-              <div class="stat-sub">Referencia mercado</div>
-            </div>
-          </div>
-
-          <form id="fx-form" class="fx-form">
-            <div class="field">
-              <label for="fx-preset">Fuente / Modo</label>
-              <select id="fx-preset">
-                <option value="auto:paralelo">Automático · Paralelo</option>
-                <option value="auto:oficial">Automático · BCV Oficial</option>
-                <option value="manual:manual">Manual (tasa fija)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fx-buffer">Protección FX (%)</label>
-              <input id="fx-buffer" type="number" step="0.1" min="0" max="25" value="2" />
-            </div>
-            <div class="field">
-              <label for="fx-manual">Tasa manual (Bs.)</label>
-              <input id="fx-manual" type="number" step="0.01" min="1" placeholder="Solo si es manual" />
-            </div>
-            <button class="btn btn-gold" type="submit" id="save-fx-btn">Guardar tasa</button>
-          </form>
-          <div id="fx-err" class="err" role="alert"></div>
-
-          <div class="history-list" id="fx-history"></div>
-        </div>
-      </details>
-
-      <details class="card-acc" id="jd-provider-card">
-        <summary>
-          <span>Proveedor Mayorista · JuegoDigital</span>
-          <span class="acc-right">
-            <span class="tag tag-ok" id="jd-mode-badge">Cargando...</span>
-            <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </summary>
-        <div class="card-acc-body">
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)">
-            <div id="jd-status-text">Consultando estado de API…</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn btn-sm" type="button" onclick="loadProviderStatus()">Refrescar saldo</button>
-              <button class="btn btn-sm" type="button" onclick="loadJdStreamingCatalog()">Ver catálogo streaming</button>
-              <button class="btn btn-sm" type="button" onclick="loadJdAccounts()">Mis cuentas</button>
-              <a class="btn btn-sm" style="text-decoration:none;display:inline-flex;align-items:center" href="https://juegodigital.store/mayoristas/venezuela" target="_blank" rel="noopener noreferrer">Panel JuegoDigital</a>
-            </div>
-          </div>
-          <div id="jd-output" style="margin-top:8px;display:none;max-height:220px;overflow:auto;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px"></div>
-        </div>
-      </details>
-
-      <details class="card-acc" id="margins-acc">
-        <summary>
-          <span>Porcentaje de ganancia (%) y disponibilidad</span>
-          <span class="acc-right">
-            <span class="tag tag-ok" id="cat-status-badge">Cargando...</span>
-            <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </summary>
-        <div class="card-acc-body">
-          <form id="margins-form">
-            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">Porcentaje de ganancia por categoría (%)</div>
-            <div class="margins-grid" id="margins-grid"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-              <button class="btn btn-sm btn-gold" type="submit" id="save-margins-btn">Guardar ganancias por categoría</button>
-              <button class="btn btn-sm" type="button" onclick="resetMargins()">Restaurar porcentajes base</button>
-            </div>
-            <div id="margins-err" class="err" role="alert"></div>
-          </form>
-
-          <div class="toolbar" style="padding-top:10px;border-top:1px solid var(--border)">
-            <div style="font-size:12px;color:var(--muted);font-weight:600">Porcentaje individual y disponibilidad por servicio</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <input id="cat-prod-search" type="search" style="flex:1;min-width:180px" placeholder="Buscar servicio para ajustar ganancia (%) o pausar..." />
-              <select id="cat-prod-filter" style="min-width:160px;min-height:36px;padding:6px 10px;font-size:13px">
-                <option value="">Todas las categorías</option>
-                <option value="__PAUSED__">Solo pausados</option>
-              </select>
-            </div>
-          </div>
-          <div class="cat-prod-list" id="cat-prod-list">
-            <div class="empty">Cargando servicios...</div>
-          </div>
-        </div>
-      </details>
     </div>
   </div>
 
@@ -854,9 +692,7 @@
   <div id="toast" class="ok-toast"></div>
 
   <script>
-    const SESSION_KEY = 'teraven_admin_key';
-    const API_BASE = String(window.TERAVEN_API_BASE || '').trim().replace(/\/+$/, '');
-    function apiUrl(p) { return /^https?:\/\//i.test(p) ? p : (API_BASE ? `${API_BASE}${p}` : p); }
+    const SESSION_KEY = 'recarven_admin_key';
     let adminKey = sessionStorage.getItem(SESSION_KEY) || '';
     let activeStatus = '';
     let allOrders = [];
@@ -914,7 +750,7 @@
     async function api(url, options = {}) {
       const headers = { ...(options.headers || {}), 'X-Admin-Key': adminKey };
       if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
-      const res = await fetch(apiUrl(url), { ...options, headers });
+      const res = await fetch(url, { ...options, headers });
       if (res.status === 401) {
         logout('Clave inválida o sesión cerrada.');
         throw new Error('UNAUTHORIZED');
@@ -945,7 +781,7 @@
       if (!key) return;
       adminKey = key;
       try {
-        const res = await fetch(apiUrl('/api/admin/summary'), { headers: { 'X-Admin-Key': key } });
+        const res = await fetch('/api/admin/summary', { headers: { 'X-Admin-Key': key } });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
           adminKey = '';
@@ -1134,58 +970,10 @@
       } catch {}
     }
 
-    const ORDER_GROUPS = [
-      { key: 'PROCESSING', label: 'En proceso / Despachando', defaultOpen: true },
-      { key: 'VERIFYING', label: 'En verificación', defaultOpen: true },
-      { key: 'PENDING', label: 'Pendientes de pago', defaultOpen: true },
-      { key: 'COMPLETED', label: 'Completadas', defaultOpen: false },
-      { key: 'REJECTED', label: 'Rechazadas', defaultOpen: false }
-    ];
-    const openGroupKeys = new Set(ORDER_GROUPS.filter(g => g.defaultOpen).map(g => g.key));
-    const openOrderCodes = new Set();
-
-    function orderGroupKey(o) {
-      if (o.status === 'REJECTED') return 'REJECTED';
-      if (o.status === 'COMPLETED' || o.dispatchStatus === 'DONE') return 'COMPLETED';
-      if (o.dispatchStatus === 'PROCESSING') return 'PROCESSING';
-      if (o.status === 'VERIFYING') return 'VERIFYING';
-      return 'PENDING';
-    }
-
-    function toggleAllOrderGroups(expand) {
-      if (expand) {
-        ORDER_GROUPS.forEach(g => openGroupKeys.add(g.key));
-      } else {
-        openGroupKeys.clear();
-        openOrderCodes.clear();
-      }
-      renderOrders();
-    }
-
-    function updateStatusChipCounts(orders) {
-      const counts = { '': orders.length, PROCESSING: 0, VERIFYING: 0, PENDING: 0, COMPLETED: 0, REJECTED: 0 };
-      for (const o of orders) {
-        const k = orderGroupKey(o);
-        if (counts[k] !== undefined) counts[k] += 1;
-      }
-      const labels = {
-        '': 'Todas',
-        PROCESSING: 'En proceso',
-        VERIFYING: 'En verificación',
-        PENDING: 'Pendientes',
-        COMPLETED: 'Completadas',
-        REJECTED: 'Rechazadas'
-      };
-      document.querySelectorAll('#status-chips .chip').forEach(btn => {
-        const k = btn.dataset.status || '';
-        btn.textContent = `${labels[k] || k} (${counts[k] ?? 0})`;
-      });
-    }
-
     async function loadOrders() {
       try {
-        // Always load latest batch so grouping & chip counts stay accurate across all statuses
-        const res = await api('/api/admin/orders');
+        const qs = activeStatus ? `?status=${encodeURIComponent(activeStatus)}` : '';
+        const res = await api(`/api/admin/orders${qs}`);
         const data = await res.json();
         if (res.ok && data.ok) {
           allOrders = data.orders || [];
@@ -1194,59 +982,64 @@
       } catch {}
     }
 
-    function renderOrderItemHtml(o) {
-      const dsp = o.dispatchStatus || 'READY';
-      const dspEs = dsp === 'DONE' ? 'Despachada' : (dsp === 'PROCESSING' ? 'En proceso proveedor' : (dsp === 'FAILED' ? 'Con incidencia' : 'Lista'));
-      const fieldRows = Object.entries(o.fields || {}).map(([k, v]) => {
-        const txt = typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
-        return `<div class="copy-row">
-          <span class="copy-row-text"><span style="color:var(--muted)">${esc(k)}:</span> <strong>${esc(txt)}</strong></span>
-          ${typeof v === 'boolean' ? '' : `<button type="button" class="copy-btn" data-copy-val="${esc(txt)}">Copiar</button>`}
-        </div>`;
-      }).join('');
+    function renderOrders() {
+      const q = document.getElementById('order-search').value.trim().toLowerCase();
+      const filtered = allOrders.filter(o => {
+        if (!q) return true;
+        return [o.code, o.product, o.variant, o.reference, o.tg_username, o.tg_user_id, JSON.stringify(o.fields || {})]
+          .join(' ')
+          .toLowerCase()
+          .includes(q);
+      });
+      document.getElementById('orders-count').textContent = `${filtered.length} orden${filtered.length === 1 ? '' : 'es'}`;
 
-      const amountCopy = o.copyAmount || String(o.payment_method === 'USDT' ? fmtUsd(o.total_usd) : Number(o.total_bs || 0).toFixed(2));
-      const fullSummary = [
-        `TeraVen · ${o.code}`,
-        `Servicio: ${o.product} (${o.variant})`,
-        `Monto: ${o.totalDisplay} (${amountCopy})`,
-        `Método: ${methodEs(o.payment_method, o.crypto_network)}`,
-        o.reference ? `Referencia: ${o.reference}` : '',
-        ...Object.entries(o.fields || {}).map(([k, v]) => `${k}: ${typeof v === 'boolean' ? (v ? 'Sí' : 'No') : v}`)
-      ].filter(Boolean).join('\n');
+      const listEl = document.getElementById('order-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">No hay órdenes para este filtro.</div>`;
+        return;
+      }
 
-      const tgLine = o.tg_username
-        ? `@${esc(o.tg_username)} (ID ${esc(o.tg_user_id || '')})`
-        : (o.tg_user_id ? `TG ID ${esc(o.tg_user_id)}` : 'Web');
-      const shortWho = o.tg_username ? `@${o.tg_username}` : (o.tg_user_id ? `ID ${o.tg_user_id}` : 'Web');
-      const shortSub = [o.variant, o.reference ? `Ref ${o.reference}` : 'Sin ref', shortWho, fmtDate(o.createdAt)].join(' · ');
-      const isOpen = openOrderCodes.has(o.code);
-      const badgeClass = o.dispatchStatus === 'PROCESSING' && o.status !== 'COMPLETED' && o.status !== 'REJECTED'
-        ? 'dispatch-tag-PROCESSING'
-        : `tag-${o.status}`;
-      const badgeText = o.dispatchStatus === 'PROCESSING' && o.status !== 'COMPLETED' && o.status !== 'REJECTED'
-        ? 'En proceso'
-        : statusEs(o.status);
+      listEl.innerHTML = filtered.map(o => {
+        const dsp = o.dispatchStatus || 'READY';
+        const dspEs = dsp === 'DONE' ? 'Despachada' : (dsp === 'PROCESSING' ? 'En proceso Recarven' : (dsp === 'FAILED' ? 'Con incidencia' : 'Lista para despachar'));
+        const fieldRows = Object.entries(o.fields || {}).map(([k, v]) => {
+          const txt = typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
+          return `<div class="copy-row">
+            <span class="copy-row-text"><span style="color:var(--muted)">${esc(k)}:</span> <strong>${esc(txt)}</strong></span>
+            ${typeof v === 'boolean' ? '' : `<button type="button" class="copy-btn" data-copy-val="${esc(txt)}">Copiar</button>`}
+          </div>`;
+        }).join('');
 
-      return `
-        <details class="ord-item" data-code="${esc(o.code)}" ${isOpen ? 'open' : ''}>
-          <summary>
-            <div class="ord-sum-main">
-              <div class="ord-sum-top">
-                <span class="order-code">${esc(o.code)}</span>
-                <span class="ord-prod">${esc(o.product)}</span>
+        const amountCopy = o.copyAmount || String(o.payment_method === 'USDT' ? fmtUsd(o.total_usd) : Number(o.total_bs || 0).toFixed(2));
+        const fullSummary = [
+          `TeraVen · ${o.code}`,
+          `Servicio: ${o.product} (${o.variant})`,
+          `Monto: ${o.totalDisplay} (${amountCopy})`,
+          `Método: ${methodEs(o.payment_method, o.crypto_network)}`,
+          o.reference ? `Referencia: ${o.reference}` : '',
+          ...Object.entries(o.fields || {}).map(([k, v]) => `${k}: ${typeof v === 'boolean' ? (v ? 'Sí' : 'No') : v}`)
+        ].filter(Boolean).join('\n');
+
+        const tgLine = o.tg_username
+          ? `@${esc(o.tg_username)} (ID ${esc(o.tg_user_id || '')})`
+          : (o.tg_user_id ? `TG ID ${esc(o.tg_user_id)}` : 'Navegador web');
+
+        return `
+          <div class="order-card" data-code="${esc(o.code)}">
+            <div class="order-top">
+              <div>
+                <div class="order-code">${esc(o.code)} · ${esc(o.product)}</div>
+                <div class="order-meta">${esc(o.variant)} · ${esc(methodEs(o.payment_method, o.crypto_network))} · ${esc(fmtDate(o.createdAt))}</div>
               </div>
-              <div class="ord-sum-sub">${esc(shortSub)}</div>
+              <div style="text-align:right">
+                <div class="tabular" style="font-family:Outfit,sans-serif;font-weight:800;color:var(--gold)">${esc(o.totalDisplay)}</div>
+                <span class="tag tag-${esc(o.status)}">${esc(statusEs(o.status))}</span>
+              </div>
             </div>
-            <div class="ord-sum-right">
-              <span class="ord-amt tabular">${esc(o.totalDisplay)}</span>
-              <span class="tag ${esc(badgeClass)}">${esc(badgeText)}</span>
-              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </div>
-          </summary>
-          <div class="ord-detail">
+
             <div class="order-meta">
-              Cliente: <strong>${tgLine}</strong> · ${esc(methodEs(o.payment_method, o.crypto_network))}
+              Cliente: <strong>${tgLine}</strong>
+              ${o.reference ? ` · Ref: <strong class="tabular">${esc(o.reference)}</strong>` : ' · Sin referencia'}
               ${o.hasProof ? ' · <strong>Comprobante adjunto</strong>' : ''}
             </div>
 
@@ -1263,81 +1056,22 @@
             </div>
 
             <div class="dispatch-row">
-              <span>Despacho: <span class="tag dispatch-tag-${esc(dsp)}">${esc(dspEs)}</span>${o.dispatchedAt ? ` · ${esc(fmtDate(o.dispatchedAt))}` : ''}${o.providerOrderCode ? ` · <span class="tag tag-ok">JD ${esc(o.providerOrderCode)} (${esc(o.providerStatus || 'en_proceso')})</span>` : ''}</span>
-              <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <span>Despacho Recarven: <span class="tag dispatch-tag-${esc(dsp)}">${esc(dspEs)}</span>${o.dispatchedAt ? ` · ${esc(fmtDate(o.dispatchedAt))}` : ''}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
                 <button type="button" class="copy-btn" data-copy-val="${esc(fullSummary)}">Copiar todo</button>
-                <a class="copy-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://juegodigital.store/mayoristas/venezuela" target="_blank" rel="noopener noreferrer">JuegoDigital</a>
+                <a class="copy-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.recarvenca.com/" target="_blank" rel="noopener noreferrer">Abrir Recarven</a>
               </div>
             </div>
 
-            <textarea placeholder="PIN, credenciales, comprobante o nota para el cliente (opcional)" data-note-for="${esc(o.code)}">${esc(o.providerDelivered || o.dispatchNote || o.adminNote || '')}</textarea>
+            <textarea placeholder="PIN, comprobante de entrega de Recarven o nota para el cliente (opcional)" data-note-for="${esc(o.code)}">${esc(o.dispatchNote || o.adminNote || '')}</textarea>
 
             <div class="order-actions">
               ${o.hasProof ? `<button class="btn btn-sm" type="button" onclick="openProof('${esc(o.code)}')">Ver comprobante</button>` : ''}
-              ${!o.providerOrderCode && o.status !== 'REJECTED' ? `<button class="btn btn-sm" type="button" onclick="sendOrderToJd('${esc(o.code)}')">Enviar a JD</button>` : ''}
-              ${o.providerOrderCode ? `<button class="btn btn-sm" type="button" onclick="syncOrderFromJd('${esc(o.code)}')">Sincronizar JD</button>` : ''}
-              ${dsp !== 'DONE' && o.status !== 'REJECTED' ? `<button class="btn btn-sm btn-amber" type="button" onclick="dispatchOrder('${esc(o.code)}', 'PROCESSING')">En proceso</button>` : ''}
-              <button class="btn btn-sm btn-green" type="button" onclick="dispatchOrder('${esc(o.code)}', 'DONE')" ${dsp === 'DONE' || o.status === 'REJECTED' ? 'disabled' : ''}>${dsp === 'DONE' ? 'Despachada' : 'Despachada y avisar'}</button>
-              ${o.status !== 'REJECTED' ? `<button class="btn btn-sm btn-red" type="button" onclick="setOrderStatus('${esc(o.code)}', 'REJECTED')">Rechazar</button>` : ''}
+              ${dsp !== 'DONE' ? `<button class="btn btn-sm btn-amber" type="button" onclick="dispatchOrder('${esc(o.code)}', 'PROCESSING')">En proceso</button>` : ''}
+              <button class="btn btn-sm btn-green" type="button" onclick="dispatchOrder('${esc(o.code)}', 'DONE')" ${dsp === 'DONE' ? 'disabled' : ''}>${dsp === 'DONE' ? 'Despachada' : 'Despachada y avisar'}</button>
+              <button class="btn btn-sm btn-red" type="button" onclick="setOrderStatus('${esc(o.code)}', 'REJECTED')">Rechazar</button>
             </div>
           </div>
-        </details>
-      `;
-    }
-
-    function renderOrders() {
-      const q = document.getElementById('order-search').value.trim().toLowerCase();
-      updateStatusChipCounts(allOrders);
-
-      const filtered = allOrders.filter(o => {
-        if (activeStatus && orderGroupKey(o) !== activeStatus) return false;
-        if (!q) return true;
-        return [o.code, o.product, o.variant, o.reference, o.tg_username, o.tg_user_id, JSON.stringify(o.fields || {})]
-          .join(' ')
-          .toLowerCase()
-          .includes(q);
-      });
-      document.getElementById('orders-count').textContent = `${filtered.length} orden${filtered.length === 1 ? '' : 'es'}`;
-
-      const listEl = document.getElementById('order-list');
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">No hay órdenes registradas${q || activeStatus ? ' para este filtro' : ''}.</div>`;
-        return;
-      }
-
-      const grouped = new Map();
-      for (const g of ORDER_GROUPS) grouped.set(g.key, []);
-      for (const o of filtered) {
-        const k = orderGroupKey(o);
-        if (!grouped.has(k)) grouped.set(k, []);
-        grouped.get(k).push(o);
-      }
-
-      const groupsToRender = ORDER_GROUPS.filter(g => {
-        const rows = grouped.get(g.key) || [];
-        return activeStatus ? g.key === activeStatus : rows.length > 0;
-      });
-
-      listEl.innerHTML = groupsToRender.map(g => {
-        const rows = grouped.get(g.key) || [];
-        const totalUsd = rows.reduce((sum, r) => sum + Number(r.total_usd || 0), 0);
-        const shouldOpen = Boolean(activeStatus || q || openGroupKeys.has(g.key));
-        return `
-          <details class="ord-group grp-${esc(g.key)}" data-group="${esc(g.key)}" ${shouldOpen ? 'open' : ''}>
-            <summary>
-              <span class="grp-title">
-                <span class="grp-dot"></span>
-                <span>${esc(g.label)}</span>
-              </span>
-              <span class="acc-right">
-                <span class="grp-meta tabular">${rows.length} · $${fmtUsd(totalUsd)}</span>
-                <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-              </span>
-            </summary>
-            <div class="grp-body">
-              ${rows.length ? rows.map(renderOrderItemHtml).join('') : '<div class="grp-empty">Sin órdenes en esta sección.</div>'}
-            </div>
-          </details>
         `;
       }).join('');
     }
@@ -1358,9 +1092,7 @@
         const label = dispatch_status === 'DONE' ? 'Despachada' : 'En proceso';
         toast(data.customerNotified ? `${code}: ${label} (cliente notificado)` : `${code}: ${label}`);
         await loadAll();
-      } catch (err) {
-        if (err?.message !== 'UNAUTHORIZED') toast('Error de red al actualizar despacho.');
-      }
+      } catch {}
     }
 
     async function setOrderStatus(code, status) {
@@ -1579,23 +1311,10 @@
       document.querySelectorAll('#status-chips .chip').forEach(c => c.classList.remove('active'));
       btn.classList.add('active');
       activeStatus = btn.dataset.status || '';
-      renderOrders();
+      loadOrders();
     });
 
     document.getElementById('order-search').addEventListener('input', renderOrders);
-
-    // Remember which groups/orders are expanded across refreshes
-    document.getElementById('order-list').addEventListener('toggle', (e) => {
-      const el = e.target;
-      if (!(el instanceof HTMLDetailsElement)) return;
-      if (el.dataset.group) {
-        if (el.open) openGroupKeys.add(el.dataset.group);
-        else openGroupKeys.delete(el.dataset.group);
-      } else if (el.dataset.code) {
-        if (el.open) openOrderCodes.add(el.dataset.code);
-        else openOrderCodes.delete(el.dataset.code);
-      }
-    }, true);
 
     document.getElementById('order-list').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-copy-val]');
@@ -1627,134 +1346,9 @@
       }
     });
 
-    async function loadProviderStatus() {
-      const badge = document.getElementById('jd-mode-badge');
-      const statusEl = document.getElementById('jd-status-text');
-      if (!badge || !statusEl) return;
-      try {
-        const res = await api('/api/admin/provider/status');
-        const data = await res.json();
-        const p = data.provider || {};
-        badge.textContent = p.mode === 'production' ? 'PRODUCCIÓN' : 'PRUEBA (SANDBOX)';
-        badge.className = 'tag ' + (p.mode === 'production' ? 'tag-ok' : 'dispatch-tag-PROCESSING');
-        if (data.profile) {
-          const pr = data.profile;
-          statusEl.textContent = `${pr.nombre || 'Cuenta'} · Plan: ${pr.plan || '—'} · Saldo: ${pr.saldo_billetera ?? '—'} · ${pr.peticiones_por_minuto ?? '—'} req/min`;
-        } else {
-          statusEl.textContent = data.error || 'Sin respuesta de JuegoDigital.';
-        }
-      } catch (err) {
-        if (err?.message !== 'UNAUTHORIZED') {
-          statusEl.textContent = 'No se pudo consultar JuegoDigital.';
-          toast('Error de red consultando JuegoDigital.');
-        }
-      }
-    }
-
-    async function loadJdStreamingCatalog() {
-      const out = document.getElementById('jd-output');
-      if (!out) return;
-      out.style.display = 'block';
-      out.textContent = 'Consultando catálogo de streaming…';
-      try {
-        const res = await api('/api/admin/provider/streaming-catalog');
-        const data = await res.json();
-        if (!data.ok) {
-          out.textContent = data.error || 'Error cargando catálogo.';
-          return;
-        }
-        const plats = data.catalog?.plataformas || [];
-        if (!plats.length) {
-          out.textContent = 'No se devolvieron plataformas en este modo.';
-          return;
-        }
-        const mon = esc(data.catalog?.moneda || '');
-        out.innerHTML = plats.map(pl => {
-          const durs = (pl.duraciones || []).map(d =>
-            `<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 6px;border:1px solid var(--border);border-radius:6px">ID <b>${esc(d.producto_id)}</b> · ${esc(d.meses)}m · ${esc(d.precio_revendedor)} ${mon} (${esc(d.entrega)})</span>`
-          ).join('');
-          return `<div style="margin-bottom:8px"><strong>${esc(pl.plataforma)}</strong> (${esc(pl.tipo)})<div>${durs}</div></div>`;
-        }).join('');
-      } catch (err) {
-        if (err?.message !== 'UNAUTHORIZED') {
-          out.textContent = 'Error de red consultando catálogo.';
-          toast('Error de red al consultar catálogo de JuegoDigital.');
-        }
-      }
-    }
-
-    async function loadJdAccounts() {
-      const out = document.getElementById('jd-output');
-      if (!out) return;
-      out.style.display = 'block';
-      out.textContent = 'Consultando cuentas de streaming…';
-      try {
-        const res = await api('/api/admin/provider/accounts');
-        const data = await res.json();
-        if (!data.ok) {
-          out.textContent = data.error || 'Error cargando cuentas.';
-          return;
-        }
-        const accs = data.accounts || [];
-        if (!accs.length) {
-          out.textContent = 'Sin cuentas activas registradas en JuegoDigital.';
-          return;
-        }
-        out.innerHTML = accs.map(a =>
-          `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--border)"><strong>${esc(a.plataforma)}</strong> · Perfil ${esc(a.perfil || '—')} · ${esc(a.correo || '')} · Vence: ${esc(a.vence || '—')} (${esc(a.estado || '')})</div>`
-        ).join('');
-      } catch (err) {
-        if (err?.message !== 'UNAUTHORIZED') {
-          out.textContent = 'Error de red consultando cuentas.';
-          toast('Error de red al consultar cuentas de JuegoDigital.');
-        }
-      }
-    }
-
-    async function sendOrderToJd(code) {
-      const rawId = window.prompt(`ID de producto en JuegoDigital para ${code}\n(En modo PRUEBA usa 8412 para simular éxito):`, '8412');
-      if (rawId === null) return;
-      const producto_id = Number(rawId.trim());
-      if (!Number.isInteger(producto_id) || producto_id <= 0) {
-        toast('producto_id inválido.');
-        return;
-      }
-      try {
-        const res = await api(`/api/admin/orders/${encodeURIComponent(code)}/provider-send`, {
-          method: 'POST',
-          body: JSON.stringify({ producto_id, cantidad: 1 })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          toast(data.error || 'No se pudo enviar a JuegoDigital.');
-          return;
-        }
-        toast(`Enviada a JuegoDigital: ${data.providerOrder?.pedido || ''} (${data.mode})`);
-        await loadAll();
-      } catch (err) {
-        if (err?.message !== 'UNAUTHORIZED') toast('Error de red al enviar orden a JuegoDigital.');
-      }
-    }
-
-    async function syncOrderFromJd(code) {
-      try {
-        const res = await api(`/api/admin/orders/${encodeURIComponent(code)}/provider-sync`, { method: 'POST' });
-        const data = await res.json();
-        if (!data.ok) {
-          toast(data.error || 'No se pudo sincronizar con JuegoDigital.');
-          return;
-        }
-        toast(data.deliveredText ? `Entrega recibida y guardada (${code}).` : `Estado JD: ${data.providerOrder?.estado || 'en_proceso'}`);
-        await loadAll();
-      } catch (err) {
-        if (err?.message !== 'UNAUTHORIZED') toast('Error de red al sincronizar orden.');
-      }
-    }
-
     if (adminKey) {
       showApp();
       loadAll();
-      loadProviderStatus();
     }
   </script>
 </body>

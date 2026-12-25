@@ -1,13 +1,9 @@
-import './env-loader.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { fileURLToPath } from 'node:url';
 import {
   getOrderByCode,
   listAdminOrders,
@@ -23,14 +19,33 @@ import {
 import { getRateSnapshot, refreshAutoRate } from './fx.js';
 
 const execFileAsync = promisify(execFile);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Lightweight .env loader (zero external dependencies)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  try {
+    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq <= 0) continue;
+      const k = t.slice(0, eq).trim();
+      let v = t.slice(eq + 1).trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+        v = v.slice(1, -1);
+      }
+      if (!(k in process.env)) process.env[k] = v;
+    }
+  } catch {}
+}
 
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '');
 const HAS_HTTPS_APP_URL = /^https:\/\/[a-z0-9.-]+/i.test(PUBLIC_BASE_URL);
-const PROVIDER_NAME = String(process.env.PROVIDER_NAME || 'Proveedor').trim() || 'Proveedor';
-const RAW_PROVIDER_URL = String(process.env.PROVIDER_URL || '').trim();
-const PROVIDER_URL = /^https:\/\/[a-z0-9.-]+/i.test(RAW_PROVIDER_URL) ? RAW_PROVIDER_URL : '';
+const RECARVEN_URL = 'https://www.recarvenca.com/';
 
 if (!BOT_TOKEN || !ADMIN_CHAT_ID) {
   console.error('Faltan BOT_TOKEN o ADMIN_CHAT_ID en .env. Configúralos antes de iniciar el bot.');
@@ -53,7 +68,7 @@ function safeEqual(a, b) {
 
 function loadCatalogSafe() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(__dirname, 'catalogo_teraven-v4.json'), 'utf8'));
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'catalogo_recarven-v4.json'), 'utf8'));
   } catch {
     return {};
   }
@@ -158,12 +173,8 @@ async function handleCallbackQuery(cb) {
   }
 
   if (action === 'PROCESSING') {
-    if (existing.dispatch_status === 'DONE' || existing.status === 'COMPLETED') {
+    if (existing.dispatch_status === 'DONE') {
       await answerTelegramCallbackQuery(cb.id, `${code} ya fue despachada.`);
-      return;
-    }
-    if (existing.status === 'REJECTED') {
-      await answerTelegramCallbackQuery(cb.id, `${code} fue rechazada.`);
       return;
     }
     const updated = updateOrderDispatch(code, 'PROCESSING', existing.dispatch_note);
@@ -171,14 +182,10 @@ async function handleCallbackQuery(cb) {
       { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
       updated.admin_note || ''
     );
-    await answerTelegramCallbackQuery(cb.id, `${code} en proceso.`);
+    await answerTelegramCallbackQuery(cb.id, `${code} en proceso Recarven.`);
   } else if (action === 'DONE') {
-    if (existing.dispatch_status === 'DONE' || existing.status === 'COMPLETED') {
+    if (existing.dispatch_status === 'DONE') {
       await answerTelegramCallbackQuery(cb.id, `${code} ya estaba completada.`);
-      return;
-    }
-    if (existing.status === 'REJECTED') {
-      await answerTelegramCallbackQuery(cb.id, `${code} está rechazada y no puede completarse.`);
       return;
     }
     const updated = updateOrderDispatch(code, 'DONE', existing.dispatch_note || existing.admin_note);
@@ -188,10 +195,6 @@ async function handleCallbackQuery(cb) {
     );
     await answerTelegramCallbackQuery(cb.id, notice.sent ? `${code} completada y cliente avisado.` : `${code} completada.`);
   } else if (action === 'REJECT') {
-    if (existing.dispatch_status === 'DONE' || existing.status === 'COMPLETED') {
-      await answerTelegramCallbackQuery(cb.id, `${code} ya fue completada y no puede rechazarse.`);
-      return;
-    }
     const updated = updateOrderStatus(code, 'REJECTED', existing.admin_note);
     const notice = await sendCustomerStatusNotification(
       { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
@@ -351,17 +354,16 @@ async function handleIncomingMessage(msg) {
         if (typeof v === 'boolean') continue;
         lines.push(`• ${escapeHtml(k)}: <code>${escapeHtml(v)}</code>`);
       }
-      const keyboardRows = [
-        [
-          { text: 'En proceso', callback_data: `dsp:PROCESSING:${row.code}` },
-          { text: 'Completar', callback_data: `dsp:DONE:${row.code}` },
-          { text: 'Rechazar', callback_data: `dsp:REJECT:${row.code}` }
+      await sendAdmin(lines.join('\n'), {
+        inline_keyboard: [
+          [
+            { text: 'En proceso', callback_data: `dsp:PROCESSING:${row.code}` },
+            { text: 'Completar', callback_data: `dsp:DONE:${row.code}` },
+            { text: 'Rechazar', callback_data: `dsp:REJECT:${row.code}` }
+          ],
+          [{ text: 'Abrir Recarven', url: RECARVEN_URL }]
         ]
-      ];
-      if (PROVIDER_URL) {
-        keyboardRows.push([{ text: `Abrir ${PROVIDER_NAME}`, url: PROVIDER_URL }]);
-      }
-      await sendAdmin(lines.join('\n'), { inline_keyboard: keyboardRows });
+      });
     }
     return;
   }
@@ -419,10 +421,6 @@ async function handleIncomingMessage(msg) {
       await sendAdmin(`Orden <code>${escapeHtml(code)}</code> no encontrada.`);
       return;
     }
-    if (existing.status === 'REJECTED') {
-      await sendAdmin(`La orden <code>${escapeHtml(code)}</code> está rechazada; no se cambió su estado.`);
-      return;
-    }
     const updated = updateOrderDispatch(code, existing.dispatch_status === 'DONE' ? 'DONE' : 'PROCESSING', note);
     const notice = await sendCustomerStatusNotification(
       { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
@@ -444,8 +442,8 @@ async function handleIncomingMessage(msg) {
 
 async function main() {
   console.log('TeraVen Telegram long-polling bot iniciado (sin webhook ni suscripciones).');
-  await syncChatMenuButton().catch(err => console.warn('[bot] setChatMenuButton:', err?.message || err));
-  await syncBotCommands().catch(err => console.warn('[bot] setMyCommands:', err?.message || err));
+  await syncChatMenuButton().catch(() => {});
+  await syncBotCommands().catch(() => {});
   let offset = 0;
 
   while (true) {
@@ -456,32 +454,18 @@ async function main() {
         allowed_updates: ['message', 'callback_query']
       });
       if (!data.ok || !Array.isArray(data.result)) {
-        const code = data?.error_code || 'UNKNOWN';
-        const desc = data?.description || 'respuesta inválida';
-        if (code === 409) {
-          console.error('[bot] Conflicto 409: hay un webhook o segunda instancia activa. Reintentando en 10s...');
-          await new Promise(r => setTimeout(r, 10000));
-        } else {
-          console.warn(`[bot] getUpdates falló (${code}): ${desc}`);
-          const waitSec = Number(data?.parameters?.retry_after) || 3;
-          await new Promise(r => setTimeout(r, Math.min(waitSec, 30) * 1000));
-        }
+        await new Promise(r => setTimeout(r, 3000));
         continue;
       }
       for (const upd of data.result) {
-        try {
-          if (upd.callback_query) {
-            await handleCallbackQuery(upd.callback_query);
-          } else if (upd.message) {
-            await handleIncomingMessage(upd.message);
-          }
-        } catch (err) {
-          console.error('[bot] Error procesando update:', err?.message || err);
-        }
         offset = Math.max(offset, Number(upd.update_id) + 1);
+        if (upd.callback_query) {
+          await handleCallbackQuery(upd.callback_query).catch(() => {});
+        } else if (upd.message) {
+          await handleIncomingMessage(upd.message).catch(() => {});
+        }
       }
-    } catch (err) {
-      console.warn('[bot] Error en ciclo de polling:', err?.message || err);
+    } catch {
       await new Promise(r => setTimeout(r, 4000));
     }
   }

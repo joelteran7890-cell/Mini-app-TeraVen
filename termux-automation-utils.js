@@ -7,16 +7,7 @@ const execFileAsync = promisify(execFile);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function getProviderName() {
-  return String(process.env.PROVIDER_NAME || 'Proveedor').trim() || 'Proveedor';
-}
-
-export function getProviderUrl() {
-  const raw = String(process.env.PROVIDER_URL || '').trim();
-  return /^https:\/\/[a-z0-9.-]+/i.test(raw) ? raw : '';
-}
-
-export const PROVIDER_RECEIPT_REGEX = /(juegodigital|juego\s*digital|recarga\s*exitosa|comprobante\s+de\s+operaci[oó]n|transacci[oó]n\s*(?:exitosa|aprobada|completada)|nro\.?\s*op(?:eraci[oó]n)?|c[oó]digo\s*pin|voucher)/i;
+export const RECARVEN_URL = 'https://www.recarvenca.com/';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -33,7 +24,6 @@ const DISPATCH_FIELD_PRIORITY = [
   'player_id',
   'usuario',
   'binance_id',
-  'correo_entrega',
   'correo',
   'email',
   'cuenta',
@@ -106,18 +96,16 @@ export async function showTermuxToast(message) {
   }
 }
 
-export async function openProviderTarget(appPackage = '') {
-  const pkg = String(appPackage || process.env.PROVIDER_APP_PACKAGE || '').trim();
+export async function openRecarvenTarget(appPackage = '') {
+  const pkg = String(appPackage || process.env.RECARVEN_APP_PACKAGE || '').trim();
   if (pkg && /^[a-zA-Z0-9._]+$/.test(pkg)) {
     try {
       await execFileAsync('monkey', ['-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1'], { timeout: 5000 });
       return true;
     } catch {}
   }
-  const url = getProviderUrl();
-  if (!url) return false;
   try {
-    await execFileAsync('termux-open-url', [url], { timeout: 5000 });
+    await execFileAsync('termux-open-url', [RECARVEN_URL], { timeout: 5000 });
     return true;
   } catch {
     return false;
@@ -129,13 +117,11 @@ export async function showDispatchNotification(order, dispatchTarget) {
   const helperPath = path.join(__dirname, 'termux-dispatch-helper.js');
   const nodeBin = process.execPath || 'node';
   const copyVal = dispatchTarget?.primaryValue || '';
-  const providerName = getProviderName();
   const title = `Pago OK · ${order.code} (${order.product})`;
   const body = copyVal
-    ? `Copiado: ${copyVal} · ${order.variant}\nPega en ${providerName} y luego toca "Completar".`
-    : `${order.variant} · Abre ${providerName} para despachar.`;
+    ? `Copiado: ${copyVal} · ${order.variant}\nPega en Recarven y luego toca "Completar".`
+    : `${order.variant} · Abre Recarven para despachar.`;
 
-  const q = s => `'${String(s).replace(/'/g, `'\\''`)}'`;
   const notifId = `teraven_dsp_${order.code}`;
   const args = [
     '--id', notifId,
@@ -143,11 +129,11 @@ export async function showDispatchNotification(order, dispatchTarget) {
     '--content', body,
     '--priority', 'high',
     '--button1', 'Copiar dato',
-    '--button1-action', `${q(nodeBin)} ${q(helperPath)} copy ${order.code}`,
-    '--button2', 'Abrir proveedor',
-    '--button2-action', `${q(nodeBin)} ${q(helperPath)} open ${order.code}`,
+    '--button1-action', `${nodeBin} ${helperPath} copy ${order.code}`,
+    '--button2', 'Abrir Recarven',
+    '--button2-action', `${nodeBin} ${helperPath} open ${order.code}`,
     '--button3', 'Completar',
-    '--button3-action', `${q(nodeBin)} ${q(helperPath)} complete ${order.code}`
+    '--button3-action', `${nodeBin} ${helperPath} complete ${order.code}`
   ];
 
   try {
@@ -167,21 +153,20 @@ export async function removeDispatchNotification(code) {
 
 /**
  * Extracts only the customer-safe confirmation details (Tx/Ref, PIN/Serial, summary)
- * from a provider notification or copied receipt without exposing admin wallet balances.
+ * from a Recarven notification or copied receipt without exposing admin wallet balances.
  */
-export function extractProviderReceipt(rawText, order = null) {
-  const providerName = getProviderName();
+export function extractRecarvenReceipt(rawText, order = null) {
   const cleaned = String(rawText || '')
     .replace(/\r\n/g, '\n')
     .replace(/\u0000/g, '')
     .trim();
-  if (!cleaned) return `Pedido despachado en ${providerName}.`;
+  if (!cleaned) return 'Pedido despachado en Recarven.';
 
-  const txMatch = cleaned.match(/(?:transacci[oó]n|referencia|ref\.?|nro\.?\s*op(?:eraci[oó]n)?|comprobante|autorizaci[oó]n|ticket|pedido|id)[:\s#-]*([A-Za-z0-9-]{4,28})/i);
+  const txMatch = cleaned.match(/(?:transacci[oó]n|referencia|ref\.?|nro\.?\s*op(?:eraci[oó]n)?|comprobante|autorizaci[oó]n|ticket|id)[:\s#-]*([A-Za-z0-9-]{4,28})/i);
   const pinMatch = cleaned.match(/(?:pin|c[oó]digo|serial|clave|voucher|tarjeta|token)[:\s#-]*([A-Za-z0-9-]{4,40})/i);
 
   const parts = [];
-  if (txMatch?.[1]) parts.push(`${providerName} Ref/Tx: ${txMatch[1].trim()}`);
+  if (txMatch?.[1]) parts.push(`Recarven Ref/Tx: ${txMatch[1].trim()}`);
   if (pinMatch?.[1] && pinMatch[1].trim() !== txMatch?.[1]?.trim()) {
     parts.push(`PIN/Código: ${pinMatch[1].trim()}`);
   }
@@ -195,12 +180,13 @@ export function extractProviderReceipt(rawText, order = null) {
     return parts.join(' · ').slice(0, 290);
   }
 
+  // Fallback: keep short non-sensitive lines only (filter out account balance lines)
   const safeLines = cleaned
     .split(/\n+/)
     .map(l => l.trim())
     .filter(l => l && !/(saldo\s*(?:actual|disponible|restante)|mi\s*balance|ganancia)/i.test(l));
   const compact = safeLines.join(' · ').replace(/\s+/g, ' ').trim();
-  return (compact || `Servicio procesado en ${providerName}.`).slice(0, 290);
+  return (compact || 'Recarga/servicio procesado en Recarven.').slice(0, 290);
 }
 
 export async function sendAdminTelegramNotice(text, replyToMsgId = null) {

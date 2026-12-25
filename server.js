@@ -1,4 +1,3 @@
-import './env-loader.js';
 import express from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -7,9 +6,6 @@ import { fileURLToPath } from 'node:url';
 import {
   createOrderRecord,
   getOrderByCode,
-  getOrderByProviderOrderCode,
-  findOrderByActiveReference,
-  findRecentDuplicatePendingOrder,
   listOrdersByTelegramUser,
   updateOrderReference,
   updateOrderProof,
@@ -17,8 +13,6 @@ import {
   setOrderAdminMsgId,
   updateOrderStatus,
   updateOrderDispatch,
-  updateOrderProvider,
-  getAdminSummaryMetrics,
   listAdminOrders,
   getSetting,
   getPausedProductsMap,
@@ -34,7 +28,6 @@ import {
 import {
   verifyTelegramInitData,
   sendOrderTelegramNotification,
-  editOrderTelegramNotification,
   sendProofTelegramNotification,
   sendCustomerStatusNotification,
   answerTelegramCallbackQuery,
@@ -48,37 +41,36 @@ import {
   startFxScheduler,
   getRateHistory
 } from './fx.js';
-import {
-  JD_PROVIDER_NAME,
-  getJuegoDigitalConfig,
-  getPublicProviderInfo,
-  jdGetProfile,
-  jdGetStreamingCatalog,
-  jdGetStreamingAccounts,
-  jdGetStreamingAccountCode,
-  jdCreateOrder,
-  jdGetOrder,
-  verifyJuegoDigitalSignature,
-  extractDeliveredText
-} from './juegodigital.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// Lightweight .env loader (no external dotenv dependency needed on Termux)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  try {
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq <= 0) continue;
+      const key = trimmed.slice(0, eq).trim();
+      let val = trimmed.slice(eq + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (!(key in process.env)) process.env[key] = val;
+    }
+  } catch {}
+}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 app.disable('x-powered-by');
-const trustProxyRaw = process.env.TRUST_PROXY;
-if (trustProxyRaw === undefined || trustProxyRaw === '') {
-  app.set('trust proxy', 1);
-} else if (trustProxyRaw === '0' || trustProxyRaw === 'false') {
-  app.set('trust proxy', false);
-} else {
-  const hops = Number(trustProxyRaw);
-  app.set('trust proxy', Number.isInteger(hops) && hops >= 0 ? hops : 1);
-}
+app.set('trust proxy', 1);
 
 const ALLOWED_METHODS = new Set(['PAGO_MOVIL', 'TRANSFERENCIA', 'USDT']);
 const ALLOWED_STATUSES = new Set(['PENDING', 'VERIFYING', 'COMPLETED', 'REJECTED']);
@@ -103,7 +95,7 @@ const MAX_PROOF_DIM = 6000;
 const FORBIDDEN_PAYLOAD_RE = /<script\b|<svg\b|<\?php\b|<!doctype\s+html|<html\b|javascript:|onerror\s*=|onload\s*=/i;
 
 // In-memory catalog cache with automatic mtime reload
-const catalogPath = path.join(__dirname, 'catalogo_teraven-v4.json');
+const catalogPath = path.join(__dirname, 'catalogo_recarven-v4.json');
 let catalogCache = null;
 let catalogMtime = 0;
 
@@ -626,16 +618,6 @@ function validateOrderFields(productName, requiredFields, rawFields) {
       if (!validUid) {
         return { ok: false, field: fieldName, error: 'ID / UID inválido (4 a 32 caracteres alfanuméricos sin espacios ni símbolos).' };
       }
-    } else if (fieldName === 'correo_entrega') {
-      const isEmail = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{2,63}\.[A-Za-z]{2,15}$/.test(val) && !val.includes('..');
-      if (!isEmail) {
-        return { ok: false, field: fieldName, error: 'Correo electrónico de entrega inválido (ejemplo: usuario@correo.com).' };
-      }
-    } else if (fieldName === 'modelo_dispositivo') {
-      const validModel = /^[A-Za-z0-9À-ÖØ-öø-ÿÑñ\s|+./()-]{3,60}$/.test(val) && (val.match(/[A-Za-z0-9]/g) || []).length >= 3;
-      if (!validModel) {
-        return { ok: false, field: fieldName, error: 'Modelo de dispositivo inválido (indica marca y modelo, ej. iPhone 14 Pro).' };
-      }
     } else if (fieldName === 'nombre_cliente') {
       const validName = /^[A-Za-zÀ-ÖØ-öø-ÿÑñ\s'.-]{2,60}$/.test(val) && (val.match(/[A-Za-zÀ-ÖØ-öø-ÿÑñ]/g) || []).length >= 2;
       if (!validName) {
@@ -659,157 +641,75 @@ function generateUniqueOrderCode() {
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQ = 120;
 const ORDER_RATE_MAX = 20;
-const ADMIN_RATE_MAX = 30;
-const MAX_BUCKETS = 5000;
 const ipBuckets = new Map();
 const orderBuckets = new Map();
-const adminBuckets = new Map();
 
 setInterval(() => {
   const now = Date.now();
-  for (const map of [ipBuckets, orderBuckets, adminBuckets]) {
-    for (const [ip, entry] of map.entries()) {
-      if (now > entry.resetAt) map.delete(ip);
-    }
+  for (const [ip, entry] of ipBuckets.entries()) {
+    if (now > entry.resetAt) ipBuckets.delete(ip);
+  }
+  for (const [ip, entry] of orderBuckets.entries()) {
+    if (now > entry.resetAt) orderBuckets.delete(ip);
   }
 }, RATE_WINDOW_MS).unref();
 
-function bumpBucket(map, key, maxReq) {
+app.use((req, res, next) => {
   const now = Date.now();
-  let bucket = map.get(key);
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  let bucket = ipBuckets.get(key);
   if (!bucket || now > bucket.resetAt) {
-    if (map.size >= MAX_BUCKETS) {
-      const firstKey = map.keys().next().value;
-      if (firstKey !== undefined) map.delete(firstKey);
-    }
     bucket = { count: 0, resetAt: now + RATE_WINDOW_MS };
-    map.set(key, bucket);
+    ipBuckets.set(key, bucket);
   }
   bucket.count += 1;
-  return bucket.count <= maxReq;
-}
-
-app.use((req, res, next) => {
-  const key = req.ip || req.socket.remoteAddress || 'unknown';
-  if (!bumpBucket(ipBuckets, key, RATE_MAX_REQ)) {
+  if (bucket.count > RATE_MAX_REQ) {
     return res.status(429).json({ ok: false, error: 'Demasiadas solicitudes. Intenta en un minuto.' });
   }
   next();
 });
 
 function orderRateLimit(req, res, next) {
+  const now = Date.now();
   const key = req.ip || req.socket.remoteAddress || 'unknown';
-  if (!bumpBucket(orderBuckets, key, ORDER_RATE_MAX)) {
+  let bucket = orderBuckets.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    bucket = { count: 0, resetAt: now + RATE_WINDOW_MS };
+    orderBuckets.set(key, bucket);
+  }
+  bucket.count += 1;
+  if (bucket.count > ORDER_RATE_MAX) {
     return res.status(429).json({ ok: false, error: 'Límite temporal de órdenes alcanzado.' });
   }
   next();
 }
 
-function adminRateLimit(req, res, next) {
-  const key = req.ip || req.socket.remoteAddress || 'unknown';
-  if (!bumpBucket(adminBuckets, key, ADMIN_RATE_MAX)) {
-    return res.status(429).json({ ok: false, error: 'Límite temporal de administración alcanzado.' });
-  }
-  next();
-}
-
-// Security headers (no global X-Frame-Options so Telegram WebApp iframes work properly)
-app.use((req, res, next) => {
+// Security headers (no X-Frame-Options so Telegram WebApp & preview iframes work properly)
+app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
-  const cspParts = [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://telegram.org",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com data:",
-    "img-src 'self' data: blob: https:",
-    "connect-src 'self' https://telegram.org",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "object-src 'none'"
-  ];
-  if (req.path === '/admin' || req.path === '/admin.html' || req.path.startsWith('/api/admin/')) {
-    res.setHeader('X-Frame-Options', 'DENY');
-    cspParts.push("frame-ancestors 'none'");
-  }
-  res.setHeader('Content-Security-Policy', cspParts.join('; '));
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://telegram.org",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob: https:",
+      "connect-src 'self' https://telegram.org",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "object-src 'none'"
+    ].join('; ')
+  );
   next();
-});
-
-// Optional CORS for static frontend hosted on GitHub Pages (set CORS_ORIGINS in .env)
-const ALLOWED_CORS_ORIGINS = new Set(
-  String(process.env.CORS_ORIGINS || '')
-    .split(',')
-    .map(s => s.trim().replace(/\/+$/, ''))
-    .filter(Boolean)
-);
-app.use((req, res, next) => {
-  const origin = String(req.get('Origin') || '').replace(/\/+$/, '');
-  if (origin && ALLOWED_CORS_ORIGINS.has(origin) && req.path.startsWith('/api/')) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,X-Telegram-Init-Data,X-Admin-Key');
-    res.setHeader('Access-Control-Max-Age', '600');
-    if (req.method === 'OPTIONS') {
-      return res.status(204).end();
-    }
-  }
-  next();
-});
-
-// JuegoDigital webhook (requires raw body for HMAC-SHA256 X-JD-Signature verification)
-app.post('/api/juegodigital/webhook', express.raw({ type: 'application/json', limit: '256kb' }), async (req, res) => {
-  const cfg = getJuegoDigitalConfig();
-  if (!cfg.webhookConfigured) {
-    return res.status(503).json({ ok: false, error: 'JD_WEBHOOK_SECRET no configurado.' });
-  }
-  const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
-  const signature = req.get('X-JD-Signature') || '';
-  if (!verifyJuegoDigitalSignature(rawBody, signature)) {
-    return res.status(401).json({ ok: false, error: 'Firma inválida.' });
-  }
-  let payload = null;
-  try {
-    payload = JSON.parse(rawBody.toString('utf8'));
-  } catch {
-    return res.status(400).json({ ok: false, error: 'JSON inválido.' });
-  }
-  const evento = String(payload?.evento || '').trim();
-  const datos = payload?.datos && typeof payload.datos === 'object' ? payload.datos : {};
-  if (evento === 'pedido.entregado' && datos.pedido) {
-    const order = getOrderByProviderOrderCode(datos.pedido);
-    if (order && order.status !== 'REJECTED') {
-      const deliveredText = extractDeliveredText(datos);
-      updateOrderProvider(order.code, {
-        providerName: JD_PROVIDER_NAME,
-        providerOrderCode: String(datos.pedido),
-        providerStatus: String(datos.estado || 'completed'),
-        providerDelivered: deliveredText || null,
-        providerError: null
-      });
-      if (deliveredText && order.dispatch_status !== 'DONE') {
-        const updated = updateOrderDispatch(order.code, 'DONE', deliveredText);
-        await sendCustomerStatusNotification(
-          { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
-          deliveredText
-        );
-      }
-    }
-  } else if (evento === 'saldo.bajo') {
-    console.warn('[juegodigital] Aviso de saldo bajo recibido por webhook.');
-  } else if (evento === 'entrega.whatsapp.fallo') {
-    console.warn('[juegodigital] Fallo en entrega WhatsApp:', datos.pedido || '');
-  }
-  res.json({ ok: true });
 });
 
 // Higher JSON limit strictly for payment screenshot upload route
 app.post('/api/orders/:code/proof', express.json({ limit: '3mb' }), orderRateLimit, async (req, res) => {
-  let destPath = null;
   try {
     const code = String(req.params.code || '').trim().toUpperCase();
     const row = getOrderByCode(code);
@@ -819,9 +719,6 @@ app.post('/api/orders/:code/proof', express.json({ limit: '3mb' }), orderRateLim
     const access = verifyOrderAccess(req, row);
     if (!access.ok) {
       return res.status(access.status).json({ ok: false, error: access.error });
-    }
-    if (row.status === 'COMPLETED' || row.status === 'REJECTED') {
-      return res.status(409).json({ ok: false, error: 'No se puede modificar el comprobante de una orden finalizada.' });
     }
 
     const rawDataUrl = typeof req.body?.imageData === 'string' ? req.body.imageData.trim() : '';
@@ -836,31 +733,30 @@ app.post('/api/orders/:code/proof', express.json({ limit: '3mb' }), orderRateLim
     }
     const buf = Buffer.from(b64Clean, 'base64');
 
+    // Inspect binary headers, pixel bounds, dangerous payloads, and strip EXIF/XMP/trailing chunks
     const sanitized = inspectAndSanitizeProofImage(buf);
     if (!sanitized.ok) {
       return res.status(400).json({ ok: false, error: sanitized.error });
     }
 
     const filename = `${crypto.randomBytes(16).toString('hex')}${sanitized.ext}`;
-    destPath = path.resolve(proofsDir, filename);
+    const destPath = path.resolve(proofsDir, filename);
     if (!destPath.startsWith(path.resolve(proofsDir) + path.sep)) {
       return res.status(400).json({ ok: false, error: 'Ruta inválida.' });
     }
 
-    // Write new proof FIRST, update DB, and only then unlink the old proof
-    await fs.promises.writeFile(destPath, sanitized.buffer);
-    const updated = updateOrderProof(code, filename, sanitized.mime);
-    const oldProofName = row.proof_filename;
-    destPath = null; // committed
-
-    if (oldProofName && oldProofName !== filename) {
-      const oldPath = path.resolve(proofsDir, path.basename(oldProofName));
-      if (oldPath.startsWith(path.resolve(proofsDir) + path.sep)) {
-        fs.promises.unlink(oldPath).catch(() => {});
+    // Remove previous proof file for this order if replaced
+    if (row.proof_filename) {
+      const oldPath = path.resolve(proofsDir, path.basename(row.proof_filename));
+      if (oldPath.startsWith(path.resolve(proofsDir) + path.sep) && fs.existsSync(oldPath)) {
+        try { fs.unlinkSync(oldPath); } catch {}
       }
     }
 
+    fs.writeFileSync(destPath, sanitized.buffer);
+    const updated = updateOrderProof(code, filename, sanitized.mime);
     const publicOrder = serializePublicOrder(updated);
+
     const notifyRes = await sendProofTelegramNotification(publicOrder, sanitized.buffer, sanitized.mime);
     if (notifyRes.sent) markOrderBotNotified(code);
 
@@ -875,15 +771,11 @@ app.post('/api/orders/:code/proof', express.json({ limit: '3mb' }), orderRateLim
       }
     });
   } catch (err) {
-    if (destPath) {
-      fs.promises.unlink(destPath).catch(() => {});
-    }
     console.error('Proof upload error:', err?.message || err);
     res.status(500).json({ ok: false, error: 'No se pudo guardar el comprobante.' });
   }
 });
 
-app.use('/api/admin', adminRateLimit);
 app.use('/api', express.json({ limit: '32kb' }));
 
 // Public API routes (minimal info only — no internal stack or secret-state leaks)
@@ -984,16 +876,6 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
       return res.status(400).json({ ok: false, field: 'referencia', error: refCheck.error });
     }
     const reference = refCheck.value;
-    if (reference) {
-      const dup = findOrderByActiveReference(reference);
-      if (dup) {
-        return res.status(409).json({
-          ok: false,
-          field: 'referencia',
-          error: `Esa referencia de pago ya fue registrada en otra orden (${dup.code}). Verifica el número e intenta de nuevo.`
-        });
-      }
-    }
 
     // Authoritative server-side price calculation (live FX + live admin category & product margins)
     const effRate = getEffectiveRate(cat);
@@ -1012,55 +894,6 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
     const copyAmount = paymentMethod === 'USDT'
       ? totalUsd.toFixed(2)
       : totalBs.toFixed(2);
-
-    // Prevent duplicate Telegram cards if the same user submits an identical PENDING order without reference
-    if (tgUser && tgUser.id) {
-      const existingPending = findRecentDuplicatePendingOrder({
-        tgUserId: tgUser.id,
-        product: product.product,
-        variant: variant.label,
-        fields: fieldCheck.fields,
-        maxAgeMinutes: 10
-      });
-      if (existingPending) {
-        if (reference) {
-          const updated = updateOrderReference(existingPending.code, reference);
-          const publicOrder = serializePublicOrder(updated);
-          const payload = { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username };
-          let sent = Boolean(updated.bot_notified);
-          const editRes = updated.admin_msg_id
-            ? await editOrderTelegramNotification(payload, updated.admin_msg_id, { isReferenceUpdate: true })
-            : { edited: false };
-          if (!editRes.edited) {
-            const sendRes = await sendOrderTelegramNotification(payload, {
-              isReferenceUpdate: true,
-              replyToMsgId: updated.admin_msg_id || null
-            });
-            sent = sendRes.sent || sent;
-            if (sendRes.sent) {
-              markOrderBotNotified(updated.code);
-              if (sendRes.messageId && !updated.admin_msg_id) setOrderAdminMsgId(updated.code, sendRes.messageId);
-            }
-          }
-          return res.status(200).json({
-            ok: true,
-            order: publicOrder,
-            receiptToken: updated.receipt_token,
-            botNotified: sent,
-            telegramVerified: true,
-            deduplicated: true
-          });
-        }
-        return res.status(200).json({
-          ok: true,
-          order: serializePublicOrder(existingPending),
-          receiptToken: existingPending.receipt_token,
-          botNotified: Boolean(existingPending.bot_notified),
-          telegramVerified: true,
-          deduplicated: true
-        });
-      }
-    }
 
     const code = generateUniqueOrderCode();
     const receiptToken = crypto.randomBytes(16).toString('hex');
@@ -1138,7 +971,7 @@ app.post('/api/orders/status-check', (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 20) : [];
   const updates = [];
   for (const item of items) {
-    const code = String(item?.code || '').trim().toUpperCase();
+    const code = String(item?.code || '').trim();
     const token = String(item?.receiptToken || '').trim();
     if (!code || !token) continue;
     const row = getOrderByCode(code);
@@ -1159,13 +992,7 @@ app.patch('/api/orders/:code/reference', orderRateLimit, async (req, res) => {
   if (!access.ok) {
     return res.status(access.status).json({ ok: false, error: access.error });
   }
-  if (row.status === 'COMPLETED' || row.status === 'REJECTED') {
-    return res.status(409).json({ ok: false, error: 'No se puede modificar la referencia de una orden finalizada.' });
-  }
 
-  if (req.body?.reference !== undefined && req.body?.reference !== null && typeof req.body.reference !== 'string') {
-    return res.status(400).json({ ok: false, error: 'Formato de referencia inválido.' });
-  }
   const ref = typeof req.body?.reference === 'string' ? req.body.reference.trim() : '';
   if (!ref) {
     return res.status(400).json({ ok: false, error: 'Ingresa el número de referencia o hash antes de guardar.' });
@@ -1173,13 +1000,6 @@ app.patch('/api/orders/:code/reference', orderRateLimit, async (req, res) => {
   const refCheck = validateReferenceByMethod(row.payment_method, ref);
   if (!refCheck.ok) {
     return res.status(400).json({ ok: false, error: refCheck.error });
-  }
-  const dup = findOrderByActiveReference(refCheck.value, code);
-  if (dup) {
-    return res.status(409).json({
-      ok: false,
-      error: `Esa referencia ya está registrada en otra orden (${dup.code}).`
-    });
   }
 
   const sameReferenceAlreadyNotified =
@@ -1190,22 +1010,13 @@ app.patch('/api/orders/:code/reference', orderRateLimit, async (req, res) => {
   const publicOrder = serializePublicOrder(updated);
   let notifyRes = { sent: Boolean(row.bot_notified), messageId: row.admin_msg_id || null };
   if (!sameReferenceAlreadyNotified) {
-    const payload = { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username };
-    const editRes = row.admin_msg_id
-      ? await editOrderTelegramNotification(payload, row.admin_msg_id, { isReferenceUpdate: true })
-      : { edited: false };
-    if (editRes.edited) {
-      notifyRes = { sent: true, messageId: editRes.messageId };
+    notifyRes = await sendOrderTelegramNotification(
+      { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username },
+      { isReferenceUpdate: true }
+    );
+    if (notifyRes.sent) {
       markOrderBotNotified(code);
-    } else {
-      notifyRes = await sendOrderTelegramNotification(payload, {
-        isReferenceUpdate: true,
-        replyToMsgId: row.admin_msg_id || null
-      });
-      if (notifyRes.sent) {
-        markOrderBotNotified(code);
-        if (notifyRes.messageId && !row.admin_msg_id) setOrderAdminMsgId(code, notifyRes.messageId);
-      }
+      if (notifyRes.messageId) setOrderAdminMsgId(code, notifyRes.messageId);
     }
   }
 
@@ -1216,7 +1027,7 @@ app.patch('/api/orders/:code/reference', orderRateLimit, async (req, res) => {
 app.post('/api/telegram/webhook', async (req, res) => {
   const expectedSecret = (process.env.BOT_WEBHOOK_SECRET || '').trim();
   const adminChatId = (process.env.ADMIN_CHAT_ID || '').trim();
-  if (!expectedSecret || expectedSecret.length < 16 || !adminChatId) {
+  if (!expectedSecret || !adminChatId) {
     return res.status(503).json({ ok: false });
   }
   const providedSecret = req.get('X-Telegram-Bot-Api-Secret-Token') || '';
@@ -1250,34 +1061,22 @@ app.post('/api/telegram/webhook', async (req, res) => {
   }
 
   if (action === 'PROCESSING') {
-    if (existing.dispatch_status === 'DONE' || existing.status === 'COMPLETED') {
+    if (existing.dispatch_status === 'DONE') {
       await answerTelegramCallbackQuery(cb.id, `${code} ya fue despachada.`);
-      return res.json({ ok: true });
-    }
-    if (existing.status === 'REJECTED') {
-      await answerTelegramCallbackQuery(cb.id, `${code} ya fue rechazada.`);
       return res.json({ ok: true });
     }
     const updated = updateOrderDispatch(code, 'PROCESSING', existing.dispatch_note);
     await sendCustomerStatusNotification({ ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id }, updated.admin_note || '');
     await answerTelegramCallbackQuery(cb.id, `${code} marcada en proceso.`);
   } else if (action === 'DONE') {
-    if (existing.dispatch_status === 'DONE' || existing.status === 'COMPLETED') {
+    if (existing.dispatch_status === 'DONE') {
       await answerTelegramCallbackQuery(cb.id, `${code} ya estaba completada.`);
-      return res.json({ ok: true });
-    }
-    if (existing.status === 'REJECTED') {
-      await answerTelegramCallbackQuery(cb.id, `${code} está rechazada y no puede completarse.`);
       return res.json({ ok: true });
     }
     const updated = updateOrderDispatch(code, 'DONE', existing.dispatch_note || existing.admin_note);
     const notice = await sendCustomerStatusNotification({ ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id }, updated.dispatch_note || updated.admin_note || '');
     await answerTelegramCallbackQuery(cb.id, notice.sent ? `${code} completada y cliente avisado.` : `${code} marcada como completada.`);
   } else if (action === 'REJECT') {
-    if (existing.dispatch_status === 'DONE' || existing.status === 'COMPLETED') {
-      await answerTelegramCallbackQuery(cb.id, `${code} ya fue completada y no puede rechazarse.`);
-      return res.json({ ok: true });
-    }
     const updated = updateOrderStatus(code, 'REJECTED', existing.admin_note);
     const notice = await sendCustomerStatusNotification({ ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id }, updated.admin_note || '');
     await answerTelegramCallbackQuery(cb.id, notice.sent ? `${code} rechazada y cliente avisado.` : `${code} rechazada.`);
@@ -1288,35 +1087,45 @@ app.post('/api/telegram/webhook', async (req, res) => {
   res.json({ ok: true });
 });
 
-function getVetTodayStartIso() {
-  // Venezuela Standard Time is fixed UTC-4 (no DST)
-  const nowUtc = Date.now();
-  const vetMs = nowUtc - 4 * 60 * 60 * 1000;
-  const vetDate = new Date(vetMs).toISOString().slice(0, 10);
-  return new Date(`${vetDate}T04:00:00.000Z`).toISOString();
-}
-
 // Admin API (all routes require ADMIN_API_KEY env var)
 app.get('/api/admin/summary', requireAdmin, (_req, res) => {
-  const metrics = getAdminSummaryMetrics(getVetTodayStartIso());
-  const openVerifying = listAdminOrders('VERIFYING');
-  const processingCount = openVerifying.filter(r => r.dispatch_status === 'PROCESSING').length;
+  const all = listAdminOrders('');
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const counts = { total: all.length, PENDING: 0, VERIFYING: 0, COMPLETED: 0, REJECTED: 0 };
+  let processingCount = 0;
+  let todayOrders = 0;
+  let todayUsd = 0;
+  let todayBs = 0;
+  let completedUsd = 0;
+
+  for (const r of all) {
+    if (counts[r.status] !== undefined) counts[r.status] += 1;
+    if (r.dispatch_status === 'PROCESSING' && r.status !== 'COMPLETED' && r.status !== 'REJECTED') {
+      processingCount += 1;
+    }
+    if (r.status === 'COMPLETED') completedUsd += Number(r.total_usd || 0);
+    if (String(r.created_at || '').startsWith(todayIso)) {
+      todayOrders += 1;
+      if (r.status === 'COMPLETED') {
+        todayUsd += Number(r.total_usd || 0);
+        todayBs += Number(r.total_bs || 0);
+      }
+    }
+  }
+
   const cat = loadCatalog();
   res.json({
     ok: true,
-    counts: {
-      total: metrics.counts.total,
-      PENDING: metrics.counts.pending,
-      VERIFYING: metrics.counts.verifying,
-      COMPLETED: metrics.counts.completed,
-      REJECTED: metrics.counts.rejected
-    },
+    counts,
     processingCount,
-    today: metrics.today,
-    completedUsdTotal: metrics.completedUsdTotal,
+    today: {
+      orders: todayOrders,
+      completedUsd: Number(todayUsd.toFixed(2)),
+      completedBs: Number(todayBs.toFixed(2))
+    },
+    completedUsdTotal: Number(completedUsd.toFixed(2)),
     botConfigured: isBotNotificationConfigured(),
-    webhookConfigured: Boolean((process.env.BOT_WEBHOOK_SECRET || '').trim().length >= 16),
-    provider: getPublicProviderInfo(),
+    webhookConfigured: Boolean((process.env.BOT_WEBHOOK_SECRET || '').trim()),
     rate: getRateSnapshot(cat),
     rateHistory: getRateHistory(12)
   });
@@ -1357,7 +1166,6 @@ app.get('/api/admin/orders/:code/proof', requireAdmin, (req, res) => {
 app.patch('/api/admin/orders/:code/status', requireAdmin, async (req, res) => {
   const code = String(req.params.code || '').trim().toUpperCase();
   const status = String(req.body?.status || '').trim().toUpperCase();
-  const force = req.body?.force === true;
   const adminNote = req.body?.admin_note !== undefined ? String(req.body.admin_note || '').trim().slice(0, 300) : null;
   if (!ALLOWED_STATUSES.has(status)) {
     return res.status(400).json({ ok: false, error: 'Estado inválido.' });
@@ -1365,12 +1173,6 @@ app.patch('/api/admin/orders/:code/status', requireAdmin, async (req, res) => {
   const existing = getOrderByCode(code);
   if (!existing) {
     return res.status(404).json({ ok: false, error: 'Orden no encontrada.' });
-  }
-  if ((existing.status === 'COMPLETED' || existing.status === 'REJECTED') && status !== existing.status && !force) {
-    return res.status(409).json({
-      ok: false,
-      error: `La orden ya está en estado ${existing.status}. Usa force: true si realmente deseas cambiarla.`
-    });
   }
   const updated = updateOrderStatus(code, status, adminNote ?? existing.admin_note);
   const publicOrder = serializePublicOrder(updated);
@@ -1405,9 +1207,6 @@ app.post('/api/admin/orders/:code/dispatch', requireAdmin, async (req, res) => {
   if (!existing) {
     return res.status(404).json({ ok: false, error: 'Orden no encontrada.' });
   }
-  if (existing.status === 'REJECTED') {
-    return res.status(409).json({ ok: false, error: 'No se puede despachar una orden rechazada.' });
-  }
   if (dispatchStatus === 'DONE' && existing.dispatch_status === 'DONE' && !force) {
     return res.status(409).json({ ok: false, error: 'Esta orden ya fue marcada como despachada.' });
   }
@@ -1428,146 +1227,6 @@ app.post('/api/admin/orders/:code/dispatch', requireAdmin, async (req, res) => {
     ok: true,
     order: { ...publicOrder, tg_user_id: updated.tg_user_id, tg_username: updated.tg_username },
     customerNotified
-  });
-});
-
-// JuegoDigital Wholesale Provider Admin API
-app.get('/api/admin/provider/status', requireAdmin, async (_req, res) => {
-  const info = getPublicProviderInfo();
-  if (!info.configured) {
-    return res.json({ ok: true, provider: info, profile: null, error: 'JD_API_KEY no configurada.' });
-  }
-  const profileRes = await jdGetProfile();
-  res.json({
-    ok: true,
-    provider: info,
-    profile: profileRes.ok ? profileRes.data : null,
-    error: profileRes.ok ? null : profileRes.error
-  });
-});
-
-app.get('/api/admin/provider/streaming-catalog', requireAdmin, async (_req, res) => {
-  const result = await jdGetStreamingCatalog();
-  if (!result.ok) {
-    return res.status(result.status || 502).json({ ok: false, error: result.error });
-  }
-  res.json({ ok: true, mode: result.mode, catalog: result.data });
-});
-
-app.get('/api/admin/provider/accounts', requireAdmin, async (_req, res) => {
-  const result = await jdGetStreamingAccounts();
-  if (!result.ok) {
-    return res.status(result.status || 502).json({ ok: false, error: result.error });
-  }
-  res.json({ ok: true, mode: result.mode, accounts: result.data?.cuentas || [] });
-});
-
-app.get('/api/admin/provider/accounts/:id/code', requireAdmin, async (req, res) => {
-  const result = await jdGetStreamingAccountCode(req.params.id);
-  if (!result.ok) {
-    return res.status(result.status || 502).json({ ok: false, error: result.error });
-  }
-  res.json({ ok: true, mode: result.mode, codeInfo: result.data });
-});
-
-app.post('/api/admin/orders/:code/provider-send', requireAdmin, async (req, res) => {
-  const code = String(req.params.code || '').trim().toUpperCase();
-  const existing = getOrderByCode(code);
-  if (!existing) {
-    return res.status(404).json({ ok: false, error: 'Orden no encontrada.' });
-  }
-  if (existing.status === 'REJECTED') {
-    return res.status(409).json({ ok: false, error: 'No se puede enviar al proveedor una orden rechazada.' });
-  }
-  if (existing.provider_order_code && req.body?.force !== true) {
-    return res.status(409).json({
-      ok: false,
-      error: `Esta orden ya fue enviada a JuegoDigital (${existing.provider_order_code}).`
-    });
-  }
-
-  const productoId = Number(req.body?.producto_id);
-  if (!Number.isInteger(productoId) || productoId <= 0) {
-    return res.status(400).json({ ok: false, error: 'Indica un producto_id válido de JuegoDigital.' });
-  }
-  const cantidad = Math.min(20, Math.max(1, Number(req.body?.cantidad) || 1));
-  const datos = req.body?.datos && typeof req.body.datos === 'object' ? req.body.datos : null;
-  const clienteWhatsapp = String(req.body?.cliente_whatsapp || '').trim();
-
-  const sendRes = await jdCreateOrder({
-    productoId,
-    cantidad,
-    datos,
-    clienteWhatsapp,
-    idempotencyKey: `TERAVEN-${code}`
-  });
-
-  if (!sendRes.ok) {
-    updateOrderProvider(code, {
-      providerName: JD_PROVIDER_NAME,
-      providerProductId: productoId,
-      providerStatus: 'error',
-      providerError: sendRes.error
-    });
-    return res.status(sendRes.status || 502).json({ ok: false, error: sendRes.error });
-  }
-
-  const providerOrderCode = String(sendRes.data?.pedido || '');
-  const providerStatus = String(sendRes.data?.estado || 'en_proceso');
-  const updated = updateOrderProvider(code, {
-    providerName: JD_PROVIDER_NAME,
-    providerOrderCode,
-    providerStatus,
-    providerProductId: productoId,
-    providerError: null
-  });
-  const dispatched = updateOrderDispatch(code, 'PROCESSING', existing.dispatch_note);
-  res.json({
-    ok: true,
-    mode: sendRes.mode,
-    providerOrder: sendRes.data,
-    order: { ...serializePublicOrder(dispatched || updated), tg_user_id: existing.tg_user_id, tg_username: existing.tg_username }
-  });
-});
-
-app.post('/api/admin/orders/:code/provider-sync', requireAdmin, async (req, res) => {
-  const code = String(req.params.code || '').trim().toUpperCase();
-  const existing = getOrderByCode(code);
-  if (!existing) {
-    return res.status(404).json({ ok: false, error: 'Orden no encontrada.' });
-  }
-  if (!existing.provider_order_code) {
-    return res.status(400).json({ ok: false, error: 'Esta orden no tiene pedido asociado en JuegoDigital.' });
-  }
-  const syncRes = await jdGetOrder(existing.provider_order_code);
-  if (!syncRes.ok) {
-    updateOrderProvider(code, { providerError: syncRes.error });
-    return res.status(syncRes.status || 502).json({ ok: false, error: syncRes.error });
-  }
-  const deliveredText = extractDeliveredText(syncRes.data);
-  const providerStatus = String(syncRes.data?.estado || existing.provider_status || 'en_proceso');
-  let updated = updateOrderProvider(code, {
-    providerName: JD_PROVIDER_NAME,
-    providerStatus,
-    providerDelivered: deliveredText || null,
-    providerError: null
-  });
-  let customerNotified = false;
-  if (deliveredText && updated.status !== 'REJECTED' && updated.dispatch_status !== 'DONE') {
-    updated = updateOrderDispatch(code, 'DONE', deliveredText);
-    const notice = await sendCustomerStatusNotification(
-      { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
-      deliveredText
-    );
-    customerNotified = notice.sent;
-  }
-  res.json({
-    ok: true,
-    mode: syncRes.mode,
-    providerOrder: syncRes.data,
-    deliveredText,
-    customerNotified,
-    order: { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id, tg_username: updated.tg_username }
   });
 });
 
@@ -1687,10 +1346,7 @@ app.patch('/api/admin/catalog/product', requireAdmin, (req, res) => {
   }
   const updates = {};
   if (req.body?.paused !== undefined) {
-    if (typeof req.body.paused !== 'boolean') {
-      return res.status(400).json({ ok: false, error: 'El campo paused debe ser booleano.' });
-    }
-    updates.paused = setProductPaused(productName, req.body.paused);
+    updates.paused = setProductPaused(productName, Boolean(req.body.paused));
   }
   if (req.body?.marginPct !== undefined) {
     const raw = req.body.marginPct;
@@ -1746,15 +1402,9 @@ app.use('/assets/logos', express.static(path.join(__dirname, 'src/assets/logos')
   index: false
 }));
 
-// Runtime frontend API config (empty = same origin when served by Node.js)
-app.get('/teraven-config.js', (_req, res) => {
+app.get('/catalogo_recarven-v4.json', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.type('application/javascript').send('window.TERAVEN_API_BASE = "";\n');
-});
-
-// Raw wholesale catalog JSON is NOT exposed publicly (use sanitized GET /api/catalog)
-app.get('/catalogo_teraven-v4.json', (_req, res) => {
-  res.status(404).json({ ok: false, error: 'Usa /api/catalog para consultar el catálogo público.' });
+  res.sendFile(catalogPath);
 });
 
 app.get(['/admin', '/admin.html'], (_req, res) => {
@@ -1783,23 +1433,7 @@ app.use((req, res) => {
   res.status(404).type('text/plain').send('Not found');
 });
 
-// Express 5 global error handler (never leaks HTML stack traces)
-app.use((err, req, res, _next) => {
-  if (err && (err.type === 'entity.parse.failed' || err instanceof SyntaxError)) {
-    return res.status(400).json({ ok: false, error: 'JSON inválido en la solicitud.' });
-  }
-  if (err && err.type === 'entity.too.large') {
-    return res.status(413).json({ ok: false, error: 'El archivo o solicitud excede el tamaño máximo permitido.' });
-  }
-  console.error('[server] Error no controlado:', err?.message || err);
-  if (req.path.startsWith('/api/')) {
-    return res.status(500).json({ ok: false, error: 'Error interno del servidor.' });
-  }
-  res.status(500).type('text/plain').send('Error interno del servidor.');
-});
-
 app.listen(PORT, HOST, () => {
   const mins = startFxScheduler(() => loadCatalog());
-  const jd = getPublicProviderInfo();
-  console.log(`TeraVen server listening at http://${HOST}:${PORT} (FX every ${mins} min, JuegoDigital: ${jd.mode}${jd.hasCustomKey ? '/custom' : '/sandbox'})`);
+  console.log(`TeraVen server listening at http://${HOST}:${PORT} (FX auto-refresh every ${mins} min)`);
 });

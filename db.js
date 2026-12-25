@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const defaultDbPath = path.join(__dirname, 'data', 'teraven.sqlite');
+const defaultDbPath = path.join(__dirname, 'data', 'recarven.sqlite');
 const dbPath = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
   : defaultDbPath;
@@ -98,15 +98,6 @@ ensureOrderColumn('dispatch_status', "TEXT DEFAULT 'READY'");
 ensureOrderColumn('dispatched_at', 'TEXT');
 ensureOrderColumn('dispatch_note', 'TEXT');
 ensureOrderColumn('admin_msg_id', 'INTEGER');
-ensureOrderColumn('provider_name', 'TEXT');
-ensureOrderColumn('provider_order_code', 'TEXT');
-ensureOrderColumn('provider_status', 'TEXT');
-ensureOrderColumn('provider_product_id', 'INTEGER');
-ensureOrderColumn('provider_delivered', 'TEXT');
-ensureOrderColumn('provider_error', 'TEXT');
-
-db.exec('CREATE INDEX IF NOT EXISTS idx_orders_reference ON orders(reference);');
-db.exec('CREATE INDEX IF NOT EXISTS idx_orders_provider_code ON orders(provider_order_code);');
 
 function ensureCatalogColumn(columnName, sqlType) {
   const cols = db.prepare('PRAGMA table_info(catalog_overrides)').all();
@@ -133,23 +124,10 @@ const stmtInsertOrder = db.prepare(`
 `);
 
 const stmtGetOrderByCode = db.prepare(`SELECT * FROM orders WHERE code = ? LIMIT 1`);
-const stmtGetOrderByProviderCode = db.prepare(`
-  SELECT * FROM orders
-  WHERE provider_order_code = ? OR provider_order_code = ?
-  LIMIT 1
-`);
-const stmtFindActiveByReference = db.prepare(`
-  SELECT code, status FROM orders
-  WHERE UPPER(TRIM(COALESCE(reference, ''))) = UPPER(TRIM(?))
-    AND status != 'REJECTED'
-    AND code != COALESCE(?, '')
-  LIMIT 1
-`);
 const stmtGetOrdersByUser = db.prepare(`
   SELECT code, product, category, variant, payment_method, crypto_network,
          reference, proof_filename, proof_mime, admin_note,
          dispatch_status, dispatched_at, dispatch_note,
-         provider_name, provider_order_code, provider_status, provider_delivered,
          total_bs, total_usd, total_display, copy_amount,
          rate_bs_per_usd, fields_json, status, bot_notified, created_at, updated_at
   FROM orders
@@ -160,12 +138,12 @@ const stmtGetOrdersByUser = db.prepare(`
 const stmtUpdateReference = db.prepare(`
   UPDATE orders
   SET reference = ?, status = CASE WHEN status = 'PENDING' THEN 'VERIFYING' ELSE status END, updated_at = ?
-  WHERE code = ? AND status NOT IN ('COMPLETED', 'REJECTED')
+  WHERE code = ?
 `);
 const stmtUpdateProof = db.prepare(`
   UPDATE orders
   SET proof_filename = ?, proof_mime = ?, status = CASE WHEN status = 'PENDING' THEN 'VERIFYING' ELSE status END, updated_at = ?
-  WHERE code = ? AND status NOT IN ('COMPLETED', 'REJECTED')
+  WHERE code = ?
 `);
 const stmtMarkNotified = db.prepare(`
   UPDATE orders SET bot_notified = 1, updated_at = ? WHERE code = ?
@@ -174,36 +152,19 @@ const stmtSetAdminMsgId = db.prepare(`
   UPDATE orders SET admin_msg_id = ?, updated_at = ? WHERE code = ?
 `);
 const stmtUpdateStatus = db.prepare(`
-  UPDATE orders
-  SET status = ?,
-      admin_note = ?,
-      dispatch_status = CASE WHEN ? = 'COMPLETED' THEN 'DONE' ELSE dispatch_status END,
-      dispatched_at = CASE WHEN ? = 'COMPLETED' AND dispatched_at IS NULL THEN ? ELSE dispatched_at END,
-      updated_at = ?
-  WHERE code = ?
+  UPDATE orders SET status = ?, admin_note = ?, updated_at = ? WHERE code = ?
 `);
 const stmtUpdateDispatch = db.prepare(`
   UPDATE orders
   SET dispatch_status = ?,
-      dispatch_note = COALESCE(?, dispatch_note),
+      dispatch_note = ?,
       dispatched_at = CASE WHEN ? = 'DONE' THEN ? ELSE dispatched_at END,
       status = CASE
-        WHEN ? = 'DONE' AND status != 'REJECTED' THEN 'COMPLETED'
+        WHEN ? = 'DONE' THEN 'COMPLETED'
         WHEN ? = 'PROCESSING' AND status = 'PENDING' THEN 'VERIFYING'
         ELSE status
       END,
       admin_note = CASE WHEN ? IS NOT NULL AND ? != '' THEN ? ELSE admin_note END,
-      updated_at = ?
-  WHERE code = ? AND status != 'REJECTED'
-`);
-const stmtUpdateProvider = db.prepare(`
-  UPDATE orders
-  SET provider_name = COALESCE(?, provider_name),
-      provider_order_code = COALESCE(?, provider_order_code),
-      provider_status = COALESCE(?, provider_status),
-      provider_product_id = COALESCE(?, provider_product_id),
-      provider_delivered = COALESCE(?, provider_delivered),
-      provider_error = ?,
       updated_at = ?
   WHERE code = ?
 `);
@@ -211,7 +172,6 @@ const stmtAdminOrdersAll = db.prepare(`
   SELECT code, tg_user_id, tg_username, product, category, variant,
          payment_method, crypto_network, reference, proof_filename, proof_mime, admin_note,
          dispatch_status, dispatched_at, dispatch_note,
-         provider_name, provider_order_code, provider_status, provider_product_id, provider_delivered, provider_error,
          total_bs, total_usd, total_display, copy_amount, rate_bs_per_usd, fields_json,
          status, bot_notified, created_at, updated_at
   FROM orders
@@ -222,31 +182,12 @@ const stmtAdminOrdersByStatus = db.prepare(`
   SELECT code, tg_user_id, tg_username, product, category, variant,
          payment_method, crypto_network, reference, proof_filename, proof_mime, admin_note,
          dispatch_status, dispatched_at, dispatch_note,
-         provider_name, provider_order_code, provider_status, provider_product_id, provider_delivered, provider_error,
          total_bs, total_usd, total_display, copy_amount, rate_bs_per_usd, fields_json,
          status, bot_notified, created_at, updated_at
   FROM orders
   WHERE status = ?
   ORDER BY id DESC
   LIMIT 150
-`);
-const stmtSummaryCounts = db.prepare(`
-  SELECT
-    COUNT(*) AS total,
-    SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) AS pending,
-    SUM(CASE WHEN status = 'VERIFYING' THEN 1 ELSE 0 END) AS verifying,
-    SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
-    SUM(CASE WHEN status = 'REJECTED' THEN 1 ELSE 0 END) AS rejected,
-    SUM(CASE WHEN status = 'COMPLETED' THEN total_usd ELSE 0 END) AS completed_usd_total
-  FROM orders
-`);
-const stmtSummaryToday = db.prepare(`
-  SELECT
-    COUNT(*) AS today_orders,
-    SUM(CASE WHEN status = 'COMPLETED' THEN total_usd ELSE 0 END) AS today_completed_usd,
-    SUM(CASE WHEN status = 'COMPLETED' THEN total_bs ELSE 0 END) AS today_completed_bs
-  FROM orders
-  WHERE created_at >= ?
 `);
 const stmtGetSetting = db.prepare(`SELECT value, updated_at FROM settings WHERE key = ? LIMIT 1`);
 const stmtSetSetting = db.prepare(`
@@ -303,46 +244,6 @@ export function getOrderByCode(code) {
   return stmtGetOrderByCode.get(code) || null;
 }
 
-export function getOrderByProviderOrderCode(providerOrderCode) {
-  const clean = String(providerOrderCode || '').trim();
-  if (!clean) return null;
-  const noHash = clean.replace(/^#/, '');
-  const withHash = `#${noHash}`;
-  return stmtGetOrderByProviderCode.get(noHash, withHash) || null;
-}
-
-const stmtFindRecentPendingDup = db.prepare(`
-  SELECT * FROM orders
-  WHERE status = 'PENDING'
-    AND (reference IS NULL OR reference = '')
-    AND tg_user_id = ?
-    AND product = ?
-    AND variant = ?
-    AND fields_json = ?
-    AND created_at >= ?
-  ORDER BY id DESC
-  LIMIT 1
-`);
-
-export function findOrderByActiveReference(reference, excludeCode = '') {
-  const clean = String(reference || '').trim();
-  if (!clean) return null;
-  return stmtFindActiveByReference.get(clean, String(excludeCode || '')) || null;
-}
-
-export function findRecentDuplicatePendingOrder({ tgUserId, product, variant, fields, maxAgeMinutes = 10 }) {
-  const uid = String(tgUserId || '').trim();
-  if (!uid) return null;
-  const sinceIso = new Date(Date.now() - Math.max(1, maxAgeMinutes) * 60_000).toISOString();
-  return stmtFindRecentPendingDup.get(
-    uid,
-    String(product || ''),
-    String(variant || ''),
-    JSON.stringify(fields || {}),
-    sinceIso
-  ) || null;
-}
-
 export function listOrdersByTelegramUser(tgUserId) {
   return stmtGetOrdersByUser.all(String(tgUserId));
 }
@@ -370,9 +271,8 @@ export function setOrderAdminMsgId(code, msgId) {
 }
 
 export function updateOrderStatus(code, status, adminNote = null) {
-  const now = new Date().toISOString();
   const cleanedNote = adminNote === undefined ? null : (adminNote ? String(adminNote).trim().slice(0, 300) : null);
-  stmtUpdateStatus.run(status, cleanedNote, status, status, now, now, code);
+  stmtUpdateStatus.run(status, cleanedNote, new Date().toISOString(), code);
   return getOrderByCode(code);
 }
 
@@ -393,53 +293,6 @@ export function updateOrderDispatch(code, dispatchStatus, dispatchNote = null) {
     code
   );
   return getOrderByCode(code);
-}
-
-export function updateOrderProvider(code, {
-  providerName = null,
-  providerOrderCode = null,
-  providerStatus = null,
-  providerProductId = null,
-  providerDelivered = null,
-  providerError = null
-} = {}) {
-  const now = new Date().toISOString();
-  const cleanError = providerError ? String(providerError).trim().slice(0, 300) : null;
-  const cleanDelivered = providerDelivered ? String(providerDelivered).trim().slice(0, 1200) : null;
-  const pid = Number.isInteger(Number(providerProductId)) && Number(providerProductId) > 0
-    ? Number(providerProductId)
-    : null;
-  stmtUpdateProvider.run(
-    providerName ? String(providerName).trim().slice(0, 40) : null,
-    providerOrderCode ? String(providerOrderCode).trim().slice(0, 80) : null,
-    providerStatus ? String(providerStatus).trim().slice(0, 40) : null,
-    pid,
-    cleanDelivered,
-    cleanError,
-    now,
-    code
-  );
-  return getOrderByCode(code);
-}
-
-export function getAdminSummaryMetrics(todayStartIso) {
-  const all = stmtSummaryCounts.get() || {};
-  const today = stmtSummaryToday.get(todayStartIso) || {};
-  return {
-    counts: {
-      total: Number(all.total || 0),
-      pending: Number(all.pending || 0),
-      verifying: Number(all.verifying || 0),
-      completed: Number(all.completed || 0),
-      rejected: Number(all.rejected || 0)
-    },
-    completedUsdTotal: Number(Number(all.completed_usd_total || 0).toFixed(2)),
-    today: {
-      orders: Number(today.today_orders || 0),
-      completedUsd: Number(Number(today.today_completed_usd || 0).toFixed(2)),
-      completedBs: Number(Number(today.today_completed_bs || 0).toFixed(2))
-    }
-  };
 }
 
 export function listAdminOrders(status) {
@@ -497,10 +350,6 @@ export function serializePublicOrder(row) {
     dispatchStatus: row.dispatch_status || 'READY',
     dispatchedAt: row.dispatched_at || '',
     dispatchNote: row.dispatch_note || '',
-    providerName: row.provider_name || '',
-    providerOrderCode: row.provider_order_code || '',
-    providerStatus: row.provider_status || '',
-    providerDelivered: row.status === 'COMPLETED' ? (row.provider_delivered || '') : '',
     total_bs: row.total_bs,
     total_usd: row.total_usd,
     totalDisplay: row.total_display,

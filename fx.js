@@ -109,7 +109,7 @@ export async function refreshAutoRate(catalog, { forceRecord = false } = {}) {
       const res = await fetch(DOLAR_API_URL, {
         headers: {
           'Accept': 'application/json',
-          'User-Agent': 'TeraVenMiniApp/1.0'
+          'User-Agent': 'RecarvenMiniApp/1.0'
         },
         signal: AbortSignal.timeout(7000)
       });
@@ -138,16 +138,11 @@ export async function refreshAutoRate(catalog, { forceRecord = false } = {}) {
       if (paraleloRate) setSetting('auto_rate_paralelo', round4(paraleloRate));
       const { mode, source, bufferPct } = getFxConfig(catalog);
       const selectedRow = source === 'oficial' ? oficialRow : paraleloRow;
-      const selectedRate = source === 'oficial' ? bcvRate : paraleloRate;
       if (selectedRow?.fechaActualizacion) {
         setSetting('auto_rate_source_updated_at', String(selectedRow.fechaActualizacion));
       }
-      if (selectedRate) {
-        setSetting('auto_rate_fetched_at', nowIso);
-        setSetting('auto_rate_last_error', '');
-      } else {
-        setSetting('auto_rate_last_error', `MISSING_${source.toUpperCase()}_RATE`);
-      }
+      setSetting('auto_rate_fetched_at', nowIso);
+      setSetting('auto_rate_last_error', '');
 
       const nextSnap = getRateSnapshot(catalog);
       if (forceRecord || Math.abs(nextSnap.effectiveRate - prevSnap.effectiveRate) >= 0.01 || !prevSnap.fetchedAt) {
@@ -178,41 +173,22 @@ export async function refreshAutoRate(catalog, { forceRecord = false } = {}) {
 
 export function updateFxSettings({ mode, source, bufferPct, manualRate }, catalog) {
   const current = getFxConfig(catalog);
-  const nextMode = mode !== undefined
-    ? (VALID_MODES.has(String(mode).toLowerCase()) ? String(mode).toLowerCase() : null)
-    : current.mode;
-  const nextSource = source !== undefined
-    ? (VALID_SOURCES.has(String(source).toLowerCase()) ? String(source).toLowerCase() : null)
-    : current.source;
+  const nextMode = mode && VALID_MODES.has(String(mode).toLowerCase()) ? String(mode).toLowerCase() : current.mode;
+  const nextSource = source && VALID_SOURCES.has(String(source).toLowerCase()) ? String(source).toLowerCase() : current.source;
+  const nextBuffer = bufferPct !== undefined ? parseBufferPct(bufferPct, current.bufferPct) : current.bufferPct;
 
-  if (!nextMode) return { ok: false, error: 'Modo de tasa inválido (usa auto o manual).' };
-  if (!nextSource) return { ok: false, error: 'Fuente de tasa inválida (usa paralelo u oficial).' };
+  setSetting('rate_mode', nextMode);
+  setSetting('rate_source', nextSource);
+  setSetting('fx_buffer_pct', nextBuffer);
 
-  let nextBuffer = current.bufferPct;
-  if (bufferPct !== undefined && bufferPct !== null && bufferPct !== '') {
-    const parsedBuf = Number(bufferPct);
-    if (!Number.isFinite(parsedBuf) || parsedBuf < 0 || parsedBuf > 25) {
-      return { ok: false, error: 'Buffer FX inválido (debe estar entre 0 y 25%).' };
-    }
-    nextBuffer = round2(parsedBuf);
-  }
-
-  let nextManualRate = null;
   if (manualRate !== undefined && manualRate !== null && manualRate !== '') {
     const parsed = parsePositiveNum(manualRate);
     if (!parsed) {
       return { ok: false, error: 'Tasa manual inválida.' };
     }
-    nextManualRate = round4(parsed);
+    setSetting('effective_rate_bs_per_usd', round4(parsed));
   } else if (nextMode === 'manual' && !getSetting('effective_rate_bs_per_usd')) {
     return { ok: false, error: 'Ingresa una tasa manual válida.' };
-  }
-
-  setSetting('rate_mode', nextMode);
-  setSetting('rate_source', nextSource);
-  setSetting('fx_buffer_pct', nextBuffer);
-  if (nextManualRate !== null) {
-    setSetting('effective_rate_bs_per_usd', nextManualRate);
   }
 
   const snap = getRateSnapshot(catalog);
@@ -234,19 +210,18 @@ export function startFxScheduler(getCatalogFn) {
   const intervalMin = Number.isFinite(envMins) && envMins >= 5 ? envMins : 30;
   const intervalMs = intervalMin * 60 * 1000;
 
-  const tick = () => {
+  // Immediate non-blocking refresh on startup
+  setTimeout(() => {
     try {
-      const cat = getCatalogFn();
-      refreshAutoRate(cat).catch(err => {
-        console.warn('[fx] Error actualizando tasa:', err?.message || err);
-      });
-    } catch (err) {
-      console.warn('[fx] Error leyendo catálogo para FX:', err?.message || err);
-    }
-  };
+      refreshAutoRate(getCatalogFn()).catch(() => {});
+    } catch {}
+  }, 500).unref();
 
-  setTimeout(tick, 500).unref();
-  const timer = setInterval(tick, intervalMs);
+  const timer = setInterval(() => {
+    try {
+      refreshAutoRate(getCatalogFn()).catch(() => {});
+    } catch {}
+  }, intervalMs);
   timer.unref();
   return intervalMin;
 }

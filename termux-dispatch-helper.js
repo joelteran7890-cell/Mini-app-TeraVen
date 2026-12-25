@@ -1,4 +1,6 @@
-import './env-loader.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   getOrderByCode,
   serializePublicOrder,
@@ -6,17 +8,37 @@ import {
 } from './db.js';
 import { sendCustomerStatusNotification } from './telegram.js';
 import {
-  PROVIDER_RECEIPT_REGEX,
   escapeHtml,
   extractDispatchTarget,
-  extractProviderReceipt,
+  extractRecarvenReceipt,
   getTermuxClipboard,
-  openProviderTarget,
+  openRecarvenTarget,
   removeDispatchNotification,
   sendAdminTelegramNotice,
   setTermuxClipboard,
   showTermuxToast
 } from './termux-automation-utils.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  try {
+    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq <= 0) continue;
+      const k = t.slice(0, eq).trim();
+      let v = t.slice(eq + 1).trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+        v = v.slice(1, -1);
+      }
+      if (!(k in process.env)) process.env[k] = v;
+    }
+  } catch {}
+}
 
 async function run() {
   const action = String(process.argv[2] || '').trim().toLowerCase();
@@ -47,10 +69,8 @@ async function run() {
     if (target.primaryValue) {
       await setTermuxClipboard(target.primaryValue);
     }
-    const opened = await openProviderTarget();
-    if (!opened) {
-      await showTermuxToast('Configura PROVIDER_URL o PROVIDER_APP_PACKAGE en .env');
-    } else if (target.primaryValue) {
+    await openRecarvenTarget();
+    if (target.primaryValue) {
       await showTermuxToast(`Dato copiado: ${target.primaryValue}`);
     }
     return;
@@ -62,18 +82,12 @@ async function run() {
     await showTermuxToast(`${code} ya estaba completada`);
     return;
   }
-  if (order.status === 'REJECTED') {
-    await removeDispatchNotification(code);
-    await showTermuxToast(`${code} está rechazada y no puede completarse`);
-    return;
-  }
 
   const clip = await getTermuxClipboard();
   const isOriginalInput = target.primaryValue && clip === target.primaryValue;
-  const looksLikeReceipt = clip && !isOriginalInput && !/teraven\s*·/i.test(clip) && PROVIDER_RECEIPT_REGEX.test(clip);
-  const receiptNote = looksLikeReceipt
-    ? extractProviderReceipt(clip, order)
-    : `Pedido completado (${target.primaryValue || order.product}).`;
+  const receiptNote = (!clip || isOriginalInput)
+    ? `Pedido completado en Recarven (${target.primaryValue || order.product}).`
+    : extractRecarvenReceipt(clip, order);
 
   const updated = updateOrderDispatch(code, 'DONE', receiptNote);
   const customerNotice = await sendCustomerStatusNotification(

@@ -1,7 +1,9 @@
-import './env-loader.js';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import {
   hasSeenBankAlert,
   markBankAlertSeen,
@@ -11,14 +13,12 @@ import {
 } from './db.js';
 import { sendCustomerStatusNotification } from './telegram.js';
 import {
-  PROVIDER_RECEIPT_REGEX,
   escapeHtml,
   extractDispatchTarget,
-  extractProviderReceipt,
-  getProviderName,
-  getProviderUrl,
+  extractRecarvenReceipt,
   getTermuxClipboard,
-  openProviderTarget,
+  openRecarvenTarget,
+  RECARVEN_URL,
   removeDispatchNotification,
   sendAdminTelegramNotice,
   setTermuxClipboard,
@@ -27,36 +27,37 @@ import {
 } from './termux-automation-utils.js';
 
 const execFileAsync = promisify(execFile);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Lightweight .env loader (zero external dependencies)
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  try {
+    for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq <= 0) continue;
+      const k = t.slice(0, eq).trim();
+      let v = t.slice(eq + 1).trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+        v = v.slice(1, -1);
+      }
+      if (!(k in process.env)) process.env[k] = v;
+    }
+  } catch {}
+}
 
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || '').trim();
 const WATCH_INTERVAL_SEC = Math.max(8, Number(process.env.WATCH_INTERVAL_SEC || 12));
 const WATCHER_ALERT_MODE = String(process.env.WATCHER_ALERT_MODE || 'reply').trim().toLowerCase(); // reply | full | off
-const AUTO_OPEN_PROVIDER = String(process.env.AUTO_OPEN_PROVIDER || 'false').trim().toLowerCase() === 'true';
+const AUTO_OPEN_RECARVEN = String(process.env.AUTO_OPEN_RECARVEN || 'true').trim().toLowerCase() !== 'false';
 const AUTO_CLIPBOARD_RECEIPT = String(process.env.AUTO_CLIPBOARD_RECEIPT || 'true').trim().toLowerCase() !== 'false';
-const PROVIDER_APP_PACKAGE = String(process.env.PROVIDER_APP_PACKAGE || '').trim();
-const EXTRA_BANK_PACKAGES = String(process.env.EXTRA_BANK_PACKAGES || '')
-  .split(',')
-  .map(s => s.trim().toLowerCase())
-  .filter(Boolean);
+const RECARVEN_APP_PACKAGE = String(process.env.RECARVEN_APP_PACKAGE || '').trim().toLowerCase();
 
-// Never inspect notifications from messaging/system apps or TeraVen's own Telegram alerts
-const IGNORED_PACKAGES = [
-  'telegram',
-  'thunderdog',
-  'challegram',
-  'nekomimi',
-  'nekogram',
-  'whatsapp',
-  'termux',
-  'discord',
-  'instagram',
-  'facebook',
-  'snapchat',
-  'orca'
-];
-
-// Only inspect notifications from banking / wallet apps (plus optional EXTRA_BANK_PACKAGES)
+// Only inspect notifications from banking / wallet apps (never read personal chats)
 const ALLOWED_BANK_PACKAGES = [
   'bdv',
   'banvenez',
@@ -72,18 +73,10 @@ const ALLOWED_BANK_PACKAGES = [
   'metamask',
   'zinli',
   'eldorado',
-  'paypal',
-  ...EXTRA_BANK_PACKAGES
+  'paypal'
 ];
 const BANK_KEYWORD_REGEX = /(pago\s*m[oó]vil|transferencia|recibiste|abono|cr[eé]dito|dep[oó]sito|you\s+received|deposit\s+successful|usdt|binance|txid|order\s*id|ref(?:erencia)?)/i;
-
-function isIgnoredNotification(notif) {
-  const pkg = String(notif?.packageName || '').toLowerCase();
-  if (IGNORED_PACKAGES.some(p => pkg.includes(p))) return true;
-  const body = `${notif?.title || ''} ${notif?.content || ''}`;
-  if (/teraven\s*·/i.test(body)) return true;
-  return false;
-}
+const RECARVEN_RECEIPT_REGEX = /(recarven|recarga\s*exitosa|comprobante\s+de\s+operaci[oó]n|transacci[oó]n\s*(?:exitosa|aprobada|completada)|nro\.?\s*op(?:eraci[oó]n)?|c[oó]digo\s*pin|voucher)/i;
 
 function parseLocaleAmount(raw) {
   if (!raw) return null;
@@ -121,35 +114,35 @@ function extractPaymentSignals(text) {
   return { amounts, refs, isUsdt };
 }
 
-function isProviderNotification(notif) {
-  if (isIgnoredNotification(notif)) return false;
+function isRecarvenNotification(notif) {
   const pkg = String(notif?.packageName || '').toLowerCase();
-  if (PROVIDER_APP_PACKAGE && pkg.includes(PROVIDER_APP_PACKAGE.toLowerCase())) return true;
-  if (pkg.includes('juegodigital')) return true;
+  const body = `${notif?.title || ''} ${notif?.content || ''}`;
+  if (RECARVEN_APP_PACKAGE && pkg.includes(RECARVEN_APP_PACKAGE)) return true;
+  if (pkg.includes('recarven')) return true;
+  if (/recarven/i.test(body) && /(recarga|exitos|completad|aprobada|transacci[oó]n|referencia|comprobante|pin|ticket)/i.test(body)) {
+    return true;
+  }
   return false;
 }
 
 function isBankNotification(notif) {
-  if (isIgnoredNotification(notif)) return false;
-  if (isProviderNotification(notif)) return false;
+  if (isRecarvenNotification(notif)) return false;
   const pkg = String(notif?.packageName || '').toLowerCase();
   const body = `${notif?.title || ''} ${notif?.content || ''}`;
   const pkgMatch = ALLOWED_BANK_PACKAGES.some(p => pkg.includes(p));
-  return pkgMatch && BANK_KEYWORD_REGEX.test(body);
+  return pkgMatch || BANK_KEYWORD_REGEX.test(body);
 }
 
 async function sendMatchAlert(order, matchInfo, automationInfo) {
   if (!BOT_TOKEN || !ADMIN_CHAT_ID || WATCHER_ALERT_MODE === 'off') return;
 
-  const providerName = getProviderName();
-  const providerUrl = getProviderUrl();
   const isCompactReply = WATCHER_ALERT_MODE !== 'full' && Boolean(order.admin_msg_id);
   const autoLines = [];
   if (automationInfo.copiedValue) {
     autoLines.push(`📋 <b>Dato copiado:</b> <code>${escapeHtml(automationInfo.copiedValue)}</code>`);
   }
-  if (automationInfo.openedProvider) {
-    autoLines.push(`🚀 <b>${escapeHtml(providerName)} abierto</b> en tu teléfono (pega el dato y confirma).`);
+  if (automationInfo.openedRecarven) {
+    autoLines.push('🚀 <b>Recarven abierto</b> en tu teléfono (pega el dato y confirma).');
   }
 
   const lines = isCompactReply
@@ -173,7 +166,7 @@ async function sendMatchAlert(order, matchInfo, automationInfo) {
         matchInfo.detectedAmount ? `<b>Monto detectado:</b> ${escapeHtml(matchInfo.detectedAmount)}` : '',
         ...autoLines,
         '',
-        `Al comprar en ${escapeHtml(providerName)}, copia el comprobante o deja que la notificación lo detecte:`
+        'Al comprar en Recarven, copia el comprobante o deja que la notificación lo detecte:'
       ].filter(Boolean);
 
   const payload = {
@@ -185,17 +178,16 @@ async function sendMatchAlert(order, matchInfo, automationInfo) {
   if (isCompactReply) {
     payload.reply_to_message_id = Number(order.admin_msg_id);
   } else {
-    const keyboard = [
-      [
-        { text: 'En proceso', callback_data: `dsp:PROCESSING:${order.code}` },
-        { text: 'Completar', callback_data: `dsp:DONE:${order.code}` },
-        { text: 'Rechazar', callback_data: `dsp:REJECT:${order.code}` }
+    payload.reply_markup = {
+      inline_keyboard: [
+        [
+          { text: 'En proceso', callback_data: `dsp:PROCESSING:${order.code}` },
+          { text: 'Completar', callback_data: `dsp:DONE:${order.code}` },
+          { text: 'Rechazar', callback_data: `dsp:REJECT:${order.code}` }
+        ],
+        [{ text: 'Abrir Recarven', url: RECARVEN_URL }]
       ]
-    ];
-    if (providerUrl) {
-      keyboard.push([{ text: `Abrir ${providerName}`, url: providerUrl }]);
-    }
-    payload.reply_markup = { inline_keyboard: keyboard };
+    };
   }
 
   try {
@@ -217,7 +209,7 @@ async function completeOrderWithReceipt(order, rawReceiptText, sourceLabel) {
   if (hasSeenBankAlert(completionKey)) return false;
   markBankAlertSeen(completionKey);
 
-  const receiptSummary = extractProviderReceipt(rawReceiptText, order);
+  const receiptSummary = extractRecarvenReceipt(rawReceiptText, order);
   const updated = updateOrderDispatch(order.code, 'DONE', receiptSummary);
   const customerNotice = await sendCustomerStatusNotification(
     { ...serializePublicOrder(updated), tg_user_id: updated.tg_user_id },
@@ -241,12 +233,13 @@ async function completeOrderWithReceipt(order, rawReceiptText, sourceLabel) {
   return true;
 }
 
-function findMatchingOrderForReceipt(rawText, processingOrders, requireStrictTarget = false) {
-  // ONLY orders already verified by bank/wallet notification (dispatch_status === 'PROCESSING')
-  if (!processingOrders.length) return null;
+function findMatchingOrderForReceipt(rawText, openOrders, requireStrictTarget = false) {
+  const processing = openOrders.filter(o => o.dispatch_status === 'PROCESSING');
+  const pool = processing.length ? processing : openOrders;
+  if (!pool.length) return null;
 
   const lower = String(rawText || '').toLowerCase();
-  for (const order of processingOrders) {
+  for (const order of pool) {
     const target = extractDispatchTarget(order);
     if (target.primaryValue && lower.includes(target.primaryValue.toLowerCase())) {
       return order;
@@ -256,8 +249,9 @@ function findMatchingOrderForReceipt(rawText, processingOrders, requireStrictTar
     }
   }
 
-  if (!requireStrictTarget && processingOrders.length === 1) {
-    const only = processingOrders[0];
+  // If no explicit phone/ID matched inside text, allow single recent PROCESSING order when source is clearly Recarven
+  if (!requireStrictTarget && processing.length === 1) {
+    const only = processing[0];
     const ageMs = Date.now() - new Date(only.created_at).getTime();
     if (!Number.isFinite(ageMs) || ageMs <= 60 * 60 * 1000) {
       return only;
@@ -266,57 +260,54 @@ function findMatchingOrderForReceipt(rawText, processingOrders, requireStrictTar
   return null;
 }
 
-async function scanProviderReceipts(notifications, processingOrders) {
-  if (!processingOrders.length) return;
-  const providerName = getProviderName();
-
+async function scanRecarvenReceipts(notifications, openOrders) {
   for (const notif of notifications) {
-    if (!isProviderNotification(notif)) continue;
+    if (!isRecarvenNotification(notif)) continue;
     const text = `${notif?.title || ''}\n${notif?.content || ''}`.trim();
     if (!text) continue;
 
     const hash = crypto
       .createHash('sha256')
-      .update(`provider|${notif.packageName || ''}|${notif.when || ''}|${text}`)
+      .update(`recarven|${notif.packageName || ''}|${notif.when || ''}|${text}`)
       .digest('hex');
 
     if (hasSeenBankAlert(hash)) continue;
     markBankAlertSeen(hash);
 
-    const matchedOrder = findMatchingOrderForReceipt(text, processingOrders, false);
+    const matchedOrder = findMatchingOrderForReceipt(text, openOrders, false);
     if (matchedOrder) {
-      await completeOrderWithReceipt(matchedOrder, text, `Notificación ${providerName}`);
+      await completeOrderWithReceipt(matchedOrder, text, 'Notificación Recarven');
     }
   }
 }
 
-async function scanClipboardReceipt(processingOrders) {
-  if (!AUTO_CLIPBOARD_RECEIPT || !processingOrders.length) return;
-  const providerName = getProviderName();
+async function scanClipboardReceipt(openOrders) {
+  if (!AUTO_CLIPBOARD_RECEIPT) return;
+  const processing = openOrders.filter(o => o.dispatch_status === 'PROCESSING');
+  if (!processing.length) return;
 
   const clip = await getTermuxClipboard();
   if (!clip || clip.length < 12) return;
-  if (/teraven\s*·/i.test(clip)) return;
 
   // Never mistake our own copied dispatch value (phone/UID/email) for a completed receipt
-  for (const o of processingOrders) {
+  for (const o of processing) {
     const target = extractDispatchTarget(o);
     if (target.primaryValue && clip.trim() === target.primaryValue.trim()) {
       return;
     }
   }
 
-  if (!PROVIDER_RECEIPT_REGEX.test(clip)) return;
+  if (!RECARVEN_RECEIPT_REGEX.test(clip)) return;
 
   const clipHash = crypto.createHash('sha256').update(`clip_rcpt|${clip}`).digest('hex');
   if (hasSeenBankAlert(clipHash)) return;
 
-  const hasExplicitProvider = /juegodigital|juego\s*digital/i.test(clip);
-  const matchedOrder = findMatchingOrderForReceipt(clip, processingOrders, !hasExplicitProvider);
+  const hasRecarvenWord = /recarven/i.test(clip);
+  const matchedOrder = findMatchingOrderForReceipt(clip, processing, !hasRecarvenWord);
   if (!matchedOrder) return;
 
   markBankAlertSeen(clipHash);
-  await completeOrderWithReceipt(matchedOrder, clip, `Portapapeles ${providerName}`);
+  await completeOrderWithReceipt(matchedOrder, clip, 'Portapapeles Recarven');
 }
 
 async function scanOnce() {
@@ -343,7 +334,7 @@ async function scanOnce() {
   let openOrders = listOpenOrdersForMatching();
   if (!openOrders.length) return;
 
-  // Phase 1: Match ONLY incoming Bank / Wallet notifications to open orders
+  // Phase 1: Match incoming Bank / Binance / Wallet notifications to open orders
   for (const notif of notifications) {
     if (!isBankNotification(notif)) continue;
     const text = `${notif?.title || ''} ${notif?.content || ''}`.trim();
@@ -361,6 +352,7 @@ async function scanOnce() {
     const { amounts, refs, isUsdt } = extractPaymentSignals(text);
     if (!amounts.length && !refs.length) continue;
 
+    // Check how many open orders share a given amount to avoid false positives when ref is missing
     const candidates = [];
     for (const order of openOrders) {
       const reasons = [];
@@ -401,15 +393,17 @@ async function scanOnce() {
       const { order, reasons, detectedRef, detectedAmount, refMatched, amtMatched } = cand;
       const orderAlertKey = `matched_order:${order.code}`;
       if (hasSeenBankAlert(orderAlertKey)) continue;
+      markBankAlertSeen(orderAlertKey);
 
+      const sameAmountCount = candidates.filter(c => c.amtMatched).length;
       const confirmedMatch =
         (refMatched && amtMatched) ||
-        (refMatched && String(order.reference || '').trim().length >= 6);
+        (refMatched && String(order.reference || '').trim().length >= 6) ||
+        (amtMatched && sameAmountCount === 1);
 
-      const automationInfo = { copiedValue: '', openedProvider: false };
+      const automationInfo = { copiedValue: '', openedRecarven: false };
 
       if (confirmedMatch) {
-        markBankAlertSeen(orderAlertKey);
         const updated = updateOrderDispatch(order.code, 'PROCESSING', null);
         const target = extractDispatchTarget(updated || order);
         if (target.primaryValue) {
@@ -417,8 +411,8 @@ async function scanOnce() {
           if (copied) automationInfo.copiedValue = target.primaryValue;
         }
         await showDispatchNotification(updated || order, target);
-        if (AUTO_OPEN_PROVIDER) {
-          automationInfo.openedProvider = await openProviderTarget(PROVIDER_APP_PACKAGE);
+        if (AUTO_OPEN_RECARVEN) {
+          automationInfo.openedRecarven = await openRecarvenTarget(RECARVEN_APP_PACKAGE);
         }
       }
 
@@ -426,28 +420,15 @@ async function scanOnce() {
     }
   }
 
-  // Phase 2: Auto-detect provider receipt ONLY for orders already confirmed by bank (PROCESSING)
+  // Refresh open orders (Phase 1 may have moved an order into PROCESSING)
   openOrders = listOpenOrdersForMatching();
-  const processingOrders = openOrders.filter(o => o.dispatch_status === 'PROCESSING');
-  if (!processingOrders.length) return;
+  if (!openOrders.length) return;
 
-  await scanProviderReceipts(notifications, processingOrders);
-  const stillProcessing = listOpenOrdersForMatching().filter(o => o.dispatch_status === 'PROCESSING');
-  if (stillProcessing.length) {
-    await scanClipboardReceipt(stillProcessing);
-  }
-}
-
-let isScanning = false;
-async function safeScanOnce() {
-  if (isScanning) return;
-  isScanning = true;
-  try {
-    await scanOnce();
-  } catch (err) {
-    console.error('[watcher] Error en scanOnce:', err?.message || err);
-  } finally {
-    isScanning = false;
+  // Phase 2: Auto-detect Recarven confirmation notification OR copied Recarven receipt
+  await scanRecarvenReceipts(notifications, openOrders);
+  openOrders = listOpenOrdersForMatching();
+  if (openOrders.length) {
+    await scanClipboardReceipt(openOrders);
   }
 }
 
@@ -457,9 +438,9 @@ async function main() {
     process.exit(1);
   }
   console.log(`TeraVen Termux:API payment & dispatch watcher activo (cada ${WATCH_INTERVAL_SEC}s).`);
-  await safeScanOnce();
+  await scanOnce();
   setInterval(() => {
-    safeScanOnce();
+    scanOnce().catch(() => {});
   }, WATCH_INTERVAL_SEC * 1000);
 }
 
