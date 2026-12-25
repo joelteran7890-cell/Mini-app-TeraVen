@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createOrderRecord,
+  recordLegalConsent,
+  listLegalConsents,
   getOrderByCode,
   listOrdersByTelegramUser,
   updateOrderReference,
@@ -813,6 +815,69 @@ app.get('/api/catalog', (_req, res) => {
   res.json(buildEffectiveCatalog(cat));
 });
 
+const LEGAL_DOC_VERSION = 'v2026-12-24';
+const ALLOWED_CONSENT_DOCS = new Set(['COOKIES_OPTIONAL', 'COOKIES_ESSENTIAL']);
+const ALLOWED_CONSENT_SOURCES = new Set(['COOKIE_BANNER', 'PRIVACY_SETTINGS']);
+
+function getClientIp(req) {
+  return String(req.ip || req.socket?.remoteAddress || 'unknown').replace(/^::ffff:/, '').slice(0, 64);
+}
+
+function getClientUserAgent(req) {
+  return String(req.get('User-Agent') || '').replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 220);
+}
+
+function resolveUserIdentifier(tgUser, rawClientId) {
+  if (tgUser && tgUser.id) return `tg:${tgUser.id}`;
+  const cleaned = typeof rawClientId === 'string' ? rawClientId.trim() : '';
+  if (/^[A-Za-z0-9_-]{8,64}$/.test(cleaned)) return `anon:${cleaned}`;
+  return 'anon:unspecified';
+}
+
+app.post('/api/legal/consent', orderRateLimit, (req, res) => {
+  try {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const botToken = (process.env.BOT_TOKEN || '').trim();
+    const rawInitData = req.get('X-Telegram-Init-Data') || '';
+    let tgUser = null;
+    if (rawInitData && botToken) {
+      const check = verifyTelegramInitData(rawInitData, botToken);
+      if (check.valid && check.user) tgUser = check.user;
+    }
+
+    const documentType = String(body.documentType || '').trim().toUpperCase();
+    const source = String(body.source || 'COOKIE_BANNER').trim().toUpperCase();
+    if (!ALLOWED_CONSENT_DOCS.has(documentType)) {
+      return res.status(400).json({ ok: false, error: 'Tipo de documento inválido.' });
+    }
+    if (!ALLOWED_CONSENT_SOURCES.has(source)) {
+      return res.status(400).json({ ok: false, error: 'Origen inválido.' });
+    }
+    const accepted = body.accepted === true;
+    const saved = recordLegalConsent({
+      order_code: null,
+      user_identifier: resolveUserIdentifier(tgUser, body.clientId),
+      tg_user_id: tgUser ? tgUser.id : null,
+      tg_username: tgUser ? tgUser.username : null,
+      document_type: documentType,
+      document_version: LEGAL_DOC_VERSION,
+      accepted,
+      source,
+      ip_address: getClientIp(req),
+      user_agent: getClientUserAgent(req)
+    });
+    res.status(201).json({
+      ok: true,
+      consentId: saved.id,
+      version: LEGAL_DOC_VERSION,
+      recordedAt: saved.created_at
+    });
+  } catch (err) {
+    console.error('Legal consent log error:', err?.message || err);
+    res.status(500).json({ ok: false, error: 'No se pudo registrar la preferencia legal.' });
+  }
+});
+
 app.post('/api/orders', orderRateLimit, async (req, res) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -829,7 +894,10 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
     }
 
     if (body.termsAccepted !== true) {
-      return res.status(400).json({ ok: false, error: 'Debes aceptar los Términos y Condiciones.' });
+      return res.status(400).json({ ok: false, field: 'terms', error: 'Debes aceptar los Términos y Condiciones y la Política de Reembolsos.' });
+    }
+    if (body.privacyAccepted !== true) {
+      return res.status(400).json({ ok: false, field: 'privacy', error: 'Debes aceptar la Política de Privacidad.' });
     }
 
     const paymentMethod = String(body.payment_method || '').trim().toUpperCase();
@@ -919,10 +987,32 @@ app.post('/api/orders', orderRateLimit, async (req, res) => {
       fields: fieldCheck.fields,
       status,
       terms_accepted_at: nowIso,
+      privacy_accepted_at: nowIso,
+      legal_doc_version: LEGAL_DOC_VERSION,
       bot_notified: false,
       created_at: nowIso,
       updated_at: nowIso
     });
+
+    // Append-only auditable proof of acceptance for each legal document
+    const userIdentifier = resolveUserIdentifier(tgUser, body.clientId);
+    const clientIp = getClientIp(req);
+    const clientUa = getClientUserAgent(req);
+    for (const docType of ['TERMINOS', 'PRIVACIDAD', 'REEMBOLSOS']) {
+      recordLegalConsent({
+        order_code: code,
+        user_identifier: userIdentifier,
+        tg_user_id: tgUser ? tgUser.id : null,
+        tg_username: tgUser ? tgUser.username : null,
+        document_type: docType,
+        document_version: LEGAL_DOC_VERSION,
+        accepted: true,
+        source: 'CHECKOUT',
+        ip_address: clientIp,
+        user_agent: clientUa,
+        created_at: nowIso
+      });
+    }
 
     const publicOrder = serializePublicOrder(row);
     const notifyRes = await sendOrderTelegramNotification({
@@ -1140,6 +1230,17 @@ app.get('/api/admin/orders', requireAdmin, (req, res) => {
     tg_username: row.tg_username
   }));
   res.json({ ok: true, orders: rows });
+});
+
+app.get('/api/admin/consents', requireAdmin, (req, res) => {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 200, 1), 1000);
+  const data = listLegalConsents(limit);
+  res.json({
+    ok: true,
+    version: LEGAL_DOC_VERSION,
+    total: data.total,
+    consents: data.rows
+  });
 });
 
 app.get('/api/admin/orders/:code/proof', requireAdmin, (req, res) => {

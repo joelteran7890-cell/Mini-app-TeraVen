@@ -82,6 +82,25 @@ db.exec(`
     paused INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS legal_consents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_code TEXT,
+    user_identifier TEXT NOT NULL,
+    tg_user_id TEXT,
+    tg_username TEXT,
+    document_type TEXT NOT NULL,
+    document_version TEXT NOT NULL,
+    accepted INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    ip_address TEXT NOT NULL,
+    user_agent TEXT,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_legal_consents_order ON legal_consents(order_code);
+  CREATE INDEX IF NOT EXISTS idx_legal_consents_user ON legal_consents(user_identifier);
+  CREATE INDEX IF NOT EXISTS idx_legal_consents_doc ON legal_consents(document_type);
 `);
 
 // Safe forward migration for existing SQLite databases created before proof/note columns
@@ -98,6 +117,8 @@ ensureOrderColumn('dispatch_status', "TEXT DEFAULT 'READY'");
 ensureOrderColumn('dispatched_at', 'TEXT');
 ensureOrderColumn('dispatch_note', 'TEXT');
 ensureOrderColumn('admin_msg_id', 'INTEGER');
+ensureOrderColumn('privacy_accepted_at', 'TEXT');
+ensureOrderColumn('legal_doc_version', 'TEXT');
 
 function ensureCatalogColumn(columnName, sqlType) {
   const cols = db.prepare('PRAGMA table_info(catalog_overrides)').all();
@@ -113,14 +134,37 @@ const stmtInsertOrder = db.prepare(`
     product, category, variant, payment_method, crypto_network,
     reference, total_bs, total_usd, total_display, copy_amount,
     rate_bs_per_usd, fields_json, status, terms_accepted_at,
+    privacy_accepted_at, legal_doc_version,
     bot_notified, created_at, updated_at
   ) VALUES (
     ?, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?,
+    ?, ?,
     ?, ?, ?
   )
+`);
+
+const stmtInsertLegalConsent = db.prepare(`
+  INSERT INTO legal_consents (
+    order_code, user_identifier, tg_user_id, tg_username,
+    document_type, document_version, accepted, source,
+    ip_address, user_agent, created_at
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`);
+
+const stmtListLegalConsents = db.prepare(`
+  SELECT id, order_code, user_identifier, tg_user_id, tg_username,
+         document_type, document_version, accepted, source,
+         ip_address, user_agent, created_at
+  FROM legal_consents
+  ORDER BY id DESC
+  LIMIT ?
+`);
+
+const stmtCountLegalConsents = db.prepare(`
+  SELECT COUNT(*) AS total FROM legal_consents
 `);
 
 const stmtGetOrderByCode = db.prepare(`SELECT * FROM orders WHERE code = ? LIMIT 1`);
@@ -233,11 +277,38 @@ export function createOrderRecord(order) {
     JSON.stringify(order.fields || {}),
     order.status || 'PENDING',
     order.terms_accepted_at,
+    order.privacy_accepted_at || order.terms_accepted_at,
+    order.legal_doc_version || 'v2026-12-24',
     order.bot_notified ? 1 : 0,
     order.created_at,
     order.updated_at
   );
   return getOrderByCode(order.code);
+}
+
+export function recordLegalConsent(entry) {
+  const now = entry.created_at || new Date().toISOString();
+  const res = stmtInsertLegalConsent.run(
+    entry.order_code || null,
+    String(entry.user_identifier || 'anon:unknown').slice(0, 80),
+    entry.tg_user_id ? String(entry.tg_user_id).slice(0, 32) : null,
+    entry.tg_username ? String(entry.tg_username).slice(0, 64) : null,
+    String(entry.document_type).slice(0, 40),
+    String(entry.document_version || 'v2026-12-24').slice(0, 32),
+    entry.accepted ? 1 : 0,
+    String(entry.source || 'CHECKOUT').slice(0, 32),
+    String(entry.ip_address || 'unknown').slice(0, 64),
+    entry.user_agent ? String(entry.user_agent).replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 220) : '',
+    now
+  );
+  return { id: Number(res.lastInsertRowid), created_at: now };
+}
+
+export function listLegalConsents(limit = 200) {
+  const safeLimit = Math.min(Math.max(Number(limit) || 200, 1), 1000);
+  const rows = stmtListLegalConsents.all(safeLimit);
+  const total = Number(stmtCountLegalConsents.get()?.total || 0);
+  return { rows, total };
 }
 
 export function getOrderByCode(code) {

@@ -495,6 +495,40 @@
     }
     .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 13px; }
     .hidden { display: none !important; }
+    .consent-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.02);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .consent-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      min-width: 700px;
+    }
+    .consent-table th, .consent-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    .consent-table th {
+      position: sticky;
+      top: 0;
+      background: #0F1724;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      z-index: 1;
+    }
+    .consent-table tr:last-child td { border-bottom: none; }
+    .consent-table .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -676,6 +710,38 @@
           <div class="empty">Cargando órdenes...</div>
         </div>
       </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>Registro legal de aceptaciones (Auditoría)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="stat-sub" id="consents-count">0 registros</span>
+            <button type="button" class="btn btn-sm" onclick="loadLegalConsents()">Recargar</button>
+            <button type="button" class="btn btn-sm btn-gold" onclick="exportConsentsCsv()">Exportar CSV</button>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px">
+          Registro trazable de solo lectura (fecha, hora, IP, identificador de usuario, documento y versión aceptada) como respaldo ante reclamos o entes reguladores.
+        </div>
+        <div class="consent-table-wrap">
+          <table class="consent-table">
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Documento</th>
+                <th>Versión</th>
+                <th>Origen</th>
+                <th>Orden</th>
+                <th>Usuario / ID</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody id="consents-tbody">
+              <tr><td colspan="7" class="empty">Cargando registros legales...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -793,7 +859,7 @@
         input.value = '';
         showApp();
         renderSummary(data);
-        await Promise.all([loadOrders(), loadAdminCatalog()]);
+        await Promise.all([loadOrders(), loadAdminCatalog(), loadLegalConsents()]);
       } catch {
         err.textContent = 'Error de conexión con el servidor.';
         err.classList.add('show');
@@ -866,8 +932,94 @@
         const res = await api('/api/admin/summary');
         const data = await res.json();
         if (res.ok && data.ok) renderSummary(data);
-        await Promise.all([loadOrders(), loadAdminCatalog()]);
+        await Promise.all([loadOrders(), loadAdminCatalog(), loadLegalConsents()]);
       } catch {}
+    }
+
+    let allLegalConsents = [];
+
+    function consentDocLabel(doc) {
+      if (doc === 'TERMINOS') return 'Términos';
+      if (doc === 'PRIVACIDAD') return 'Privacidad';
+      if (doc === 'REEMBOLSOS') return 'Reembolsos';
+      if (doc === 'COOKIES_OPTIONAL') return 'Cookies + opcionales';
+      if (doc === 'COOKIES_ESSENTIAL') return 'Cookies esenciales';
+      return String(doc || '—');
+    }
+
+    function consentSourceLabel(src) {
+      if (src === 'CHECKOUT') return 'Compra';
+      if (src === 'COOKIE_BANNER') return 'Banner cookies';
+      if (src === 'PRIVACY_SETTINGS') return 'Config. cookies';
+      return String(src || '—');
+    }
+
+    async function loadLegalConsents() {
+      try {
+        const res = await api('/api/admin/consents?limit=200');
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          allLegalConsents = Array.isArray(data.consents) ? data.consents : [];
+          const total = Number(data.total ?? allLegalConsents.length);
+          const countEl = document.getElementById('consents-count');
+          if (countEl) countEl.textContent = `${total} registro${total === 1 ? '' : 's'}${data.version ? ` · ${data.version}` : ''}`;
+          renderLegalConsents();
+        }
+      } catch {}
+    }
+
+    function renderLegalConsents() {
+      const tbody = document.getElementById('consents-tbody');
+      if (!tbody) return;
+      if (!allLegalConsents.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty">Sin registros de aceptación legal aún.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = allLegalConsents.map(c => {
+        const userLabel = c.tg_username
+          ? `@${c.tg_username} (${c.user_identifier || c.tg_user_id || ''})`
+          : (c.user_identifier || (c.tg_user_id ? `tg:${c.tg_user_id}` : 'Anónimo'));
+        return `
+          <tr>
+            <td class="mono">${esc(fmtDate(c.created_at))}</td>
+            <td><strong>${esc(consentDocLabel(c.document_type))}</strong></td>
+            <td class="mono">${esc(c.document_version || '—')}</td>
+            <td>${esc(consentSourceLabel(c.source))}</td>
+            <td class="mono">${esc(c.order_code || '—')}</td>
+            <td class="mono" title="${esc(c.user_agent || '')}">${esc(userLabel)}</td>
+            <td class="mono">${esc(c.ip_address || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function csvCell(v) {
+      let s = String(v ?? '');
+      // Prevent spreadsheet formula injection (=, +, -, @, tab, CR)
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function exportConsentsCsv() {
+      if (!allLegalConsents.length) {
+        toast('No hay registros legales para exportar.');
+        return;
+      }
+      const headers = ['id', 'created_at', 'document_type', 'document_version', 'accepted', 'source', 'order_code', 'user_identifier', 'tg_user_id', 'tg_username', 'ip_address', 'user_agent'];
+      const lines = [
+        headers.map(csvCell).join(','),
+        ...allLegalConsents.map(row => headers.map(h => csvCell(row[h])).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `teraven_consentimientos_legales_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('CSV de auditoría legal descargado.');
     }
 
     let adminCatalogData = { categories: [], products: [] };

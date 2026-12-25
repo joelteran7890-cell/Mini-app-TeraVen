@@ -2666,22 +2666,24 @@
     /* Legal Sheet Tabs & Content */
     .legal-tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       margin-bottom: 12px;
     }
 
     .legal-tab {
       min-height: 34px;
-      padding: 0 6px;
+      padding: 0 4px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.1);
       background: rgba(255, 255, 255, 0.04);
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .legal-tab.active {
@@ -3326,6 +3328,8 @@
             <button type="button" class="legal-link-btn" onclick="openLegalSheet('cookies')">Cookies</button>
             <span aria-hidden="true">·</span>
             <button type="button" class="legal-link-btn" onclick="openLegalSheet('terminos')">Términos</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="legal-link-btn" onclick="openLegalSheet('reembolsos')">Reembolsos</button>
           </div>
 
           <div class="home-faq" id="home-faq" aria-label="Preguntas frecuentes sobre entregas y pagos">
@@ -3419,11 +3423,11 @@
 
     <!-- Privacy & Local Storage Consent Banner -->
     <div class="consent-banner" id="consent-banner" role="dialog" aria-label="Aviso de privacidad y almacenamiento local">
-      <div>No usamos cookies publicitarias ni rastreadores. Solo usamos almacenamiento local esencial en tu dispositivo para guardar tu historial y datos frecuentes opcionales.</div>
+      <div>No usamos cookies publicitarias ni rastreadores de marketing. Solo empleamos almacenamiento local esencial en tu dispositivo y guardamos datos frecuentes únicamente si lo autorizas. Consulta nuestra <button type="button" class="inline-legal-btn" onclick="openLegalSheet('cookies')">Política de Cookies</button> y <button type="button" class="inline-legal-btn" onclick="openLegalSheet('privacidad')">Privacidad</button>.</div>
       <div class="consent-banner-actions">
         <button type="button" class="consent-btn" onclick="openLegalSheet('cookies')">Configurar</button>
-        <button type="button" class="consent-btn" onclick="saveConsent(false)">Solo esencial</button>
-        <button type="button" class="consent-btn primary" onclick="saveConsent(true)">Aceptar</button>
+        <button type="button" class="consent-btn" onclick="saveConsent(false, 'COOKIE_BANNER')">Solo esencial</button>
+        <button type="button" class="consent-btn primary" onclick="saveConsent(true, 'COOKIE_BANNER')">Aceptar</button>
       </div>
     </div>
 
@@ -3463,6 +3467,8 @@
       ORDERS_KEY: 'recarven_orders_v1',
       SAVED_FIELDS_KEY: 'recarven_saved_fields_v1',
       CONSENT_KEY: 'recarven_consent_v1',
+      CLIENT_ID_KEY: 'recarven_client_id_v1',
+      LEGAL_DOC_VERSION: 'v2026-12-24',
       PAYMENT: {
         pagoMovil: {
           bankName: 'Banco de Venezuela',
@@ -3806,18 +3812,49 @@
       return c ? Boolean(c.saveFields) : false;
     }
 
-    function saveConsent(saveFields) {
+    function getOrCreateClientId() {
+      try {
+        let id = localStorage.getItem(CONFIG.CLIENT_ID_KEY);
+        if (id && /^[a-zA-Z0-9_-]{8,80}$/.test(id)) return id;
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          id = window.crypto.randomUUID();
+        } else {
+          id = 'web_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+        }
+        localStorage.setItem(CONFIG.CLIENT_ID_KEY, id);
+        return id;
+      } catch {
+        return '';
+      }
+    }
+
+    function saveConsent(saveFields, source = 'COOKIE_BANNER') {
+      const enabled = Boolean(saveFields);
+      const clientId = getOrCreateClientId();
       try {
         localStorage.setItem(CONFIG.CONSENT_KEY, JSON.stringify({
           acceptedAt: new Date().toISOString(),
-          saveFields: Boolean(saveFields)
+          version: CONFIG.LEGAL_DOC_VERSION,
+          saveFields: enabled
         }));
-        if (!saveFields) {
+        if (!enabled) {
           localStorage.removeItem(CONFIG.SAVED_FIELDS_KEY);
         }
       } catch {}
       document.getElementById('consent-banner')?.classList.remove('show');
       haptic('success');
+
+      // Best-effort auditable log on server (IP, timestamp, doc version, client/TG identifier)
+      fetch('/api/legal/consent', {
+        method: 'POST',
+        headers: getTgInitHeaders(),
+        body: JSON.stringify({
+          documentType: enabled ? 'COOKIES_OPTIONAL' : 'COOKIES_ESSENTIAL',
+          accepted: true,
+          source: source === 'PRIVACY_SETTINGS' ? 'PRIVACY_SETTINGS' : 'COOKIE_BANNER',
+          clientId
+        })
+      }).catch(() => {});
     }
 
     function initConsentBanner() {
@@ -4660,9 +4697,15 @@
 
         <label class="terms-check" id="terms-check-wrap">
           <input type="checkbox" id="fld-terms" onchange="document.getElementById('terms-check-wrap')?.classList.remove('invalid');document.getElementById('err-terms')?.classList.remove('show');hideCheckoutAlert()" />
-          <span>Verifiqué mis datos y la red de pago, y acepto los <button type="button" class="inline-legal-btn" onclick="event.preventDefault();event.stopPropagation();openLegalFromCheckout('terminos')">Términos</button> y la <button type="button" class="inline-legal-btn" onclick="event.preventDefault();event.stopPropagation();openLegalFromCheckout('privacidad')">Privacidad</button>.</span>
+          <span>He verificado mis datos y la red de pago, y acepto los <button type="button" class="inline-legal-btn" onclick="event.preventDefault();event.stopPropagation();openLegalFromCheckout('terminos')">Términos y Condiciones</button> y la <button type="button" class="inline-legal-btn" onclick="event.preventDefault();event.stopPropagation();openLegalFromCheckout('reembolsos')">Política de Reembolsos</button>.</span>
         </label>
-        <span class="field-error" id="err-terms" style="margin-top:-6px;margin-bottom:10px"></span>
+        <span class="field-error" id="err-terms" style="margin-top:-6px;margin-bottom:8px"></span>
+
+        <label class="terms-check" id="privacy-check-wrap">
+          <input type="checkbox" id="fld-privacy" onchange="document.getElementById('privacy-check-wrap')?.classList.remove('invalid');document.getElementById('err-privacy')?.classList.remove('show');hideCheckoutAlert()" />
+          <span>Acepto la <button type="button" class="inline-legal-btn" onclick="event.preventDefault();event.stopPropagation();openLegalFromCheckout('privacidad')">Política de Privacidad</button> y autorizo el tratamiento de los datos estrictamente necesarios para procesar mi orden.</span>
+        </label>
+        <span class="field-error" id="err-privacy" style="margin-top:-6px;margin-bottom:10px"></span>
 
         <p class="checkout-trust-line">TeraVen valida cada casilla y recalcula tu total en el servidor, verifica tu sesión de Telegram y filtra comprobantes.</p>
 
@@ -5034,11 +5077,25 @@
         allValid = false;
         termsWrap?.classList.add('invalid');
         if (termsErr) {
-          termsErr.textContent = 'Debes aceptar los Términos y confirmar que verificaste los datos antes de continuar.';
+          termsErr.textContent = 'Debes aceptar los Términos y Condiciones y la Política de Reembolsos antes de continuar.';
           termsErr.classList.add('show');
         }
-        issueSummary.push('Acepta los Términos y verifica tus datos.');
+        issueSummary.push('Acepta los Términos y la Política de Reembolsos.');
         if (!firstInvalid) firstInvalid = termsEl;
+      }
+
+      const privacyEl = document.getElementById('fld-privacy');
+      const privacyWrap = document.getElementById('privacy-check-wrap');
+      const privacyErr = document.getElementById('err-privacy');
+      if (privacyEl && !privacyEl.checked) {
+        allValid = false;
+        privacyWrap?.classList.add('invalid');
+        if (privacyErr) {
+          privacyErr.textContent = 'Debes aceptar la Política de Privacidad para autorizar el procesamiento de tu orden.';
+          privacyErr.classList.add('show');
+        }
+        issueSummary.push('Acepta la Política de Privacidad.');
+        if (!firstInvalid) firstInvalid = privacyEl;
       }
 
       if (!allValid) {
@@ -5077,7 +5134,9 @@
             payment_method: payMethod,
             crypto_network: activeCrypto ? activeCrypto.network : null,
             reference: referencia,
-            termsAccepted: true,
+            termsAccepted: Boolean(termsEl?.checked),
+            privacyAccepted: Boolean(privacyEl?.checked),
+            clientId: getOrCreateClientId(),
             fields: fieldsData
           })
         });
@@ -5105,6 +5164,8 @@
           if (data.field) {
             const targetEl = document.getElementById('fld-' + data.field);
             const targetErr = document.getElementById('err-' + data.field);
+            if (data.field === 'terms') termsWrap?.classList.add('invalid');
+            if (data.field === 'privacy') privacyWrap?.classList.add('invalid');
             if (targetEl) {
               targetEl.classList.add('invalid');
               targetEl.classList.remove('valid');
@@ -6025,6 +6086,16 @@
           <div><span>Tasa de cambio</span><strong>Actualización automática BCV y Paralelo</strong></div>
           <div><span>Canal oficial</span><strong>@Rcarvene_app_bot</strong></div>
         </div>
+
+        <div class="legal-links" style="margin-top:14px;justify-content:center" aria-label="Documentos legales de TeraVen">
+          <button type="button" class="legal-link-btn" onclick="openLegalSheet('privacidad')">Privacidad</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="legal-link-btn" onclick="openLegalSheet('cookies')">Cookies</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="legal-link-btn" onclick="openLegalSheet('terminos')">Términos</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="legal-link-btn" onclick="openLegalSheet('reembolsos')">Reembolsos</button>
+        </div>
       `;
 
       footer.style.display = 'flex';
@@ -6069,56 +6140,109 @@
       if (activeLegalTab === 'privacidad') {
         content = `
           <div class="legal-section">
-            <h4>1. Datos que recopilamos</h4>
-            <p>Solo los datos estrictamente necesarios para procesar tu pedido: número de línea/contrato, ID de jugador, correo/Binance ID, nombre opcional y referencia de pago. No solicitamos contraseñas bancarias ni datos de tarjetas.</p>
+            <h4>1. Responsable y marco legal (Venezuela)</h4>
+            <p>Operador: <strong>[RAZÓN SOCIAL / NOMBRE COMPLETO]</strong> · RIF: <strong>[J-00000000-0 / V-00000000]</strong> · Domicilio: <strong>[CIUDAD, ESTADO, VENEZUELA]</strong> · Contacto legal: <strong>[CORREO LEGAL]</strong> y canal oficial <strong>@Rcarvene_app_bot</strong>.</p>
+            <p style="margin-top:6px">El tratamiento de datos se rige por el derecho de autodeterminación informativa y <em>Habeas Data</em> (<strong>Constitución de la República Bolivariana de Venezuela, Arts. 28 y 60</strong>) y la normativa del TSJ sobre protección de datos personales (<strong>LOTSJ, Arts. 167 y ss.</strong>).</p>
           </div>
           <div class="legal-section">
-            <h4>2. Uso, resguardo y retención</h4>
-            <p>Los datos y comprobantes de pago se usan únicamente para validar y entregar tu pedido, prevenir fraude y atender soporte a través de <strong>@Rcarvene_app_bot</strong>. Los comprobantes se almacenan fuera de acceso público y no vendemos ni cedemos tus datos a terceros con fines publicitarios.</p>
+            <h4>2. Minimización de datos que recopilamos</h4>
+            <p>Solicitamos exclusivamente los datos necesarios para ejecutar y verificar cada orden:</p>
+            <ul>
+              <li><strong>Datos de entrega según producto:</strong> número de teléfono o contrato, ID/UID de usuario, correo electrónico o Binance ID y, únicamente en cuentas de streaming (IPTV, Prime Video, HBO MAX y Crunchyroll), nombre o alias de perfil.</li>
+              <li><strong>Verificación de pago:</strong> referencia o hash de transacción y captura opcional del comprobante.</li>
+              <li><strong>Identificación de sesión:</strong> ID/usuario de Telegram (si ingresas vía Telegram) o identificador técnico aleatorio local en navegador.</li>
+              <li><strong>Registro auditable de consentimiento:</strong> fecha/hora, dirección IP, navegador (User-Agent), identificador de usuario, documento y versión aceptada (<code>${esc(CONFIG.LEGAL_DOC_VERSION)}</code>).</li>
+            </ul>
+            <p style="margin-top:6px"><strong>No solicitamos ni almacenamos</strong> contraseñas bancarias, números de tarjetas, claves de cuentas personales, documento de identidad ni geolocalización GPS.</p>
           </div>
           <div class="legal-section">
-            <h4>3. Derechos del usuario</h4>
-            <p>Puedes consultar, rectificar o solicitar la eliminación de tus datos en cualquier momento escribiendo a <strong>@Rcarvene_app_bot</strong>, o borrar tu historial local en la pestaña <em>Cookies</em>.</p>
+            <h4>3. Finalidad, resguardo y terceros</h4>
+            <p>Tus datos se usan únicamente para: (a) procesar y entregar tu recarga, PIN o licencia; (b) validar pagos y prevenir fraude; (c) atender soporte; y (d) conservar prueba verificable de aceptación de términos y transacciones. Los comprobantes se almacenan fuera del acceso público. No vendemos ni compartimos datos con redes publicitarias; solo intervienen infraestructuras técnicas necesarias (Telegram, entidades bancarias y proveedores de entrega).</p>
+          </div>
+          <div class="legal-section">
+            <h4>4. Conservación y derechos del titular (Habeas Data)</h4>
+            <p>Los registros de órdenes y constancias legales de aceptación se conservan durante el tiempo necesario para soporte, prevención de fraude y obligaciones fiscales o comerciales aplicables en Venezuela. Puedes solicitar <strong>acceso, rectificación, actualización o supresión</strong> de tus datos personales escribiendo a <strong>@Rcarvene_app_bot</strong> o a <strong>[CORREO LEGAL]</strong>, y borrar tus datos locales en la pestaña <em>Cookies</em>.</p>
           </div>
         `;
       } else if (activeLegalTab === 'cookies') {
         content = `
           <div class="legal-section">
-            <h4>Sin cookies publicitarias ni rastreadores</h4>
-            <p>Esta mini app no utiliza cookies de marketing, analítica de terceros ni perfiles de seguimiento. Únicamente emplea almacenamiento local del dispositivo (<code>localStorage</code>) para funciones esenciales:</p>
+            <h4>1. Auditoría real de cookies y rastreadores</h4>
+            <p>Esta aplicación <strong>NO utiliza cookies de publicidad, analítica de terceros, píxeles de seguimiento (Meta/Google/TikTok) ni perfiles comerciales</strong>. Por ello, no realiza rastreo entre sitios ni monetización de navegación.</p>
+          </div>
+          <div class="legal-section">
+            <h4>2. Almacenamiento local del navegador</h4>
             <ul>
-              <li><strong>Preferencia de aviso:</strong> recordar tu elección de privacidad.</li>
-              <li><strong>Historial reciente (local):</strong> mostrar y repetir tus últimas órdenes.</li>
-              <li><strong>Datos frecuentes (opcional):</strong> rellenar teléfonos o IDs en un toque.</li>
+              <li><strong>Preferencia de privacidad (esencial):</strong> recuerda tu decisión en el aviso inicial (<code>${esc(CONFIG.CONSENT_KEY)}</code>).</li>
+              <li><strong>Identificador técnico local (esencial):</strong> enlaza tu elección de privacidad en la auditoría legal (<code>${esc(CONFIG.CLIENT_ID_KEY)}</code>).</li>
+              <li><strong>Historial reciente (esencial local):</strong> muestra y permite repetir tus últimas órdenes en este dispositivo (<code>${esc(CONFIG.ORDERS_KEY)}</code>).</li>
+              <li><strong>Datos frecuentes (opcional):</strong> solo si activas la casilla inferior, recuerda teléfonos o IDs para agilizar futuras compras (<code>${esc(CONFIG.SAVED_FIELDS_KEY)}</code>).</li>
             </ul>
+            <p style="margin-top:6px">El panel administrativo utiliza únicamente <code>sessionStorage</code> temporal mientras dura la sesión de trabajo del operador.</p>
+          </div>
+          <div class="legal-section">
+            <h4>3. Recursos externos técnicos necesarios</h4>
+            <p>Para funcionar correctamente, el navegador carga recursos desde <strong>Telegram WebApp SDK</strong> (<code>telegram.org</code>) y tipografías desde <strong>Google Fonts</strong> (<code>fonts.googleapis.com</code>). Estos servicios pueden recibir tu dirección IP y datos técnicos básicos de conexión bajo sus propias políticas de privacidad.</p>
           </div>
           <label class="privacy-control-row">
-            <span><strong>Recordar teléfonos e IDs frecuentes</strong><br/><span style="color:var(--muted);font-size:11px">Solo en este dispositivo. Puedes apagarlo cuando quieras.</span></span>
-            <input type="checkbox" ${savedOn ? 'checked' : ''} onchange="saveConsent(this.checked); renderLegalBody();" />
+            <span><strong>Recordar teléfonos e IDs frecuentes (opcional)</strong><br/><span style="color:var(--muted);font-size:11px">Solo en este dispositivo. Puedes desactivarlo en cualquier momento.</span></span>
+            <input type="checkbox" ${savedOn ? 'checked' : ''} onchange="saveConsent(this.checked, 'PRIVACY_SETTINGS'); renderLegalBody();" />
           </label>
           <button type="button" class="btn btn-danger-outline btn-full" onclick="deleteAllLocalData(this)">Borrar todos mis datos locales</button>
+          <p style="margin-top:6px;font-size:10.5px;color:var(--muted);line-height:1.35">Nota: borrar tus datos locales limpia este dispositivo, pero no elimina los registros de auditoría de transacciones y aceptaciones previas ya guardados en el servidor por respaldo legal.</p>
+        `;
+      } else if (activeLegalTab === 'reembolsos') {
+        content = `
+          <div class="legal-section">
+            <h4>1. Derecho de retracto en Venezuela</h4>
+            <p>A diferencia de otras legislaciones (como los 5 días hábiles en Colombia), el ordenamiento jurídico venezolano vigente <strong>no establece un derecho general legal de retracto automático</strong> para toda compra digital a distancia. En su lugar, esta política fija condiciones claras y equitativas conforme a la <strong>Ley Orgánica de Precios Justos (LOPJ)</strong> y lineamientos de protección al consumidor ante la <strong>SUNDDE</strong>.</p>
+          </div>
+          <div class="legal-section">
+            <h4>2. Cuándo SÍ procede reembolso o reposición (100%)</h4>
+            <ul>
+              <li>El pago ingresó de forma efectiva y verificable en nuestra cuenta/billetera oficial, y el servicio <strong>no pudo entregarse</strong> por falta de inventario, caída del proveedor o error técnico atribuible a TeraVen.</li>
+              <li>Se produjo un <strong>doble débito o sobrepago</strong> comprobable hacia nuestra cuenta oficial (se reembolsa el excedente).</li>
+              <li>El PIN o código entregado resultó <strong>inválido o previamente usado</strong> al primer intento de canje, previa verificación técnica.</li>
+            </ul>
+          </div>
+          <div class="legal-section">
+            <h4>3. Casos no reembolsables</h4>
+            <ul>
+              <li>Recargas móviles, pines, licencias, saldo digital o transferencias USDT <strong>ya entregados o acreditados correctamente</strong>, por tratarse de bienes digitales de consumo inmediato e irreversibles.</li>
+              <li>Envíos erróneos derivados de <strong>número, contrato, ID/UID o red cripto equivocada</strong> ingresada por el cliente.</li>
+              <li>Comprobantes falsos, alterados, duplicados o intentos de fraude.</li>
+            </ul>
+          </div>
+          <div class="legal-section">
+            <h4>4. Cómo solicitar un reembolso o reclamo</h4>
+            <p>Escribe a <strong>@Rcarvene_app_bot</strong> o a <strong>[CORREO LEGAL]</strong> indicando tu <strong>código de orden (RV-)</strong>, referencia bancaria o hash y una breve descripción (idealmente dentro de las <strong>24 horas</strong> siguientes al pago). Respondemos en un máximo de <strong>24 a 48 horas hábiles</strong>. De proceder, el reintegro se efectúa por el mismo medio en <strong>1 a 3 días hábiles</strong> tras validar los fondos.</p>
+          </div>
         `;
       } else {
         content = `
           <div class="legal-section">
-            <h4>1. Naturaleza del servicio y marcas</h4>
-            <p><strong>TeraVen</strong> es una plataforma digital que opera en Venezuela para la intermediación y venta de recargas, gift cards, pines y licencias de software. Todas las marcas, nombres comerciales y logotipos pertenecen exclusivamente a sus respectivos titulares y se muestran únicamente para identificar cada producto (sin implicar afiliación, representación ni patrocinio oficial).</p>
+            <h4>1. Identificación, objeto y validez electrónica</h4>
+            <p><strong>TeraVen</strong> (operado por <strong>[RAZÓN SOCIAL / RIF]</strong>, domicilio <strong>[CIUDAD, ESTADO, VENEZUELA]</strong>) comercializa e intermedia en Venezuela recargas, gift cards, pines, suscripciones y licencias digitales. De conformidad con el <strong>Decreto con Fuerza de Ley sobre Mensajes de Datos y Firmas Electrónicas (G.O. N° 37.148 de 2001)</strong>, las órdenes y aceptaciones electrónicas registradas por el usuario tienen plena validez probatoria.</p>
           </div>
           <div class="legal-section">
-            <h4>2. Responsabilidad sobre datos y redes</h4>
-            <p>El cliente es responsable de verificar el número, contrato, ID/UID y la <strong>red cripto exacta</strong> antes de pagar o confirmar. Las recargas digitales o transferencias enviadas a un destino o red incorrecta suelen ser irreversibles.</p>
+            <h4>2. Capacidad y responsabilidad sobre datos</h4>
+            <p>El servicio está dirigido exclusivamente a personas <strong>mayores de 18 años</strong> con capacidad legal. El cliente es responsable de verificar el número, contrato, ID/UID y la <strong>red cripto exacta</strong> antes de pagar o confirmar. Las recargas digitales y envíos cripto hacia un destino incorrecto son irreversibles.</p>
           </div>
           <div class="legal-section">
             <h4>3. Cotizaciones, pagos y antifraude</h4>
             <ul>
-              <li>Los precios en bolívares tienen vigencia referencial de <strong>15 minutos</strong> según la tasa efectiva publicada al momento de crear la orden.</li>
-              <li>Toda orden se entrega únicamente tras verificar el ingreso efectivo en la cuenta bancaria o billetera oficial mostrada durante el proceso de pago.</li>
-              <li>El usuario declara utilizar fondos de origen lícito. Comprobantes falsos, alterados o intentos de fraude serán rechazados sin derecho a reembolso.</li>
+              <li>Los precios en bolívares tienen vigencia referencial de <strong>15 minutos</strong> según la tasa publicada al crear la orden (el cliente debe considerar tributos aplicables como IVA o IGTF cuando correspondan legalmente).</li>
+              <li>Toda entrega requiere confirmación efectiva de fondos en la cuenta o billetera oficial mostrada en pantalla.</li>
+              <li>El cliente declara que sus fondos provienen de actividades lícitas. Los comprobantes alterados o fraudulentos se rechazan sin reembolso y pueden ser reportados conforme a la <strong>Ley Especial contra los Delitos Informáticos (G.O. N° 37.313 de 2001)</strong>.</li>
             </ul>
           </div>
           <div class="legal-section">
-            <h4>4. Reembolsos, garantías y soporte</h4>
-            <p>Solo procede reembolso o reposición si el pago fue efectivamente recibido y el servicio no pudo entregarse por causas no atribuibles al cliente. Para reclamos o aclaraciones escribe a <strong>@Rcarvene_app_bot</strong> con tu código de orden.</p>
+            <h4>4. Derechos de imagen, activos y marcas de terceros</h4>
+            <p>El isotipo, banners e ilustraciones editoriales propias de <strong>TeraVen</strong> son recursos originales o generados exclusivamente para la plataforma. Los logotipos, íconos y nombres comerciales de operadoras, videojuegos, bancos y plataformas mostrados en el catálogo (incluyendo los archivos de identificación visual como PNGs de operadoras locales y SVGs de marcas) <strong>pertenecen exclusivamente a sus respectivos titulares</strong> y se muestran únicamente con fines nominativos para identificar cada producto, sin implicar afiliación, representación ni patrocinio oficial.</p>
+          </div>
+          <div class="legal-section">
+            <h4>5. Reembolsos, reclamos y jurisdicción</h4>
+            <p>Las cancelaciones, reposiciones y reembolsos se rigen por la pestaña <strong>Reembolsos</strong>. Para reclamos escribe a <strong>@Rcarvene_app_bot</strong> o <strong>[CORREO LEGAL]</strong>. Estos términos se rigen por las leyes de la República Bolivariana de Venezuela y los tribunales competentes del domicilio fiscal del operador.</p>
           </div>
         `;
       }
@@ -6128,10 +6252,15 @@
           <button type="button" class="legal-tab ${activeLegalTab === 'privacidad' ? 'active' : ''}" onclick="switchLegalTab('privacidad')">Privacidad</button>
           <button type="button" class="legal-tab ${activeLegalTab === 'cookies' ? 'active' : ''}" onclick="switchLegalTab('cookies')">Cookies</button>
           <button type="button" class="legal-tab ${activeLegalTab === 'terminos' ? 'active' : ''}" onclick="switchLegalTab('terminos')">Términos</button>
+          <button type="button" class="legal-tab ${activeLegalTab === 'reembolsos' ? 'active' : ''}" onclick="switchLegalTab('reembolsos')">Reembolsos</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);margin:-4px 0 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span>Versión vigente: <strong style="color:var(--text-soft)">${esc(CONFIG.LEGAL_DOC_VERSION)}</strong></span>
+          <span>Jurisdicción: <strong style="color:var(--text-soft)">Venezuela</strong></span>
         </div>
         ${content}
         <div class="legal-disclaimer">
-          Aviso: Estos textos constituyen lineamientos base de transparencia y buenas prácticas comerciales. Para operación comercial formal en Venezuela (registro mercantil, facturación fiscal, normativa vigente sobre criptoactivos y protección al consumidor), se recomienda validarlos con asesoría legal local.
+          Aviso importante: Estos textos son una plantilla base de cumplimiento para operación digital en Venezuela y contienen campos entre corchetes (<code>[RAZÓN SOCIAL / RIF / DOMICILIO / CORREO]</code>) que debes completar con tus datos reales. Se recomienda una revisión final con un abogado colegiado en Venezuela (registro mercantil, facturación SENIAT, SUNDDE y normativa vigente sobre medios de pago y criptoactivos).
         </div>
       `;
     }
@@ -6141,6 +6270,7 @@
         localStorage.removeItem(CONFIG.ORDERS_KEY);
         localStorage.removeItem(CONFIG.SAVED_FIELDS_KEY);
         localStorage.removeItem(CONFIG.CONSENT_KEY);
+        localStorage.removeItem(CONFIG.CLIENT_ID_KEY);
       } catch {}
       updateOrdersBadge();
       haptic('success');
