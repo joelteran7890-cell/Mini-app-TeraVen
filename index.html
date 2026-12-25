@@ -106,11 +106,23 @@
       overflow: hidden;
     }
 
+    .backdrop-layer::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 38%;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 11, 17, 0) 0%, rgba(7, 11, 17, 0.72) 62%, var(--bg) 100%);
+      z-index: 2;
+    }
+
     .bg-slide {
       position: absolute;
       inset: 0;
       opacity: 0;
-      transform: scale(1.06);
+      transform: scale(1.30);
       transition: opacity 550ms var(--ease-out), transform 950ms var(--ease-out);
       will-change: opacity, transform;
       pointer-events: none;
@@ -118,11 +130,11 @@
 
     .bg-slide.active {
       opacity: 1;
-      transform: scale(1);
+      transform: scale(1.24);
     }
 
     .bg-slide.zoomed {
-      transform: scale(1.08);
+      transform: scale(1.30);
       filter: blur(8px) brightness(0.72);
     }
 
@@ -146,8 +158,8 @@
       background:
         radial-gradient(circle at 14% 10%, rgba(229, 181, 79, 0.10), transparent 36%),
         radial-gradient(circle at 86% 24%, rgba(16, 185, 129, 0.06), transparent 32%),
-        linear-gradient(180deg, rgba(7, 11, 17, 0.72) 0%, rgba(7, 11, 17, 0.14) 32%, rgba(7, 11, 17, 0.45) 62%, rgba(7, 11, 17, 0.94) 100%),
-        linear-gradient(90deg, rgba(7, 11, 17, 0.72) 0%, rgba(7, 11, 17, 0.18) 52%, rgba(7, 11, 17, 0.36) 100%);
+        linear-gradient(180deg, rgba(7, 11, 17, 0.62) 0%, rgba(7, 11, 17, 0.08) 28%, rgba(7, 11, 17, 0.56) 64%, var(--bg) 96%, var(--bg) 100%),
+        linear-gradient(90deg, rgba(7, 11, 17, 0.72) 0%, rgba(7, 11, 17, 0.16) 52%, rgba(7, 11, 17, 0.34) 100%);
     }
 
     /* Top Bar (3-zone contract, <=56px) */
@@ -440,7 +452,7 @@
       width: 100%;
       min-width: 0;
       max-width: 520px;
-      padding: 13px 14px;
+      padding: 16px 16px 14px;
       border-radius: 18px;
       background: var(--glass);
       backdrop-filter: blur(22px);
@@ -541,8 +553,8 @@
 
     .hero-actions {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       gap: 8px;
       min-width: 0;
     }
@@ -1189,19 +1201,20 @@
     .catalog-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 6px;
+      row-gap: 24px;
+      column-gap: 14px;
     }
 
     .catalog-item {
       width: 100%;
       min-width: 0;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(255, 255, 255, 0.035);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
       text-align: left;
       transition: background 150ms ease, border-color 150ms ease, transform 140ms ease;
@@ -1213,6 +1226,117 @@
     }
 
     .catalog-item:active { transform: scale(0.985); }
+
+    /* Featured Star Catalog Card (+48% visual weight + full-width CTA feel) */
+    .catalog-item.is-featured {
+      grid-column: 1 / -1;
+      padding: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      overflow: hidden;
+      border-radius: 16px;
+      border-color: rgba(229, 181, 79, 0.34);
+      background: linear-gradient(180deg, rgba(19, 28, 42, 0.92) 0%, rgba(12, 18, 28, 0.96) 100%);
+    }
+
+    .catalog-item.is-featured:hover {
+      border-color: rgba(229, 181, 79, 0.72);
+      background: linear-gradient(180deg, rgba(24, 35, 52, 0.95) 0%, rgba(14, 21, 32, 0.98) 100%);
+    }
+
+    .feat-visual {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #131D2D 0%, #090E16 100%);
+    }
+
+    .feat-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .feat-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12, 18, 28, 0.06) 0%, rgba(12, 18, 28, 0.42) 60%, #101724 100%);
+      pointer-events: none;
+    }
+
+    .feat-body {
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .feat-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .feat-head .prod-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+    }
+
+    .feat-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .feat-title-row strong {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feat-title-row .feat-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .feat-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .feat-cta-strip {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #070B11;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
 
     .catalog-item.is-paused,
     .preview-card.is-paused {
@@ -1265,38 +1389,91 @@
       color: var(--muted);
     }
 
-    /* Product Detail inside Sheet */
-    .detail-hero {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      margin-bottom: 10px;
+    /* Product Offer Showcase Card inside Sheet (~48% visual + 1-row title/price + 100% CTA) */
+    .offer-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #101724;
+      margin-bottom: 16px;
     }
 
-    .detail-hero > div {
+    .offer-visual {
+      position: relative;
+      width: 100%;
+      height: 136px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #152033 0%, #090E16 100%);
+    }
+
+    .offer-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .offer-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16, 23, 36, 0.04) 0%, rgba(16, 23, 36, 0.45) 62%, #101724 100%);
+      pointer-events: none;
+    }
+
+    .offer-card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .offer-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .offer-identity .prod-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+    }
+
+    .offer-head-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
       min-width: 0;
       flex: 1;
     }
 
-    .detail-hero .prod-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-    }
-
-    .detail-name {
+    .offer-title {
       font-family: var(--font-display);
       font-size: 17px;
       font-weight: 700;
       line-height: 1.2;
-      margin-bottom: 2px;
-      overflow-wrap: anywhere;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .offer-price {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .detail-meta {
       font-size: 12px;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     .notice-box {
@@ -1726,7 +1903,7 @@
 
     .tg-banner {
       position: relative;
-      height: 84px;
+      height: 92px;
       overflow: hidden;
       background: #0D1520;
     }
@@ -1735,22 +1912,29 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.65;
+      display: block;
     }
 
-    .tg-banner-overlay {
+    .tg-banner::after {
+      content: '';
       position: absolute;
       inset: 0;
-      padding: 10px 12px;
-      min-width: 0;
-      background: linear-gradient(90deg, rgba(7, 11, 17, 0.92) 0%, rgba(7, 11, 17, 0.45) 100%);
+      background: linear-gradient(180deg, rgba(20, 30, 43, 0.05) 0%, rgba(20, 30, 43, 0.45) 60%, #141E2B 100%);
+      pointer-events: none;
+    }
+
+    .tg-head-bar {
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .tg-banner-kicker {
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--gold);
       font-weight: 600;
       margin-bottom: 2px;
@@ -1758,7 +1942,7 @@
 
     .tg-banner-title {
       font-family: var(--font-display);
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       color: #FFFFFF;
       overflow-wrap: anywhere;
@@ -1800,13 +1984,19 @@
       gap: 8px;
     }
 
-    /* Order history rows */
+    /* Order history rows (24px row-gap) */
+    .orders-stack {
+      display: flex;
+      flex-direction: column;
+      row-gap: 24px;
+    }
+
     .order-item {
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 14px;
+      border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.09);
       background: rgba(255, 255, 255, 0.04);
-      margin-bottom: 8px;
+      margin-bottom: 0;
       min-width: 0;
     }
 
@@ -1962,7 +2152,8 @@
 
       .catalog-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        row-gap: 24px;
+        column-gap: 16px;
       }
 
       .dock {
@@ -2975,33 +3166,36 @@
     }
 
     .home-faq-list {
-      display: grid;
-      gap: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
     }
 
     .faq-item {
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.03);
-      transition: border-color 180ms ease, background 180ms ease;
+      border-radius: 0;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: transparent;
+      transition: background 180ms ease;
     }
 
+    .faq-item:last-child { border-bottom: none; }
+
     .faq-item.open {
-      border-color: rgba(229, 181, 79, 0.36);
-      background: rgba(229, 181, 79, 0.055);
+      background: rgba(229, 181, 79, 0.045);
     }
 
     .faq-trigger {
       width: 100%;
-      min-height: 31px;
-      padding: 5px 9px;
+      min-height: 36px;
+      padding: 7px 4px;
       background: none;
       border: none;
       color: var(--text);
       font-family: inherit;
-      font-size: 11.2px;
+      font-size: 11.5px;
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.3;
       text-align: left;
       display: flex;
       align-items: center;
@@ -3050,9 +3244,9 @@
     }
 
     .faq-answer {
-      padding: 0 9px 7px;
-      font-size: 10.8px;
-      line-height: 1.38;
+      padding: 0 4px 10px;
+      font-size: 11px;
+      line-height: 1.42;
       color: var(--text-soft);
     }
 
@@ -3061,106 +3255,140 @@
       font-weight: 600;
     }
 
-    .brand-hero-card {
-      position: relative;
+    /* Social Proof / Trust Showcase Card (Clean unobstructed photo + 1-row metrics + 100% CTA) */
+    .proof-card {
       border-radius: 16px;
       overflow: hidden;
-      min-height: 156px;
-      margin-bottom: 14px;
-      background: #0A0F1A;
-      border: 1px solid rgba(229, 181, 79, 0.28);
+      background: #0F1622;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 16px;
     }
-    .brand-hero-card img.brand-bg {
-      position: absolute;
-      inset: 0;
+
+    .proof-photo {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: linear-gradient(135deg, #131E2E 0%, #090E16 100%);
+    }
+
+    .proof-photo img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.72;
+      display: block;
     }
-    .brand-hero-scrim {
-      position: relative;
-      z-index: 1;
-      min-height: 156px;
-      padding: 16px;
-      background: linear-gradient(180deg, rgba(7, 11, 17, 0.35) 0%, rgba(7, 11, 17, 0.9) 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 8px;
+
+    .proof-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 22, 34, 0) 50%, rgba(15, 22, 34, 0.65) 84%, #0F1622 100%);
+      pointer-events: none;
     }
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+
+    .proof-card-body {
+      padding: 14px 16px 16px;
     }
-    .brand-lockup img {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid rgba(229, 181, 79, 0.55);
-      background: #0A0F1A;
-      flex-shrink: 0;
-    }
-    .brand-lockup h3 {
+
+    .proof-card-title {
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
-      line-height: 1.1;
+      margin-bottom: 4px;
     }
-    .brand-lockup p {
-      font-size: 12px;
-      color: var(--gold);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-    .brand-story-block {
-      margin-bottom: 14px;
-      font-size: 13px;
-      line-height: 1.55;
+
+    .proof-card-sub {
+      font-size: 12.5px;
+      line-height: 1.48;
       color: var(--text-soft);
+      margin-bottom: 14px;
     }
-    .brand-story-block strong { color: var(--text); }
-    .brand-pillars {
+
+    .proof-metrics-row {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin: 12px 0 14px;
-    }
-    .brand-pillar {
-      padding: 12px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.035);
+      overflow: hidden;
+      margin-bottom: 14px;
     }
+
+    .proof-metric-cell {
+      padding: 9px 4px;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 0;
+    }
+
+    .proof-metric-cell:last-child { border-right: none; }
+
+    .proof-metric-cell strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .proof-metric-cell span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 4px 0 14px;
+    }
+
+    .brand-pillar {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-pillar:last-child { border-bottom: none; }
+
     .brand-pillar h4 {
       font-family: var(--font-display);
       font-size: 13.5px;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
+
     .brand-pillar p {
       font-size: 12px;
       line-height: 1.45;
       color: var(--muted);
     }
+
     .brand-origin-meta {
-      padding: 12px 0;
+      padding: 12px 0 4px;
       border-top: 1px solid var(--border);
       display: grid;
       gap: 6px;
       font-size: 12px;
       color: var(--muted);
     }
+
     .brand-origin-meta div {
       display: flex;
       justify-content: space-between;
       gap: 12px;
     }
+
     .brand-origin-meta strong {
       color: var(--text);
       text-align: right;
@@ -3171,6 +3399,7 @@
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
+      .bg-slide.active { transform: scale(1.24) !important; }
     }
   </style>
 </head>
@@ -3311,16 +3540,14 @@
           <div id="home-repeat-slot"></div>
 
           <div class="hero-actions">
-            <button class="btn btn-primary" onclick="openCatalogSheet('ALL')">
+            <button class="btn btn-accent btn-full" onclick="openCatalogSheet('ALL')">
               Explorar catálogo
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </button>
-            <button class="btn-ghost-link" onclick="openSupport()" aria-label="Soporte en Telegram">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              Soporte
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
           </div>
-          <div class="legal-links" aria-label="Información legal y de marca">
+          <div class="legal-links" aria-label="Información legal, soporte y marca">
+            <button type="button" class="legal-link-btn" onclick="openSupport()">Soporte</button>
+            <span aria-hidden="true">·</span>
             <button type="button" class="legal-link-btn" onclick="openBrandSheet()">Sobre TeraVen</button>
             <span aria-hidden="true">·</span>
             <button type="button" class="legal-link-btn" onclick="openLegalSheet('privacidad')">Privacidad</button>
@@ -4452,6 +4679,24 @@
       resetSheetScroll();
     }
 
+    const STAR_PRODUCT_BY_CAT = {
+      ALL: 'Recarga Digitel',
+      'Operadores Nacionales': 'Recarga Digitel',
+      'Recargas a Videojuegos': 'Free Fire (ID Jugador)',
+      'Streaming': 'Cuenta Prime Video',
+      'Exchange': 'Binance USDT',
+      'Gift Cards y Videojuegos': 'Razer Gold PIN Global USD',
+      'Tiendas Online y Software': 'ChatGPT Plus / Go'
+    };
+
+    function pickFeaturedProduct(items, filterCat) {
+      if (!Array.isArray(items) || items.length <= 1) return null;
+      const targetName = STAR_PRODUCT_BY_CAT[filterCat] || STAR_PRODUCT_BY_CAT.ALL;
+      const exact = items.find(i => !i.paused && i.product === targetName);
+      if (exact) return exact;
+      return items.find(i => !i.paused) || null;
+    }
+
     function renderCatalogGrid() {
       const q = (searchQuery || '').trim().toLowerCase();
       const grid = document.getElementById('catalog-grid');
@@ -4481,22 +4726,51 @@
         return;
       }
 
+      const featuredItem = (!q && catalogSort === 'default') ? pickFeaturedProduct(items, catalogFilter) : null;
+      const orderedItems = featuredItem
+        ? [featuredItem, ...items.filter(i => i !== featuredItem)]
+        : items;
+
       grid.innerHTML = '';
-      items.forEach(item => {
+      orderedItems.forEach(item => {
         const minBs = Math.min(...item.variants.map(v => Number(v.ref_total_with_iva_bs)));
+        const isFeatured = item === featuredItem;
         const btn = document.createElement('button');
-        btn.className = 'catalog-item' + (item.paused ? ' is-paused' : '');
-        btn.innerHTML = `
-          <div class="prod-logo">${getProductLogoSvg(item)}</div>
-          <div class="catalog-item-info">
-            <div class="catalog-item-title">${esc(item.product)}</div>
-            <div class="catalog-item-meta">${esc(CAT_META[item.category]?.short || item.category)} · ${esc(deliveryLabel(item.delivery_type))}</div>
-          </div>
-          <div class="catalog-item-price">
-            <strong class="tabular">${item.paused ? 'Agotado' : `Bs. ${fmtBs(minBs)}`}</strong>
-            <span>${item.paused ? 'Pausado' : `${item.variants.length} op.`}</span>
-          </div>
-        `;
+        btn.className = 'catalog-item' + (isFeatured ? ' is-featured' : '') + (item.paused ? ' is-paused' : '');
+        if (isFeatured) {
+          const catImg = CAT_META[item.category]?.img || '/assets/images/hero_venezuela_kiosk_1798010813472.jpg';
+          btn.innerHTML = `
+            <div class="feat-visual">
+              <img src="${esc(catImg)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+            </div>
+            <div class="feat-body">
+              <div class="feat-head">
+                <div class="prod-logo">${getProductLogoSvg(item)}</div>
+                <div style="flex:1;min-width:0">
+                  <div class="feat-kicker">Servicio estrella · ${esc(CAT_META[item.category]?.short || item.category)}</div>
+                  <div class="feat-title-row">
+                    <strong>${esc(item.product)}</strong>
+                    <span class="feat-price tabular">Desde Bs. ${fmtBs(minBs)}</span>
+                  </div>
+                  <div class="catalog-item-meta">${esc(deliveryLabel(item.delivery_type))} · ${item.variants.length} opciones disponibles</div>
+                </div>
+              </div>
+              <span class="feat-cta-strip">Elegir monto y recargar <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+          `;
+        } else {
+          btn.innerHTML = `
+            <div class="prod-logo">${getProductLogoSvg(item)}</div>
+            <div class="catalog-item-info">
+              <div class="catalog-item-title">${esc(item.product)}</div>
+              <div class="catalog-item-meta">${esc(CAT_META[item.category]?.short || item.category)} · ${esc(deliveryLabel(item.delivery_type))}</div>
+            </div>
+            <div class="catalog-item-price">
+              <strong class="tabular">${item.paused ? 'Agotado' : `Bs. ${fmtBs(minBs)}`}</strong>
+              <span>${item.paused ? 'Pausado' : `${item.variants.length} op.`}</span>
+            </div>
+          `;
+        }
         btn.onclick = () => {
           sheetBackStack.push(() => openCatalogSheet(catalogFilter));
           openProductSheet(item, true);
@@ -4522,6 +4796,10 @@
 
       const body = document.getElementById('sheet-body');
       const footer = document.getElementById('sheet-footer');
+      const catImg = CAT_META[item.category]?.img || '/assets/images/hero_venezuela_kiosk_1798010813472.jpg';
+      const minBs = (item.variants && item.variants.length)
+        ? Math.min(...item.variants.map(v => Number(v.ref_total_with_iva_bs) || 0))
+        : 0;
 
       const warnings = (item.warnings || []).filter(Boolean);
       const pausedBanner = isPaused
@@ -4532,11 +4810,24 @@
         : '';
 
       body.innerHTML = `
-        <div class="detail-hero">
-          <div class="prod-logo">${getProductLogoSvg(item)}</div>
-          <div>
-            <div class="detail-name">${esc(item.product)}</div>
-            <div class="detail-meta">${esc(item.category)} · ${isPaused ? 'Pausado' : `Entrega ${esc(deliveryLabel(item.delivery_type).toLowerCase())}`}</div>
+        <div class="offer-card">
+          <div class="offer-visual">
+            <img src="${esc(catImg)}" alt="${esc(item.product)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+          </div>
+          <div class="offer-card-body">
+            <div class="offer-identity">
+              <div class="prod-logo">${getProductLogoSvg(item)}</div>
+              <div style="flex:1;min-width:0">
+                <div class="offer-head-row">
+                  <div class="offer-title">${esc(item.product)}</div>
+                  <div class="offer-price tabular" id="offer-live-price">${isPaused ? 'Agotado' : `Desde Bs. ${fmtBs(minBs)}`}</div>
+                </div>
+                <div class="detail-meta">${esc(item.category)} · ${isPaused ? 'Pausado' : `Entrega ${esc(deliveryLabel(item.delivery_type).toLowerCase())}`}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-accent btn-full" id="offer-inline-cta" ${isPaused ? 'disabled' : ''}>
+              ${isPaused ? 'Servicio temporalmente agotado' : 'Selecciona un monto para continuar'}
+            </button>
           </div>
         </div>
         ${pausedBanner}
@@ -4547,6 +4838,20 @@
         </div>
         <div class="radio-list" id="variant-list"></div>
       `;
+
+      const inlineCta = document.getElementById('offer-inline-cta');
+      if (inlineCta) {
+        inlineCta.onclick = () => {
+          if (isPaused) return;
+          if (selectedVariant) {
+            openCheckoutSheet();
+          } else {
+            const firstOpt = document.getElementById('variant-list')?.querySelector('.radio-row');
+            firstOpt?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstOpt?.focus();
+          }
+        };
+      }
 
       const list = document.getElementById('variant-list');
       item.variants.forEach(v => {
@@ -4583,9 +4888,18 @@
           row.classList.add('selected');
           row.setAttribute('aria-checked', 'true');
           selectedVariant = v;
+          const livePriceEl = document.getElementById('offer-live-price');
+          if (livePriceEl) livePriceEl.textContent = `Bs. ${fmtBs(v.ref_total_with_iva_bs)}`;
+          if (inlineCta) {
+            inlineCta.classList.remove('btn-accent');
+            inlineCta.classList.add('btn-glass');
+            inlineCta.textContent = `Continuar · Bs. ${fmtBs(v.ref_total_with_iva_bs)}`;
+          }
           const btn = document.getElementById('btn-to-checkout');
           if (btn) {
             btn.disabled = false;
+            btn.classList.remove('btn-glass');
+            btn.classList.add('btn-accent');
             btn.textContent = `Continuar · Bs. ${fmtBs(v.ref_total_with_iva_bs)}`;
           }
           syncMainButton({
@@ -4606,7 +4920,7 @@
         syncMainButton({ visible: true, text: 'Selecciona un monto', disabled: true });
       } else {
         footer.style.display = 'block';
-        footer.innerHTML = `<button class="btn btn-accent btn-full" id="btn-to-checkout" disabled onclick="openCheckoutSheet()">Continuar</button>`;
+        footer.innerHTML = `<button class="btn btn-glass btn-full" id="btn-to-checkout" disabled onclick="openCheckoutSheet()">Continuar</button>`;
       }
     }
 
@@ -5273,16 +5587,16 @@
 
         <div class="tg-preview">
           <div class="tg-banner">
-            <img src="${esc(catImg)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
-            <div class="tg-banner-overlay" style="flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px">
+            <img src="${esc(catImg)}" alt="${esc(order.category || 'TeraVen')}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+          </div>
+          <div class="tg-body">
+            <div class="tg-head-bar">
               <div>
                 <div class="tg-banner-kicker">TeraVen · ${esc(statusLabel(order.status))}</div>
                 <div class="tg-banner-title">${esc(order.code)}</div>
               </div>
               <div class="prod-logo" style="width:42px;height:42px;border-radius:12px">${getProductLogoSvg({ product: order.product })}</div>
             </div>
-          </div>
-          <div class="tg-body">
             <div class="tg-row"><span>Servicio</span><strong>${esc(order.product)}</strong></div>
             <div class="tg-row"><span>Opción</span><strong>${esc(order.variant)}</strong></div>
             <div class="tg-row"><span>Método</span><strong>${esc(paymentMethodLabel(order.payment_method, order.crypto_network))}</strong></div>
@@ -5642,7 +5956,7 @@
 
     /* Recent Orders Sheet (synced with SQLite backend statuses) */
     function renderOrdersListHtml(orders) {
-      return orders.map((o, idx) => {
+      const cards = orders.map((o, idx) => {
         const st = o.status || 'PENDING';
         return `
         <div class="order-item">
@@ -5659,6 +5973,7 @@
           </div>
         </div>`;
       }).join('');
+      return `<div class="orders-stack">${cards}</div>`;
     }
 
     async function syncOrdersFromServer() {
@@ -6028,38 +6343,42 @@
         showBack: false
       });
 
+      const prodCount = (catalog?.categories || []).length || 39;
+      const skuCount = (catalog?.categories || []).reduce((acc, p) => acc + (p.variants?.length || 0), 0) || 309;
+
       const body = document.getElementById('sheet-body');
       const footer = document.getElementById('sheet-footer');
       body.innerHTML = `
-        <div class="brand-hero-card">
-          <img class="brand-bg" src="/assets/images/teraven_security_banner_1798019801562.jpg" alt="Superficie arquitectónica dorada de TeraVen" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
-          <div class="brand-hero-scrim">
-            <div class="brand-lockup">
-              <div style="width:48px;height:48px;border-radius:14px;background:#0E1520;border:1.5px solid rgba(229,181,79,0.55);display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 24px rgba(229,181,79,0.18)">
-                <svg viewBox="0 0 100 100" style="width:32px;height:32px" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="tvSheetGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stop-color="#F6D57A"/>
-                      <stop offset="52%" stop-color="#E5B54F"/>
-                      <stop offset="100%" stop-color="#B88322"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M12 18 H88 L79 34 H58 V86 L42 76 V34 H21 L12 18 Z" fill="url(#tvSheetGold)"/>
-                  <path d="M24 40 H36 V78 L24 68 V40 Z" fill="url(#tvSheetGold)" opacity="0.82"/>
-                  <path d="M64 40 H76 L67 56 H64 V40 Z" fill="url(#tvSheetGold)" opacity="0.92"/>
-                </svg>
+        <div class="proof-card">
+          <div class="proof-photo">
+            <img src="/assets/images/teraven_security_banner_1798019801562.jpg" alt="Arquitectura y respaldo de seguridad de TeraVen" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+          </div>
+          <div class="proof-card-body">
+            <h3 class="proof-card-title">Tera<span style="color:#E5B54F">Ven</span> · Respaldo verificable</h3>
+            <p class="proof-card-sub">Recargas, videojuegos, streaming, software y cambio USDT en Venezuela con precios recalculados en servidor y atención directa desde Telegram.</p>
+
+            <div class="proof-metrics-row" aria-label="Indicadores de servicio TeraVen">
+              <div class="proof-metric-cell">
+                <strong class="tabular">${prodCount}</strong>
+                <span>Servicios</span>
               </div>
-              <div>
-                <h3>Tera<span style="color:#E5B54F">Ven</span></h3>
-                <p style="letter-spacing:0.12em;text-transform:uppercase;font-size:10px;color:#E5B54F;font-weight:600">Recargas &amp; Saldo Digital</p>
+              <div class="proof-metric-cell">
+                <strong class="tabular">${skuCount}</strong>
+                <span>Opciones</span>
+              </div>
+              <div class="proof-metric-cell">
+                <strong class="tabular">15 min</strong>
+                <span>Tasa fija</span>
+              </div>
+              <div class="proof-metric-cell">
+                <strong class="tabular">100%</strong>
+                <span>Verificado</span>
               </div>
             </div>
+
+            <button type="button" class="btn btn-accent btn-full" onclick="openCatalogSheet('ALL')">Explorar catálogo ahora</button>
           </div>
         </div>
-
-        <p class="brand-story-block">
-          <strong>¿Por qué TeraVen?</strong> Una marca creada para ofrecer en Venezuela una experiencia más clara, rápida y confiable al recargar líneas móviles, videojuegos, streaming, software y cambio USDT directamente desde Telegram, sin intermediarios opacos.
-        </p>
 
         <div class="brand-pillars">
           <div class="brand-pillar">
@@ -6088,6 +6407,8 @@
         </div>
 
         <div class="legal-links" style="margin-top:14px;justify-content:center" aria-label="Documentos legales de TeraVen">
+          <button type="button" class="legal-link-btn" onclick="openSupport()">Soporte</button>
+          <span aria-hidden="true">·</span>
           <button type="button" class="legal-link-btn" onclick="openLegalSheet('privacidad')">Privacidad</button>
           <span aria-hidden="true">·</span>
           <button type="button" class="legal-link-btn" onclick="openLegalSheet('cookies')">Cookies</button>
@@ -6098,12 +6419,8 @@
         </div>
       `;
 
-      footer.style.display = 'flex';
-      footer.style.gap = '8px';
-      footer.innerHTML = `
-        <button class="btn btn-primary" style="flex:1" onclick="openCatalogSheet('ALL')">Explorar catálogo</button>
-        <button class="btn btn-glass" onclick="openSupport()">Soporte</button>
-      `;
+      footer.style.display = 'none';
+      footer.innerHTML = '';
     }
 
     function openLegalSheet(tab = 'privacidad', preserveStack = false) {

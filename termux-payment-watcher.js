@@ -96,9 +96,9 @@ function parseLocaleAmount(raw) {
 }
 
 function extractPaymentSignals(text) {
-  const safeText = String(text || '');
+  const safeText = String(text || '').slice(0, 8192);
   const amounts = [];
-  const amtRegex = /(?:bs\.?|ves|\$|usdt|usd)?\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})|\d+[.,]\d{2})/gi;
+  const amtRegex = /(?<!\d)(\d{1,3}(?:[.,]\d{3})*[.,]\d{2}|\d+[.,]\d{2})/g;
   for (const m of safeText.matchAll(amtRegex)) {
     const val = parseLocaleAmount(m[1]);
     if (val !== null) amounts.push(val);

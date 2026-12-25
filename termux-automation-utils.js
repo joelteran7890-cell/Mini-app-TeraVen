@@ -157,13 +157,14 @@ export async function removeDispatchNotification(code) {
  */
 export function extractRecarvenReceipt(rawText, order = null) {
   const cleaned = String(rawText || '')
+    .slice(0, 8192)
     .replace(/\r\n/g, '\n')
     .replace(/\u0000/g, '')
     .trim();
   if (!cleaned) return 'Pedido despachado en Recarven.';
 
-  const txMatch = cleaned.match(/(?:transacci[oó]n|referencia|ref\.?|nro\.?\s*op(?:eraci[oó]n)?|comprobante|autorizaci[oó]n|ticket|id)[:\s#-]*([A-Za-z0-9-]{4,28})/i);
-  const pinMatch = cleaned.match(/(?:pin|c[oó]digo|serial|clave|voucher|tarjeta|token)[:\s#-]*([A-Za-z0-9-]{4,40})/i);
+  const txMatch = cleaned.match(/(?:transacci[oó]n|referencia|ref\.?|nro\.?\s*op(?:eraci[oó]n)?|comprobante|autorizaci[oó]n|ticket|id)[:\s#-]*([A-Za-z0-9][A-Za-z0-9-]{3,27})/i);
+  const pinMatch = cleaned.match(/(?:pin|c[oó]digo|serial|clave|voucher|tarjeta|token)[:\s#-]*([A-Za-z0-9][A-Za-z0-9-]{3,39})/i);
 
   const parts = [];
   if (txMatch?.[1]) parts.push(`Recarven Ref/Tx: ${txMatch[1].trim()}`);
